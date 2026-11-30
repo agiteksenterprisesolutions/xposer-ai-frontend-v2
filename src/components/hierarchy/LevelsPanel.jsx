@@ -27,6 +27,9 @@ const ALIAS_PREVIEW = 3;
 /** The roles that sit at a level — derived from the roles, read-only. */
 const levelRoles = (level) => (Array.isArray(level.roles) ? level.roles : []);
 
+// How many names to list when a level can't be deleted.
+const PEOPLE_SHOWN = 5;
+
 const LevelsPanel = ({ levels, memberCounts, canManage, onChanged }) => {
   const { t } = useTranslation('hierarchy');
   const { nameFor } = useOrgRoles();
@@ -77,8 +80,17 @@ const LevelsPanel = ({ levels, memberCounts, canManage, onChanged }) => {
       // 409 level_in_use: roles still sit here; deleting it would leave
       // everyone holding them unplaceable.
       if (detail?.code === 'level_in_use') {
-        setDeleteBlocked({ title: deleting.title, message: detail.message, roles: detail.roles || [] });
+        const level = deleting;
+        setDeleteBlocked({ title: level.title, message: detail.message, roles: detail.roles || [], people: null });
         setDeleting(null);
+        // The error names the roles; the people sitting at the level come
+        // from the directory, so the admin sees who would be left unplaced.
+        orgHierarchyAPI
+          .listMembers({ levelCode: level.code, pageSize: PEOPLE_SHOWN, quiet: true })
+          .then(({ items, total }) =>
+            setDeleteBlocked((prev) => (prev && prev.title === level.title ? { ...prev, people: { names: items.map((m) => m.name).filter(Boolean), total } } : prev)),
+          )
+          .catch(() => {});
       } else {
         toast.error(errorSummary(error));
       }
@@ -103,6 +115,14 @@ const LevelsPanel = ({ levels, memberCounts, canManage, onChanged }) => {
                   {nameFor(code)}
                 </Link>
               ))}
+            </p>
+          )}
+          {deleteBlocked.people?.total > 0 && (
+            <p className="mt-2 text-sm">
+              {t('levels.peopleHere', { count: deleteBlocked.people.total })}{' '}
+              <span dir="auto">{deleteBlocked.people.names.join(t('permJoin.list', { ns: 'people' }))}</span>
+              {deleteBlocked.people.total > deleteBlocked.people.names.length &&
+                ` ${t('levels.andMore', { count: deleteBlocked.people.total - deleteBlocked.people.names.length })}`}
             </p>
           )}
           <p className="mt-2 text-xs">{t('levels.moveRolesFirst')}</p>

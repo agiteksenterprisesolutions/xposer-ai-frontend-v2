@@ -568,6 +568,8 @@
       "fixFirst": " — fix the marked ticks before saving",
       "discard": "Discard"
     },
-    "levelRow": "Level"
+    "levelRow": "Level",
+    "holders_one": "{{count}} person",
+    "holders_other": "{{count}} people"
   }
 }

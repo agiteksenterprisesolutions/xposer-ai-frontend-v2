@@ -255,7 +255,19 @@
     "deleteLabel": "حذف {{title}}",
     "deleteTitle": "حذف هذا المستوى؟",
     "deleteMessage": "ستتم إزالة \"{{title}}\" من السُّلّم. لا يمكن حذف المستوى إلا إذا لم يعد فيه أي دور. للإبقاء عليه كمرجع بدلًا من ذلك، عدّله وألغِ تفعيل خيار \"نشط\".",
-    "deleteConfirm": "حذف المستوى"
+    "deleteConfirm": "حذف المستوى",
+    "peopleHere_zero": "لا أحد هنا:",
+    "peopleHere_one": "شخص واحد هنا:",
+    "peopleHere_two": "شخصان هنا:",
+    "peopleHere_few": "{{count}} أشخاص هنا:",
+    "peopleHere_many": "{{count}} شخصًا هنا:",
+    "peopleHere_other": "{{count}} شخص هنا:",
+    "andMore_zero": ".",
+    "andMore_one": "وشخص آخر.",
+    "andMore_two": "وشخصان آخران.",
+    "andMore_few": "و{{count}} آخرين.",
+    "andMore_many": "و{{count}} آخرين.",
+    "andMore_other": "و{{count}} آخرين."
   },
   "member": {
     "added": "تمت إضافة {{name}} إلى الدليل.",

@@ -330,7 +330,10 @@
     "advanced": "Advanced",
     "model": "Model",
     "serviceDefault": "Leave empty to use the service default.",
-    "temperature": "Temperature"
+    "temperature": "Temperature",
+    "temperatureLow": "Consistent",
+    "temperatureHigh": "More varied",
+    "useServiceDefault": "Use the service default"
   },
   "run": {
     "agent": "Agent",

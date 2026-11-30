@@ -1011,6 +1011,12 @@ const Roles = () => {
                           <span className="text-[11px] font-normal text-ink-subtle">
                             {t('permPicker.selectedOf', { count: heldBy(role.code).size, total })}
                           </span>
+                          {/* How many people hold it, where the viewer may see them. */}
+                          {canSeeHolders(role.code) && typeof people[role.code] === 'number' && (
+                            <span className="text-[11px] font-normal text-ink-muted">
+                              {t('roles.holders', { count: people[role.code] })}
+                            </span>
+                          )}
                           {dirty && (
                             <span className="mt-0.5 rounded-full bg-accent px-1.5 py-px text-[10px] font-semibold text-on-accent">
                               {t('roles.unsavedBadge')}

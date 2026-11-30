@@ -386,7 +386,10 @@
     "advanced": "إعدادات متقدمة",
     "model": "النموذج",
     "serviceDefault": "اتركه فارغًا لاستخدام الإعداد الافتراضي للخدمة.",
-    "temperature": "درجة الحرارة"
+    "temperature": "درجة الحرارة",
+    "temperatureLow": "أكثر ثباتًا",
+    "temperatureHigh": "أكثر تنوعًا",
+    "useServiceDefault": "استخدام الإعداد الافتراضي للخدمة"
   },
   "run": {
     "agent": "وكيل",

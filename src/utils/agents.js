@@ -268,5 +268,15 @@ export const runStatusOf = (run) => {
   return STATUS_FROM_OUTCOME[log[log.length - 1]?.outcome] || 'completed';
 };
 
-/** A 404 on a run: no run yet, or a case this person can't open. Not a fault. */
-export const isNoRun = (error) => error?.response?.status === 404;
+const NO_RUN_YET = 'no_run_yet';
+const saysNoRunYet = (value) =>
+  value === NO_RUN_YET || value?.code === NO_RUN_YET || value?.status === NO_RUN_YET || value?.no_run_yet === true;
+
+/**
+ * "No run yet" as an error: `no_run_yet` in the body, or a 404 (no run yet,
+ * or a case this person can't open). Not a fault either way.
+ */
+export const isNoRun = (error) => error?.response?.status === 404 || saysNoRunYet(error?.response?.data?.detail) || saysNoRunYet(error?.response?.data);
+
+/** "No run yet" as a normal response: `{ no_run_yet: true }`, or that code/status. */
+export const isNoRunResponse = (data) => saysNoRunYet(data);

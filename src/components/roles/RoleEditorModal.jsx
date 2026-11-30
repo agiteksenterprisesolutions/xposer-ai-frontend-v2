@@ -355,6 +355,8 @@ const RoleEditorModal = ({ role = null, catalog, readOnly: viewOnly = false, onC
       if (detail?.code === 'level_required' && Array.isArray(detail.available_levels) && !levels?.length) {
         setLevels(sortLevels(detail.available_levels));
       }
+      // Take them straight to the one field to fix (once the list has rendered).
+      if (detail?.code === 'level_required') setTimeout(() => document.getElementById('role-level')?.focus(), 50);
       if (detail?.code === 'level_move_inverts_chain') setConflicts(Array.isArray(detail.conflicts) ? detail.conflicts : []);
       const described = describeError(error);
       if (detail?.code === 'admin_not_viewable') described.summary = t('roleEditor.adminNotViewable');

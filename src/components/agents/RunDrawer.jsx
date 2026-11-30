@@ -37,6 +37,7 @@ import {
   citationVerdict,
   isManualAction,
   isNoRun,
+  isNoRunResponse,
   runStatusOf,
   stageLogOf,
 } from '../../utils/agents';
@@ -404,6 +405,10 @@ const RunDrawer = ({ run, casePath, onClose }) => {
       .getRun(reportId, { quiet: true })
       .then((data) => {
         if (cancelled) return;
+        if (isNoRunResponse(data)) {
+          setNoRun(true);
+          return;
+        }
         setDetail(data);
         // Open on the stage log when the run has one: it says where it stopped.
         if (stageLogOf(data).length) setTab('stages');

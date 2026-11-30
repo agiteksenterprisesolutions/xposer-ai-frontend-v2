@@ -203,7 +203,11 @@
     "deleteLabel": "Delete {{title}}",
     "deleteTitle": "Delete this level?",
     "deleteMessage": "\"{{title}}\" will be removed from the ladder. A level can only be deleted once no role sits at it. To keep it for reference instead, edit it and turn off Active.",
-    "deleteConfirm": "Delete level"
+    "deleteConfirm": "Delete level",
+    "peopleHere_one": "1 person sits here:",
+    "peopleHere_other": "{{count}} people sit here:",
+    "andMore_one": "and 1 more.",
+    "andMore_other": "and {{count}} more."
   },
   "member": {
     "added": "{{name}} added to the directory.",

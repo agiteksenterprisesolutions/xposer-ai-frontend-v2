@@ -652,16 +652,43 @@ const AgentEditorModal = ({
                 className="font-mono"
                 dir="ltr"
               />
-              <Input
-                label={t('editor.temperature')}
-                type="number"
-                step="0.1"
-                min="0"
-                value={temperature}
-                onChange={(event) => setTemperature(event.target.value)}
-                readOnly={readOnly}
-                helperText={t('editor.serviceDefault')}
-              />
+              {/* 0–2 in steps of 0.1, the API's range. Empty = the service's default. */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-3">
+                  <label htmlFor="agent-temperature" className="text-sm font-medium text-ink-secondary">
+                    {t('editor.temperature')}
+                  </label>
+                  <span className="font-mono text-sm tabular-nums text-ink" aria-hidden="true">
+                    {temperature === '' || temperature === null ? '—' : Number(temperature).toFixed(1)}
+                  </span>
+                </div>
+                <input
+                  id="agent-temperature"
+                  type="range"
+                  min="0"
+                  max="2"
+                  step="0.1"
+                  value={temperature === '' || temperature === null ? 0.7 : temperature}
+                  onChange={(event) => setTemperature(event.target.value)}
+                  disabled={readOnly || temperature === '' || temperature === null}
+                  aria-valuetext={temperature === '' || temperature === null ? t('editor.useServiceDefault') : String(temperature)}
+                  className="h-6 w-full cursor-pointer accent-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+                />
+                <div className="flex justify-between text-[11px] text-ink-subtle" aria-hidden="true">
+                  <span>{t('editor.temperatureLow')}</span>
+                  <span>{t('editor.temperatureHigh')}</span>
+                </div>
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <input
+                    type="checkbox"
+                    checked={temperature === '' || temperature === null}
+                    onChange={(event) => setTemperature(event.target.checked ? '' : 0.7)}
+                    disabled={readOnly}
+                    className="h-4 w-4 rounded border-line-strong"
+                  />
+                  {t('editor.useServiceDefault')}
+                </label>
+              </div>
             </div>
           )}
         </div>

@@ -612,6 +612,12 @@
       "fixFirst": " — صحّح الاختيارات المميّزة قبل الحفظ",
       "discard": "تجاهل"
     },
-    "levelRow": "المستوى"
+    "levelRow": "المستوى",
+    "holders_zero": "لا أحد",
+    "holders_one": "شخص واحد",
+    "holders_two": "شخصان",
+    "holders_few": "{{count}} أشخاص",
+    "holders_many": "{{count}} شخصًا",
+    "holders_other": "{{count}} شخص"
   }
 }
