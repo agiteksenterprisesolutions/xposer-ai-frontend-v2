@@ -54,6 +54,9 @@ const MemberEditorModal = ({ member = null, levels = [], readOnly = false, onClo
   const [error, setError] = useState(null);
   // 400 role_has_no_level names the role: a one-field fix on the Roles screen.
   const [roleWithoutLevel, setRoleWithoutLevel] = useState(null);
+  // 400 manager_not_above: the chosen manager doesn't sit above this person.
+  // Named from the form, so the admin sees who and which levels clash.
+  const [managerConflict, setManagerConflict] = useState(null);
   const { allRoles } = useOrgRoles();
   const roles = useMemo(() => sortRolesByLevel(allRoles.filter((r) => r.is_active !== false)), [allRoles]);
   const chosenRole = allRoles.find((r) => r.code === form.role_code);
@@ -64,14 +67,16 @@ const MemberEditorModal = ({ member = null, levels = [], readOnly = false, onClo
   const levelTitle = (code) => levels.find((l) => l.code === code)?.title || code;
   // Where they will sit: the chosen role's level, else what the server resolved.
   const resolvedLevel = chosenRole ? chosenRole.level_title || (chosenRole.level_code && levelTitle(chosenRole.level_code)) : null;
-  // Only the HR value needs a name of its own; the picker names its choice.
-  const { nameOf } = useMemberNames([member?.manager_external_id_from_hr]);
+  // The HR value needs a name of its own; the chosen manager is looked up too,
+  // to name them (and their level) if the server refuses the pairing.
+  const { nameOf, memberOf } = useMemberNames([member?.manager_external_id_from_hr, form.manager_external_id]);
 
   const save = async () => {
     if (!form.name.trim() || saving) return;
     setSaving(true);
     setError(null);
     setRoleWithoutLevel(null);
+    setManagerConflict(null);
     try {
       let saved;
       if (isCreate) {
@@ -92,11 +97,26 @@ const MemberEditorModal = ({ member = null, levels = [], readOnly = false, onClo
         }
         saved = await orgHierarchyAPI.updateMember(member.id, changes);
         toast.success(t('member.updated', { name: form.name.trim() }));
+        // The backend moves every linked account to the new role. If one of
+        // them is mine, my permissions changed, so refetch them.
+        const me = useAuthStore.getState().user;
+        if (changes.role_code !== undefined && me?.id && (member.account_ids || []).includes(me.id)) {
+          useAuthStore.getState().refreshUser();
+        }
       }
       onSaved?.(saved);
     } catch (err) {
       const detail = err?.response?.data?.detail;
       if (detail?.code === 'role_has_no_level') setRoleWithoutLevel(detail.role_code || form.role_code);
+      if (detail?.code === 'manager_not_above') {
+        const manager = memberOf(form.manager_external_id);
+        setManagerConflict({
+          manager: manager?.name || form.manager_external_id,
+          managerLevel: manager?.level_code ? levelTitle(manager.level_code) : null,
+          level: resolvedLevel || (member?.level_code ? levelTitle(member.level_code) : null),
+          role: chosenRole?.name || form.role_code || null,
+        });
+      }
       setError(describeError(err));
     } finally {
       setSaving(false);
@@ -151,6 +171,16 @@ const MemberEditorModal = ({ member = null, levels = [], readOnly = false, onClo
                   <li key={index}>{problem.message}</li>
                 ))}
               </ul>
+            )}
+            {managerConflict && (
+              <div className="mt-2 space-y-1">
+                <p>
+                  {managerConflict.managerLevel && managerConflict.level
+                    ? t('member.managerConflict', managerConflict)
+                    : t('member.managerConflictShort', managerConflict)}
+                </p>
+                <p>{t('member.managerConflictFix')}</p>
+              </div>
             )}
             {roleWithoutLevel && (
               <Link

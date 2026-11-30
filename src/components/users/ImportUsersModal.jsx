@@ -77,6 +77,8 @@ const ProblemTable = ({ problems, tone = 'error' }) => {
         {problems.map((problem, index) => (
           <tr key={index} className={`align-top ${tone === 'warning' ? 'bg-warning-soft/40' : ''}`}>
             <td className="whitespace-nowrap px-3 py-2 text-ink-muted">
+              {/* The sheet name is the file's own text, so it isn't translated. */}
+              {problem.sheet && <span className="block font-medium text-ink-secondary" dir="auto">{problem.sheet}</span>}
               {problem.row != null ? t('importUsers.row', { row: problem.row }) : t('importUsers.file')}
               {problem.column && <span className="block text-ink-subtle">{problem.column}</span>}
             </td>

@@ -262,6 +262,8 @@ const AddPersonModal = ({ isOpen, onClose, member = null, onAdded }) => {
         }
       >
         <div className="space-y-4 text-sm">
+          {/* Shown first: a person who never got their password can't sign in. */}
+          <UndeliveredCredentials items={result.undelivered_credentials} />
           <div className="flex gap-3">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success-fg" aria-hidden="true" />
             <p className="text-ink-secondary">{result.message}</p>
@@ -302,7 +304,6 @@ const AddPersonModal = ({ isOpen, onClose, member = null, onAdded }) => {
               </>
             )}
           </dl>
-          <UndeliveredCredentials items={result.undelivered_credentials} />
         </div>
       </Modal>
     );

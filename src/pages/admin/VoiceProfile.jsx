@@ -13,14 +13,12 @@
 // their own, so they choose one first and every request carries its id.
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import { AudioLines, Info, Lock, Plus, Volume2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Button from '../../components/ui/Button';
 import Skeleton from '../../components/ui/Skeleton';
 import Alert from '../../components/ui/Alert';
 import { ConfirmationModal } from '../../components/ui/Modal';
-import api from '../../api/axios';
 import { voiceProfileAPI } from '../../api';
 import { useAuthStore } from '../../store/authStore';
 import useSEO from '../../hooks/useSEO';
@@ -99,20 +97,12 @@ const VoiceProfile = () => {
     description: t('voice.seoDescription'),
     noIndex: true,
   });
-  const { user, role } = useAuthStore();
-  const { orgSlug } = useParams();
+  const { user } = useAuthStore();
 
-  // Super admins belong to the separate platform service and have no
-  // organization of their own; everyone else is judged by permission.
+  // Judged by permission only. The organization comes from the token.
   const can = useCan();
-  const isSuperAdmin = role === 'super_admin';
-  const isOrgAdmin = !isSuperAdmin && can(PERM.voiceProfileRead);
-  const canManage = isSuperAdmin || can(PERM.voiceProfileManage);
-
-  // For a super admin, the organization being edited. An org admin never sets
-  // this — their organization comes from the token.
-  const [organizationInput, setOrganizationInput] = useState('');
-  const [organizationId, setOrganizationId] = useState(null);
+  const isOrgAdmin = can(PERM.voiceProfileRead);
+  const canManage = can(PERM.voiceProfileManage);
 
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -129,8 +119,8 @@ const VoiceProfile = () => {
   // An org admin whose account has no organization would only get a 400 that
   // reads like a bug, so it is explained up front instead.
   const missingOrganization = isOrgAdmin && !user?.organization_id;
-  const scope = isSuperAdmin ? organizationId : null;
-  const canLoad = isOrgAdmin ? !missingOrganization : isSuperAdmin && Boolean(organizationId);
+  const scope = null;
+  const canLoad = isOrgAdmin && !missingOrganization;
 
   const applyProfile = useCallback((data) => {
     setProfile(data);
@@ -138,28 +128,6 @@ const VoiceProfile = () => {
     setForm(toForm(data));
     setErrors({});
   }, []);
-
-  // A super admin usually arrives under an organization's URL, so try to
-  // start them on that organization. A silent fetch — this is a convenience,
-  // and a miss should not raise the interceptor's "not found" toast.
-  useEffect(() => {
-    if (!isSuperAdmin || !orgSlug) return undefined;
-    let cancelled = false;
-    fetch(`${api.defaults.baseURL}/organizations/by-slug/${encodeURIComponent(orgSlug)}`, {
-      headers: { accept: 'application/json' },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((org) => {
-        const id = org?.id ?? org?._id ?? org?.organization_id;
-        if (cancelled || !id) return;
-        setOrganizationInput((current) => current || String(id));
-        setOrganizationId((current) => current || String(id));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [isSuperAdmin, orgSlug]);
 
   const fetchProfile = useCallback(async () => {
     if (!canLoad) return;
@@ -261,17 +229,6 @@ const VoiceProfile = () => {
     }
   };
 
-  const openOrganization = (event) => {
-    event.preventDefault();
-    const id = organizationInput.trim();
-    if (!id) return;
-    if (id === organizationId) {
-      fetchProfile();
-    } else {
-      setOrganizationId(id);
-    }
-  };
-
   const savedForm = useMemo(() => toForm(profile), [profile]);
   const isDirty = Object.keys(EMPTY_FORM).some((field) => form[field] !== savedForm[field]);
   const isDefault = profile?.version === 0;
@@ -340,7 +297,7 @@ const VoiceProfile = () => {
     </div>
   );
 
-  if (!isOrgAdmin && !isSuperAdmin) {
+  if (!isOrgAdmin) {
     return (
       <div className="mx-auto max-w-3xl space-y-6">
         {header}
@@ -365,35 +322,6 @@ const VoiceProfile = () => {
   return (
     <div className="mx-auto max-w-5xl space-y-5 pb-24">
       {header}
-
-      {isSuperAdmin && (
-        <section className="rounded-2xl border border-line bg-surface p-5">
-          <form onSubmit={openOrganization} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="min-w-0 flex-1">
-              <label htmlFor="vp-organization" className="mb-1.5 block text-sm font-medium text-ink">
-                {t('voice.orgId')}
-              </label>
-              <input
-                id="vp-organization"
-                value={organizationInput}
-                onChange={(event) => setOrganizationInput(event.target.value)}
-                placeholder="e.g. 66f1c2a9e4b0a1b2c3d4e5f6"
-                spellCheck={false}
-                autoComplete="off"
-                disabled={busy}
-                dir="ltr"
-                className={`${controlClass(false)} font-mono`}
-              />
-            </div>
-            <Button type="submit" variant="secondary" disabled={busy || !organizationInput.trim()}>
-              {t('voice.openProfile')}
-            </Button>
-          </form>
-          <p className="mt-2 text-xs text-ink-subtle">
-            {profile ? t('voice.editing', { name: profile.organization_name }) : t('voice.superAdminHint')}
-          </p>
-        </section>
-      )}
 
       {loading && (
         // The real cards and fields, empty and pulsing, so the page doesn't

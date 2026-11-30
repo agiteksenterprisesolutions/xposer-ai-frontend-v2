@@ -2,6 +2,7 @@
 import api from './axios';
 import { toast } from 'react-toastify';
 import { blobDownload } from '../utils/download';
+import { forgetMembers } from './orgHierarchy';
 
 export const usersAPI = {
   // Get all users
@@ -93,6 +94,9 @@ export const usersAPI = {
     const body = { role };
     if (entityCode) body.entity_code = entityCode;
     const response = await api.put(`/users/${id}`, body, { skipErrorToast: true });
+    // The linked directory entry follows the account's role, so cached
+    // directory lookups are out of date now.
+    forgetMembers();
     return response.data;
   },
 

@@ -296,23 +296,6 @@ export const formatPriority = (priority) => {
 };
 
 /**
- * Format role text for display
- * @param {string} role - Role string
- * @returns {string} Formatted role
- */
-export const formatRole = (role) => {
-  const roleMap = {
-    reporter: 'Reporter',
-    officer: 'Compliance Officer',
-    reviewer: 'Reviewer',
-    manager: 'Manager',
-    admin: 'Administrator'
-  };
-  
-  return roleMap[role] || role.charAt(0).toUpperCase() + role.slice(1);
-};
-
-/**
  * Truncate text with ellipsis
  * @param {string} text - Text to truncate
  * @param {number} maxLength - Maximum length

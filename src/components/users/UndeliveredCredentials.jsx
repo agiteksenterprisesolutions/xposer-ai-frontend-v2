@@ -101,15 +101,16 @@ const UndeliveredCredentials = ({ items }) => {
   if (!Array.isArray(items) || items.length === 0) return null;
 
   return (
-    <section className="rounded-xl border border-warning-line bg-warning-soft p-4">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-warning-fg">
+    // An error, not a success detail: the person exists but can't sign in yet.
+    <section role="alert" className="rounded-xl border border-danger-line bg-danger-soft p-4">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-danger-fg">
         <MailX className="h-4 w-4" aria-hidden="true" />
         {t('undelivered.title', { count: items.length })}
       </h3>
-      <p className="mt-1 text-xs text-warning-fg">
+      <p className="mt-1 text-xs text-danger-fg">
         {t('undelivered.body')}
       </p>
-      <ul className="mt-3 divide-y divide-warning-line/60 rounded-lg border border-warning-line/60 bg-surface">
+      <ul className="mt-3 divide-y divide-danger-line/60 rounded-lg border border-danger-line/60 bg-surface">
         {items.map((person) => (
           <li key={person.user_id || person.email} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
             <div className="min-w-0 flex-1">

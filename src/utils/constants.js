@@ -1,14 +1,5 @@
 // src/utils/constants.js
 // Application constants
-export const ROLES = {
-  REPORTER: 'reporter',
-  OFFICER: 'officer',
-  REVIEWER: 'reviewer',
-  MANAGER: 'manager',
-  ADMIN: 'admin',
-  SUPER_ADMIN: 'super_admin'
-};
-
 export const REPORT_STATUS = {
   PENDING: 'pending',
   IN_PROGRESS: 'in_progress',
@@ -53,14 +44,6 @@ export const PRIORITY_COLORS = {
   medium: 'bg-blue-100 text-blue-800',
   high: 'bg-orange-100 text-orange-800',
   critical: 'bg-red-100 text-red-800'
-};
-
-export const ROLE_COLORS = {
-  reporter: 'bg-gray-100 text-gray-800',
-  officer: 'bg-blue-100 text-blue-800',
-  reviewer: 'bg-purple-100 text-purple-800',
-  manager: 'bg-green-100 text-green-800',
-  admin: 'bg-red-100 text-red-800'
 };
 
 export const PAGINATION_LIMITS = [10, 20, 50, 100];

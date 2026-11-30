@@ -26,7 +26,6 @@ import { parseServerDate } from '../utils/formatters';
 // A-Z would put "critical" next to "high" and read as noise.
 export const PRIORITY_RANK = { low: 0, medium: 1, high: 2, critical: 3 };
 export const STATUS_RANK = { pending: 0, in_progress: 1, resolved: 2, closed: 3, rejected: 4 };
-export const ROLE_RANK = { reporter: 0, reviewer: 1, officer: 2, manager: 3, admin: 4 };
 
 // Numbers compare numerically; report numbers and names need a locale-aware
 // comparison so "#10" sorts after "#9" rather than before it. Blanks sort last

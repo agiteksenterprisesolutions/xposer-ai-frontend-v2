@@ -233,7 +233,10 @@
     "moveHelp": "To move someone, change their role. If the role itself is at the wrong level, change it in Roles & Permissions — that moves everyone who holds it.",
     "accountSameRole": "Their account, if they have one, gets the same role.",
     "directManager": "Direct manager",
-    "managerHelp": "Escalation goes to the direct manager first, before the level ladder. A manager has to sit above this person."
+    "managerHelp": "Escalation goes to the direct manager first, before the level ladder. A manager has to sit above this person.",
+    "managerConflict": "{{manager}} is at {{managerLevel}}, which isn't above {{level}}, the level of {{role}}.",
+    "managerConflictShort": "{{manager}} doesn't sit above this person in the hierarchy.",
+    "managerConflictFix": "Choose a manager at a more senior level, or give this person a different role."
   },
   "picker": {
     "noManager": "No manager on file",
@@ -480,7 +483,7 @@
     "suggestedAtLevel": "Suggested — at the level their title matched",
     "allRoles": "All roles",
     "roles": "Roles",
-    "useSuggestion": "Use suggestion",
+    "presetRole": "Suggested from their title. It's saved when you approve them.",
     "severalRoles": "{{count}} roles sit at that level — pick one.",
     "signIn": "Sign-in",
     "asUsername": "as <code>{{username}}</code>",

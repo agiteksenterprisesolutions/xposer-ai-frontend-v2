@@ -868,8 +868,12 @@ const Users = () => {
           onClose={() => setRoleChangeUser(null)}
           onChanged={(_role, warnings) => {
             if (warnings?.length) setStranded({ user: roleChangeUser, warnings });
+            // My own role changed: my permissions did too.
+            if (roleChangeUser.id === currentUserId) useAuthStore.getState().refreshUser();
             setRoleChangeUser(null);
             fetchUsers();
+            // The linked directory entry (level, placement) follows the role.
+            refreshLinks();
           }}
         />
       )}

@@ -43,6 +43,14 @@ const VIEWS = [{ value: 'attention' }, { value: 'ready' }, { value: 'dismissed' 
 const MISSING_KEYS = ['full_name', 'create_login', 'role', 'auth_provider', 'email'];
 const missingLabel = (code) => (MISSING_KEYS.includes(code) ? i18n.t(`hierarchy:pending.missing.${code}`) : code);
 
+// The suggested role is preselected but not saved until the person is
+// approved, so nothing is written just by opening the queue.
+const presetRole = (p) => (!p.role && p.suggested_role_code ? p.suggested_role_code : null);
+/** What still needs an answer, once a preselected role counts as answered. */
+const stillMissing = (p) => (p.missing || []).filter((code) => !(code === 'role' && presetRole(p)));
+/** Ready, or ready once the preselected role is saved. */
+const readyToApprove = (p) => Boolean(p.ready_to_approve || (presetRole(p) && stillMissing(p).length === 0));
+
 const selectClass =
   'h-9 w-full rounded-lg border border-line-strong bg-surface px-2.5 text-sm text-ink outline-none focus:border-line-accent disabled:opacity-60';
 
@@ -95,7 +103,8 @@ const PendingRow = ({ person, levels, roles, nameFor, canManage, canApprove, dis
   const suggestedRoles = roles.filter((role) => suggested.includes(role.code));
   const otherRoles = roles.filter((role) => !suggested.includes(role.code));
   const username = person.create_login ? deriveUsername(person, orgName) : '';
-  const missing = person.missing || [];
+  const missing = stillMissing(person);
+  const preset = presetRole(person);
 
   return (
     <li className="flex flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-start">
@@ -123,7 +132,7 @@ const PendingRow = ({ person, levels, roles, nameFor, canManage, canApprove, dis
               {t('pending.needs', { list: new Intl.ListFormat(intlLocale(), { type: 'unit' }).format(missing.map(missingLabel)) })}
             </p>
           )}
-          {!dismissed && person.ready_to_approve && (
+          {!dismissed && readyToApprove(person) && (
             <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-success-fg">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> {t('pending.readyToApprove')}
             </p>
@@ -139,7 +148,7 @@ const PendingRow = ({ person, levels, roles, nameFor, canManage, canApprove, dis
             </label>
             <select
               id={`pl-role-${person.id}`}
-              value={person.role || ''}
+              value={person.role || preset || ''}
               disabled={!editable || busy}
               onChange={(e) => onSave(person, { role: e.target.value || null })}
               className={selectClass}
@@ -164,14 +173,8 @@ const PendingRow = ({ person, levels, roles, nameFor, canManage, canApprove, dis
                 ))}
               </optgroup>
             </select>
-            {!person.role && person.suggested_role_code && editable && (
-              <button
-                type="button"
-                onClick={() => onSave(person, { role: person.suggested_role_code })}
-                className="text-xs font-medium text-link hover:underline"
-              >
-                {t('pending.useSuggestion')}
-              </button>
+            {preset && editable && (
+              <p className="text-[11px] text-ink-muted">{t('pending.presetRole')}</p>
             )}
             {!person.role && !person.suggested_role_code && suggestedRoles.length > 1 && (
               <p className="text-[11px] text-ink-muted">{t('pending.severalRoles', { count: suggestedRoles.length })}</p>
@@ -232,7 +235,7 @@ const PendingRow = ({ person, levels, roles, nameFor, canManage, canApprove, dis
           ) : (
             <>
               {canApprove && (
-                <Button size="small" startIcon={UserCheck} onClick={() => onApprove([person.id])} disabled={busy || !person.ready_to_approve}>
+                <Button size="small" startIcon={UserCheck} onClick={() => onApprove([person.id])} disabled={busy || !readyToApprove(person)}>
                   {t('pending.approve')}
                 </Button>
               )}
@@ -385,8 +388,8 @@ const PendingPanel = ({ levels, canManage, onChanged, onCount }) => {
     load();
   }, [load]);
 
-  const ready = useMemo(() => (pending || []).filter((p) => p.ready_to_approve), [pending]);
-  const attention = useMemo(() => (pending || []).filter((p) => !p.ready_to_approve), [pending]);
+  const ready = useMemo(() => (pending || []).filter(readyToApprove), [pending]);
+  const attention = useMemo(() => (pending || []).filter((p) => !readyToApprove(p)), [pending]);
   const rows = view === 'ready' ? ready : view === 'dismissed' ? dismissed || [] : attention;
   const loaded = pending !== null;
 
@@ -429,6 +432,9 @@ const PendingPanel = ({ levels, canManage, onChanged, onCount }) => {
   const approve = async (ids) => {
     setBusy(true);
     try {
+      // Save any preselected role first: approval reads the saved answers.
+      const presets = (pending || []).filter((p) => ids.includes(p.id) && presetRole(p));
+      await Promise.all(presets.map((p) => orgHierarchyAPI.updatePending(p.id, { role: p.suggested_role_code })));
       const res = await orgHierarchyAPI.approvePending({ ids });
       setResult(res);
       setSelected(new Set());
@@ -475,7 +481,7 @@ const PendingPanel = ({ levels, canManage, onChanged, onCount }) => {
       return next;
     });
   const selectedRows = rows.filter((r) => selected.has(r.id));
-  const selectedReady = selectedRows.filter((r) => r.ready_to_approve);
+  const selectedReady = selectedRows.filter(readyToApprove);
   const counts = { attention: attention.length, ready: ready.length, dismissed: dismissed?.length ?? 0 };
   // People with no role yet whose title matched a level holding exactly one role.
   const suggestable = (pending || []).filter((p) => !p.role && p.suggested_role_code);
