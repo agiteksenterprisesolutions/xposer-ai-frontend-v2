@@ -587,6 +587,20 @@ const Roles = () => {
   const roles = useMemo(() => sortRolesByLevel(allRoles), [allRoles]);
   // Only once a ladder is in use (some role has a level): before any level
   // exists there is nothing to place a role on yet.
+  // Consecutive roles at the same level, for the grid's level header row.
+  // `roles` is sorted by level, so each level is one run of columns.
+  const levelGroups = useMemo(
+    () =>
+      roles.reduce((groups, role) => {
+        const key = role.level_code || '';
+        const last = groups[groups.length - 1];
+        if (last && last.key === key) last.roles.push(role);
+        else groups.push({ key, title: role.level_title || role.level_code || '', roles: [role] });
+        return groups;
+      }, []),
+    [roles],
+  );
+  const hasLevelRow = levelGroups.some((group) => group.key);
   const unplacedRoles = roles.some((role) => role.level_code)
     ? roles.filter((role) => !role.level_code && role.is_active !== false)
     : [];
@@ -929,6 +943,33 @@ const Roles = () => {
                 pixel past the table and made the box scroll sideways. */}
             <table className="w-full min-w-176 border-separate border-spacing-0 text-start [&_td]:border-b [&_td]:border-line-subtle [&_th]:border-b [&_th]:border-line-subtle [&>tbody:last-child>tr:last-child>*]:border-b-0">
               <thead>
+                {/* Roles grouped under their level, most senior first. */}
+                {hasLevelRow && (
+                  <tr className="bg-subtle">
+                    <th
+                      scope="col"
+                      className="sticky start-0 z-10 bg-subtle-solid px-3 sm:px-4 pt-3 pb-1 text-start text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-subtle"
+                    >
+                      {t('roles.levelRow')}
+                    </th>
+                    {levelGroups.map((group, index) => (
+                      <th
+                        key={`${group.key}-${index}`}
+                        scope="colgroup"
+                        colSpan={group.roles.length}
+                        className="border-s border-line-subtle px-2 pt-3 pb-1 text-center"
+                      >
+                        {group.key ? (
+                          <span className="text-xs font-semibold text-ink-secondary" dir="auto">{group.title}</span>
+                        ) : (
+                          <span className="rounded-full bg-warning-soft px-1.5 py-px text-[10px] font-semibold text-warning-fg" title={t('roles.noLevelTitle')}>
+                            {t('users.placement.noLevel')}
+                          </span>
+                        )}
+                      </th>
+                    ))}
+                  </tr>
+                )}
                 <tr className="border-b border-line bg-subtle">
                   <th
                     scope="col"
@@ -957,9 +998,9 @@ const Roles = () => {
                             {role.is_fixed && <Lock className="h-3 w-3 text-ink-subtle" aria-label={t('roleEditor.fixed.title')} />}
                             <span dir="auto">{role.name}</span>
                           </span>
-                          {role.level_code ? (
-                            <span className="text-[11px] font-medium text-ink-muted">{role.level_title || role.level_code}</span>
-                          ) : (
+                          {/* The level is the heading above. Without that row (no ladder
+                              yet), a role with no level is flagged on its own column. */}
+                          {!hasLevelRow && !role.level_code && (
                             <span
                               className="rounded-full bg-warning-soft px-1.5 py-px text-[10px] font-semibold text-warning-fg"
                               title={t('roles.noLevelTitle')}
@@ -1021,10 +1062,16 @@ const Roles = () => {
                         const label = permissionLabel(entry.permission);
                         return (
                           <tr key={entry.permission} className="border-b border-line-subtle last:border-b-0 hover:bg-hover/50">
-                            <th scope="row" className="sticky start-0 z-10 bg-surface px-3 sm:px-4 py-3 font-normal">
+                            <th scope="row" className="sticky start-0 z-10 bg-surface px-3 sm:px-4 py-3 text-start font-normal">
                               <span className="block text-sm text-ink">{label}</span>
                               {PERMISSION_HINTS[entry.permission] && (
                                 <span className="mt-0.5 block max-w-80 text-xs text-ink-muted">{PERMISSION_HINTS[entry.permission]}</span>
+                              )}
+                              {/* What it requires, up front: any one of these. */}
+                              {entry.requires_any_of?.length > 0 && (
+                                <span className="mt-0.5 block max-w-80 text-[11px] text-ink-subtle">
+                                  {t('permPicker.requires', { labels: permissionLabels(entry.requires_any_of) })}
+                                </span>
                               )}
                             </th>
                             {roles.map((role) => (

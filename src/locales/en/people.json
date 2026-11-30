@@ -103,7 +103,8 @@
     "lockedTitle": "You can't grant a permission you don't hold yourself.",
     "lockedLabel": "Not grantable by you",
     "selectedOf_one": "{{count}} of {{total}}",
-    "selectedOf_other": "{{count}} of {{total}}"
+    "selectedOf_other": "{{count}} of {{total}}",
+    "requires": "Needs {{labels}}."
   },
   "roleSelect": {
     "reporter": "Reporter (self-service)",
@@ -566,6 +567,7 @@
       "unsaved": "Unsaved changes to <b>{{roles}}</b>",
       "fixFirst": " — fix the marked ticks before saving",
       "discard": "Discard"
-    }
+    },
+    "levelRow": "Level"
   }
 }

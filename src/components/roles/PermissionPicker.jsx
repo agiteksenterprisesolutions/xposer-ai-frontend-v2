@@ -48,9 +48,12 @@ export const Checkbox = ({ checked, disabled, onChange, labelledBy, title }) => 
   </button>
 );
 
-const PermissionOption = ({ entry, checked, readOnly, error, warning, fixes, onToggle, onFix, hint }) => {
+const PermissionOption = ({ entry, checked, readOnly, error, warning, fixes, onToggle, onFix, hint, selected }) => {
   const { t } = useTranslation('people');
   const { permission, granted } = entry;
+  const requires = entry.requires_any_of || [];
+  // Any one of them is enough.
+  const met = requires.some((p) => selected?.has(p));
   const locked = !granted;
   const id = `perm-${permission.replace(/[^a-z0-9]/g, '-')}`;
 
@@ -69,6 +72,13 @@ const PermissionOption = ({ entry, checked, readOnly, error, warning, fixes, onT
             {locked && !readOnly && <Lock className="h-3 w-3 shrink-0 text-ink-subtle" aria-label={t('permPicker.lockedLabel')} />}
           </p>
           {hint && <p className="mt-0.5 text-xs text-ink-muted">{hint}</p>}
+          {/* What it requires, up front rather than only once it's broken. */}
+          {!error && requires.length > 0 && (
+            <p className={`mt-1 flex items-start gap-1 text-[11px] ${met ? 'text-success-fg' : 'text-ink-subtle'}`}>
+              {met && <Check className="mt-px h-3 w-3 shrink-0" strokeWidth={3} aria-hidden="true" />}
+              <span>{t('permPicker.requires', { labels: permissionLabels(requires) })}</span>
+            </p>
+          )}
 
           {error && (
             <div className="mt-2 space-y-2">
@@ -169,6 +179,7 @@ const PermissionPicker = ({
                 key={entry.permission}
                 entry={entry}
                 checked={selected.has(entry.permission)}
+                selected={selected}
                 readOnly={readOnly}
                 error={error?.message}
                 warning={warningsByPermission.get(entry.permission)}

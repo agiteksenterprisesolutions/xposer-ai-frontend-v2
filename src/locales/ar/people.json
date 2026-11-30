@@ -107,7 +107,8 @@
     "selectedOf_two": "{{count}} من {{total}}",
     "selectedOf_few": "{{count}} من {{total}}",
     "selectedOf_many": "{{count}} من {{total}}",
-    "selectedOf_other": "{{count}} من {{total}}"
+    "selectedOf_other": "{{count}} من {{total}}",
+    "requires": "يتطلب {{labels}}."
   },
   "roleSelect": {
     "reporter": "مُبلِّغ (خدمة ذاتية)",
@@ -610,6 +611,7 @@
       "unsaved": "تغييرات غير محفوظة على <b>{{roles}}</b>",
       "fixFirst": " — صحّح الاختيارات المميّزة قبل الحفظ",
       "discard": "تجاهل"
-    }
+    },
+    "levelRow": "المستوى"
   }
 }
