@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
-import { formatDateTime, formatRelativeTime } from '../../utils/formatters';
+import { formatDateTime } from '../../utils/formatters';
 import { ATTACHMENT_ACCEPT, validateAttachments } from '../../utils/attachments';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +23,6 @@ const ChatInterface = ({
   currentUser,
   onSendMessage,
   onSendInternalNote,
-  onFileUpload,
   isReporter = false,
   showInternalToggle = true,
   isLoading = false,

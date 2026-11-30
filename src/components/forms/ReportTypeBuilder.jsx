@@ -114,7 +114,6 @@ const ReportTypeBuilder = ({
   const [expandedQuestionsPanels, setExpandedQuestionsPanels] = useState({});
   const [autoGenerateFieldName, setAutoGenerateFieldName] = useState(true);
   const [expandedConditionalLogic, setExpandedConditionalLogic] = useState({});
-  const [activeTab, setActiveTab] = useState('builder');
 
   // Question type options with enhanced styling
   const questionTypeOptions = [

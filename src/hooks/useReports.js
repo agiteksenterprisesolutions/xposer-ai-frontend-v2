@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useReportStore } from '../store/reportStore';
 import { reportsAPI } from '../api/reports';
+import { messagesAPI } from '../api/messages';
 import { toast } from 'react-toastify';
 
 /**

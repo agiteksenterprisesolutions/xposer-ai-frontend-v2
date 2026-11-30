@@ -85,7 +85,6 @@ const UserForm = ({
     handleSubmit,
     formState: { errors },
     watch,
-    setValue,
   } = useForm({
     resolver: zodResolver(userSchema),
     defaultValues: {
@@ -414,7 +413,6 @@ export const ProfileForm = ({ user, onSubmit, isLoading = false }) => {
     register,
     handleSubmit,
     formState: { errors },
-    watch,
   } = useForm({
     resolver: zodResolver(profileSchema),
     defaultValues: {

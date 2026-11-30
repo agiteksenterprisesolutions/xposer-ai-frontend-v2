@@ -80,7 +80,7 @@ export const agentKbAPI = {
     files.forEach((file) => form.append('files', file));
     // Omitting `roles` means every consulting agent — stored as the "*"
     // sentinel — so "all agents" is sent as nothing at all.
-    const specific = roles.filter((role) => role !== '*');
+    const specific = roles.filter((code) => code !== '*');
     if (specific.length > 0 && !roles.includes('*')) form.append('roles', specific.join(','));
 
     // The page shows the reason inline (including the "no agent can consult

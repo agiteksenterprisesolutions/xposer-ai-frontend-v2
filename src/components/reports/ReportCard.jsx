@@ -25,7 +25,6 @@ const ReportCard = ({
 }) => {
   const { t } = useTranslation('dashboards');
   const {
-    id,
     report_number,
     title,
     description,
@@ -33,7 +32,6 @@ const ReportCard = ({
     priority,
     created_at,
     assigned_to,
-    assigned_by,
     messages_count = 0,
     tags = [],
   } = report;

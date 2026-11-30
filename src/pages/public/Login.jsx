@@ -1,6 +1,6 @@
 // src/pages/public/Login.jsx
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation, useParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -38,11 +38,8 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const location = useLocation();
   const login = useAuthStore((state) => state.login);
   const { user } = useAuthStore();
-
-  const from = location.state?.from?.pathname || `/${user ? user.organization_slug : '/'}/`;
 
   // The tab strip is driven by this list, so re-enabling "Track Report" is a
   // one-line uncomment — and the strip stays hidden while only one tab exists

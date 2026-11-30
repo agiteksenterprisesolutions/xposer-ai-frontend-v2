@@ -86,67 +86,43 @@ export const filesAPI = {
 
   // Legacy methods (keep for backwards compatibility if needed)
   uploadFile: async (formData) => {
-    try {
-      const response = await api.post('/files/upload', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post('/files/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
   },
 
   getFile: async (fileId) => {
-    try {
-      const response = await api.get(`/files/${fileId}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/files/${fileId}`);
+    return response.data;
   },
 
   downloadFile: async (fileId) => {
-    try {
-      const response = await api.get(`/files/${fileId}/download`, {
-        responseType: 'blob'
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/files/${fileId}/download`, {
+      responseType: 'blob'
+    });
+    return response.data;
   },
 
   deleteFile: async (fileId) => {
-    try {
-      const response = await api.delete(`/files/${fileId}`);
-      toast.success('File deleted successfully!');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.delete(`/files/${fileId}`);
+    toast.success('File deleted successfully!');
+    return response.data;
   },
 
   getReportFiles: async (reportId) => {
-    try {
-      const response = await api.get(`/files/report/${reportId}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/files/report/${reportId}`);
+    return response.data;
   },
 
   uploadReportFile: async (reportId, formData) => {
-    try {
-      const response = await api.post(`/files/report/${reportId}/upload`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post(`/files/report/${reportId}/upload`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
   }
 };

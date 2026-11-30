@@ -192,7 +192,7 @@ export const validateUsername = (username) => {
     return { isValid: false, message: 'Username must be less than 50 characters' };
   }
 
-  const usernameRegex = /^[a-zA-Z0-9_\-\.]+$/;
+  const usernameRegex = /^[a-zA-Z0-9_\-.]+$/;
   if (!usernameRegex.test(username)) {
     return { isValid: false, message: 'Username can only contain letters, numbers, dots, dashes, and underscores' };
   }
@@ -600,7 +600,6 @@ export const validateFileUpload = (file, options = {}) => {
   const {
     allowedTypes = [],
     maxSize = 10 * 1024 * 1024, // 10MB default
-    maxFiles = 1
   } = options;
 
   const errors = [];

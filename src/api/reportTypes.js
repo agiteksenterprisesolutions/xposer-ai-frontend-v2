@@ -63,21 +63,17 @@ export const reportTypesAPI = {
     organizationId = null,
     search = null,
   } = {}) => {
-    try {
-      const params = {
-        page,
-        page_size: pageSize,
-        active_only: activeOnly,
-        include_sections: includeSections,
-      };
-      if (organizationSlug) params.organization_slug = organizationSlug;
-      if (organizationId) params.organization_id = organizationId;
-      if (search) params.search = search;
-      const response = await api.get('/report-types/', { params });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const params = {
+      page,
+      page_size: pageSize,
+      active_only: activeOnly,
+      include_sections: includeSections,
+    };
+    if (organizationSlug) params.organization_slug = organizationSlug;
+    if (organizationId) params.organization_id = organizationId;
+    if (search) params.search = search;
+    const response = await api.get('/report-types/', { params });
+    return response.data;
   },
 
   /**
@@ -145,15 +141,11 @@ export const reportTypesAPI = {
 
   // Get report type by ID
   getReportType: async (id, includeSections = true, { quiet = false } = {}) => {
-    try {
-      const response = await api.get(`/report-types/${id}`, {
-        params: { include_sections: includeSections },
-        skipErrorToast: quiet,
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/report-types/${id}`, {
+      params: { include_sections: includeSections },
+      skipErrorToast: quiet,
+    });
+    return response.data;
   },
 
   /**
@@ -216,15 +208,10 @@ export const reportTypesAPI = {
 
   // Delete report type (soft delete)
   deleteReportType: async (id) => {
-    try {
-      const response = await api.delete(`/report-types/${id}`);
-      // A soft delete: it sets the type inactive (a draft stays a draft).
-      toast.success('Report type deactivated.');
-      return response.data;
-    } catch (error) {
-      // The interceptor has already shown the server's reason.
-      throw error;
-    }
+    const response = await api.delete(`/report-types/${id}`);
+    // A soft delete: it sets the type inactive (a draft stays a draft).
+    toast.success('Report type deactivated.');
+    return response.data;
   },
 
   /**
@@ -290,24 +277,15 @@ export const reportTypesAPI = {
 
   // Get report type statistics
   getReportTypeStats: async (typeId) => {
-    try {
-      const response = await api.get(`/report-types/${typeId}/stats`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/report-types/${typeId}/stats`);
+    return response.data;
   },
 
   // Clone report type
   cloneReportType: async (id, data = {}) => {
-    try {
-      const response = await api.post(`/report-types/${id}/clone`, data);
-      toast.success('Report type cloned successfully!');
-      return response.data;
-    } catch (error) {
-      // The interceptor has already shown the server's reason.
-      throw error;
-    }
+    const response = await api.post(`/report-types/${id}/clone`, data);
+    toast.success('Report type cloned successfully!');
+    return response.data;
   },
 
   // Export report type schema
@@ -375,85 +353,55 @@ export const reportTypesAPI = {
 
   // Validate form data against report type
   validateFormData: async (reportTypeId, formData) => {
-    try {
-      const response = await api.post(`/report-types/${reportTypeId}/validate`, {
-        form_data: formData
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post(`/report-types/${reportTypeId}/validate`, {
+      form_data: formData
+    });
+    return response.data;
   },
 
   // Get report type sections for multi-step forms
   getReportTypeSections: async (id) => {
-    try {
-      const response = await api.get(`/report-types/${id}/sections`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/report-types/${id}/sections`);
+    return response.data;
   },
 
   // Get active report types count (for dashboard)
   getActiveReportTypesCount: async () => {
-    try {
-      const response = await api.get('/report-types/active/count');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/report-types/active/count');
+    return response.data;
   },
 
   // Search report types by name or description
   searchReportTypes: async (query, activeOnly = true) => {
-    try {
-      const response = await api.get('/report-types/search', {
-        params: {
-          q: query,
-          active_only: activeOnly
-        }
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/report-types/search', {
+      params: {
+        q: query,
+        active_only: activeOnly
+      }
+    });
+    return response.data;
   },
 
   // Reorder sections in report type
   reorderSections: async (reportTypeId, sectionOrder) => {
-    try {
-      const response = await api.post(`/report-types/${reportTypeId}/reorder-sections`, {
-        section_order: sectionOrder
-      });
-      toast.success('Sections reordered successfully!');
-      return response.data;
-    } catch (error) {
-      // The interceptor has already shown the server's reason.
-      throw error;
-    }
+    const response = await api.post(`/report-types/${reportTypeId}/reorder-sections`, {
+      section_order: sectionOrder
+    });
+    toast.success('Sections reordered successfully!');
+    return response.data;
   },
 
   // Get report type templates
   getTemplates: async () => {
-    try {
-      const response = await api.get('/report-types/templates');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/report-types/templates');
+    return response.data;
   },
 
   // Create report type from template
   createFromTemplate: async (templateId, data = {}) => {
-    try {
-      const response = await api.post(`/report-types/templates/${templateId}/create`, data);
-      toast.success('Report type created from template!');
-      return response.data;
-    } catch (error) {
-      // The interceptor has already shown the server's reason.
-      throw error;
-    }
+    const response = await api.post(`/report-types/templates/${templateId}/create`, data);
+    toast.success('Report type created from template!');
+    return response.data;
   }
 };
 

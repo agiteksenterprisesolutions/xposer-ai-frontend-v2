@@ -2,27 +2,15 @@ import api from "./axios";
 
 export const plansAPI = {
     getPlans: async () => {
-        try {
-            const response = await api.get('/payment/tiers');
-            return response.data;
-        } catch (error) {
-            throw error;
-        }
+          const response = await api.get('/payment/tiers');
+          return response.data;
     },
     initializeCheckout: async (payload) => {
-        try {
-            const response = await api.post('/payment/checkout-session', payload);
-            return response.data;
-        } catch (error) {
-            throw error;
-        }
+          const response = await api.post('/payment/checkout-session', payload);
+          return response.data;
     },
     confirmCheckout: async (payload) => {
-        try {
-            const response = await api.post('/payment/confirm-checkout', payload);
-            return response.data;
-        } catch (error) {
-            throw error;
-        }
+          const response = await api.post('/payment/confirm-checkout', payload);
+          return response.data;
     }
 }

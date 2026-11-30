@@ -194,7 +194,6 @@ const Users = () => {
       return next;
     }, { replace: true });
   }, [setSearchParams]);
-  const clearRoleFilter = useCallback(() => clearFilter('role'), [clearFilter]);
   const setRoleFilter = useCallback((value) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);

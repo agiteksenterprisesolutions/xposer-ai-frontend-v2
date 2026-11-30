@@ -1,10 +1,10 @@
 // src/pages/public/Home.jsx
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Shield, ArrowRight, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
-import { reportsAPI } from '../../api';
+import {} from '../../api';
 import useSEO from '../../hooks/useSEO';
 import DashboardTour from '../../components/tour/DashboardTour';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';

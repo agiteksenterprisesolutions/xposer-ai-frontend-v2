@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -27,13 +28,11 @@ const ReportForm = ({
   initialData = {},
   isLoading = false,
   isAnonymous = false,
-  showPreview = false,
 }) => {
   const { user, isAuthenticated } = useAuthStore();
   const [reportTypes, setReportTypes] = useState([]);
   const [selectedType, setSelectedType] = useState(null);
   const [formData, setFormData] = useState({});
-  const [showPassword, setShowPassword] = useState(false);
   const [attachments, setAttachments] = useState([]);
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState({});

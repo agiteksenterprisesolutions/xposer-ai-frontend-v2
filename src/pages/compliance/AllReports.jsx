@@ -19,7 +19,7 @@ import { StatusBadge, PriorityBadge } from '../../components/ui/Badge';
 import Pagination from '../../components/ui/Pagination';
 import { reportsAPI, usersAPI } from '../../api';
 import { useReportTypeNames } from '../../hooks/useReportTypeNames';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { intlLocale, isRtl } from '../../utils/locale';
 import { useAuthStore } from '../../store/authStore';
@@ -123,7 +123,7 @@ const AllReports = () => {
   const [reports, setReports] = useState([]);
   // Names for the Category column, from the shared cached list of types.
   const { types: reportTypes, typeName: typeNameFor } = useReportTypeNames();
-  const [usersById, setUsersById] = useState({});
+  const [, setUsersById] = useState({});
   const [loading, setLoading] = useState(true);
   // The query string is the source of truth for every filter, so a dashboard
   // link like ?status=pending lands here already narrowed — and the filtered

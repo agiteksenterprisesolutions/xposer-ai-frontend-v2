@@ -8,7 +8,7 @@ import {
   ShieldAlert,
   ArrowRight
 } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Card from '../../components/ui/Card';
 import Badge, { StatusBadge, PriorityBadge } from '../../components/ui/Badge';
 import Table, { TableLoading } from '../../components/ui/Table';

@@ -1,5 +1,5 @@
 // src/hooks/useDebounce.js
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 /**
  * Debounce hook for delaying value updates

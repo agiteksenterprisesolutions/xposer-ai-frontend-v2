@@ -112,6 +112,7 @@ export const PriorityBadge = ({ priority }) => {
 // role record (pass it as `label`). The colours only mark the two structural
 // codes; every other role — seeded or invented — looks the same.
 export const RoleBadge = ({ role, label }) => {
+  // eslint-disable-next-line no-restricted-syntax -- colour only; admin and reporter are the fixed roles
   const variant = role === 'admin' ? 'danger' : role === 'reporter' ? 'default' : 'secondary';
   const text = label || (role ? role.charAt(0).toUpperCase() + role.slice(1).replace(/_/g, ' ') : '');
 

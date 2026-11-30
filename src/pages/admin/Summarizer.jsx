@@ -423,7 +423,6 @@ const Summarizer = () => {
     const names = runsBefore.map((stage) => stage.name);
     return names.length ? new Intl.ListFormat(intlLocale(), { type: 'conjunction' }).format(names) : '';
   })();
-  const resolved = settings.resolved_agent;
   const access = settings.access;
   const readers = (access?.granted_to || []).filter((r) => r.code !== REPORTER);
   const nonReaders = (access?.not_granted_to || []).filter((r) => r.code !== REPORTER);

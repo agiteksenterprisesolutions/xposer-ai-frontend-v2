@@ -490,6 +490,7 @@ const AccessMatrix = ({ data, canManage, onEdit }) => {
                         <span
                           className="inline-block h-5 w-5 rounded-full border-[1.5px] border-line-strong"
                           title={
+                            // eslint-disable-next-line no-restricted-syntax -- tooltip wording only; admin is a fixed role
                             target.role === 'admin' && row.role !== 'admin'
                               ? t('roles.matrix.adminOnly')
                               : t('roles.matrix.cantSee', { role: row.name, target: target.name })
@@ -560,6 +561,7 @@ const Roles = () => {
   const canSeePeople = can(ACCESS.users);
   const myRole = allRoles.find((r) => r.code === me?.role);
   const canSeeHolders = (code) =>
+    // eslint-disable-next-line no-restricted-syntax -- deliberate: the fixed admin role sees every role's holders
     canSeePeople && (me?.role === 'admin' || (myRole?.viewable_roles || []).includes(code) || code === me?.role);
   const canSeeAgents = can(PERM.agentRead);
   const paths = {

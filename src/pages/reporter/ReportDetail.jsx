@@ -501,6 +501,7 @@ const ReportDetail = () => {
                                 <div>
                                   <div className="text-sm">
                                     <span className="font-medium text-ink">
+                                      {/* eslint-disable-next-line no-restricted-syntax -- labels the reporter's own messages; reporter is a fixed role */}
                                       {msg?.sender?.role === "reporter"
                                         ? t('detail.you')
                                         : msg?.sender?.name || t('detail.complianceTeam')}

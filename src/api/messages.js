@@ -13,35 +13,27 @@ export const messagesAPI = {
 
   // Send message from reporter
   sendReporterMessage: async (data) => {
-    try {
-      // Backend uses unified POST /messages/ for both staff and reporters
-      const response = await api.post('/messages/', {
-        report_number: data.report_number,
-        content: data.content,
-        is_internal: false,
-        // Signed-in reporters send no password at all; an empty string is not
-        // the same thing as "authenticate me by my session".
-        password: data.password || null,
-      });
-      toast.success('Message sent successfully!');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    // Backend uses unified POST /messages/ for both staff and reporters
+    const response = await api.post('/messages/', {
+      report_number: data.report_number,
+      content: data.content,
+      is_internal: false,
+      // Signed-in reporters send no password at all; an empty string is not
+      // the same thing as "authenticate me by my session".
+      password: data.password || null,
+    });
+    toast.success('Message sent successfully!');
+    return response.data;
   },
 
   // Get report messages (unified endpoint)
   getReportMessages: async (reportNumber, includeInternal = false, password = null, { quiet = false } = {}) => {
-    try {
-      const params = {};
-      if (includeInternal) params.include_internal = includeInternal;
-      if (password) params.password = password;
+    const params = {};
+    if (includeInternal) params.include_internal = includeInternal;
+    if (password) params.password = password;
 
-      const response = await api.get(`/messages/report/${reportNumber}`, { params, skipErrorToast: quiet });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/messages/report/${reportNumber}`, { params, skipErrorToast: quiet });
+    return response.data;
   },
 
   // Get reporter messages (alias for getReportMessages for clarity)
@@ -51,76 +43,48 @@ export const messagesAPI = {
 
   // Get my messages (for compliance team dashboard)
   getMyMessages: async (params = {}) => {
-    try {
-      const response = await api.get('/messages/my-messages', { params });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/messages/my-messages', { params });
+    return response.data;
   },
 
   // Get unread message count
   getUnreadCount: async () => {
-    try {
-      const response = await api.get('/messages/unread-count');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/messages/unread-count');
+    return response.data;
   },
 
   // Mark message as read
   markAsRead: async (messageId) => {
-    try {
-      const response = await api.post(`/messages/${messageId}/read`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post(`/messages/${messageId}/read`);
+    return response.data;
   },
 
   // Mark all messages as read
   markAllAsRead: async () => {
-    try {
-      const response = await api.post('/messages/mark-all-read');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post('/messages/mark-all-read');
+    return response.data;
   },
 
   // Delete message
   deleteMessage: async (messageId) => {
-    try {
-      const response = await api.delete(`/messages/${messageId}`);
-      toast.success('Message deleted successfully!');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.delete(`/messages/${messageId}`);
+    toast.success('Message deleted successfully!');
+    return response.data;
   },
 
   // Add attachment to message (if implemented)
   addAttachment: async (messageId, formData) => {
-    try {
-      const response = await api.post(`/messages/${messageId}/attachments`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post(`/messages/${messageId}/attachments`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
   },
 
   // Get message attachments (if implemented)
   getAttachments: async (messageId) => {
-    try {
-      const response = await api.get(`/messages/${messageId}/attachments`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/messages/${messageId}/attachments`);
+    return response.data;
   }
 };

@@ -1,7 +1,6 @@
 // src/components/forms/DynamicForm.jsx
 import React, { useState, useEffect } from 'react';
 import { ATTACHMENT_ACCEPT } from '../../utils/attachments';
-import { useForm } from 'react-hook-form';
 import {
   Save,
   RefreshCw,
@@ -23,7 +22,6 @@ const DynamicForm = ({
   initialData = {},
   onSubmit,
   onCancel,
-  isLoading = false,
   isSubmitting = false,
   showProgress = true,
   submitLabel = 'Submit',
@@ -141,12 +139,13 @@ const DynamicForm = ({
       // Type-specific validation
       if (formData[field.name] && visibleFields[field.name]) {
         switch (field.type) {
-          case 'email':
+          case 'email': {
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!emailRegex.test(formData[field.name])) {
               newErrors[field.name] = 'Invalid email address';
             }
             break;
+          }
 
           case 'number':
             if (isNaN(Number(formData[field.name]))) {
@@ -158,12 +157,13 @@ const DynamicForm = ({
             }
             break;
 
-          case 'phone':
-            const phoneRegex = /^[\+]?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4,6}$/;
+          case 'phone': {
+            const phoneRegex = /^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/;
             if (!phoneRegex.test(formData[field.name])) {
               newErrors[field.name] = 'Invalid phone number';
             }
             break;
+          }
 
           case 'url':
             try {

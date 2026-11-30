@@ -199,7 +199,6 @@ const getInitialVoiceOutput = () => {
 // silent agent does not trap the reporter.
 const AGENT_GREETING_TIMEOUT_MS = 30000;
 
-
 // The wait between answering the language question and the assistant's first
 // word. It covers a token request, a room connection and the agent's own
 // startup, so it is rarely instant — and an empty panel with a spinner in the
@@ -379,7 +378,7 @@ export default function AIChatWidget() {
 
   const [isOpen, setIsOpen] = useState(loginHandoff);
   const [step, setStep] = useState(entryStep); // 'home', 'password-setup', 'credentials', 'chat'
-  const [reportType, setReportType] = useState(null); // 'anonymous' | 'auth'
+  const [, setReportType] = useState(null); // 'anonymous' | 'auth'
 
   // Credential States
   const [useCustomPassword, setUseCustomPassword] = useState(false);
@@ -393,7 +392,7 @@ export default function AIChatWidget() {
   const roomRef = useRef(null);
   const [isConnected, setIsConnected] = useState(false);
   const [inputValue, setInputValue] = useState("");
-  const [isRecording, setIsRecording] = useState(false);
+  const [, setIsRecording] = useState(false);
   const [isMicEnabled, setIsMicEnabled] = useState(false);
   // The MediaStream behind the published mic track. Held in state (not a ref)
   // because the visualizer has to re-run its analyser when it arrives.
@@ -450,7 +449,7 @@ export default function AIChatWidget() {
   // Set while the submitted report's id is looked up on the reporter's own
   // account, so the completion button cannot be pressed twice.
   const [isOpeningReport, setIsOpeningReport] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
+  const [, setUploadProgress] = useState(0);
   const navigate = useNavigate();
   // Toast State
   const [toast, setToast] = useState(null);
@@ -466,14 +465,12 @@ export default function AIChatWidget() {
 
   // Chat States
   const [messages, setMessages] = useState([]);
-  const [inputMessage, setInputMessage] = useState("");
   // True from the moment the reporter finishes a turn until the agent's first
   // word arrives — the gap the dots fill. Once text is streaming the bubble
   // itself shows the progress, so this goes back to false.
   const [isTyping, setIsTyping] = useState(false);
   const typingTimerRef = useRef(null);
   const messagesEndRef = useRef(null);
-  const audioElementRef = useRef(null);
   const agentAudioElsRef = useRef([]);
   const localAudioTrackRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -569,11 +566,6 @@ export default function AIChatWidget() {
       clearInterval(cycleInterval);
     };
   }, [isOpen]);
-
-  const handleClose = () => {
-    setIsOpen(false);
-  };
-
 
   // "Before you report" (XPAI-114) comes before every report the assistant
   // starts. `byrNext` is where it leads: the anonymous password step, or back
@@ -997,7 +989,7 @@ export default function AIChatWidget() {
       ) {
         const audioElement = track.attach();
         agentAudioElsRef.current.push(audioElement);
-        audioElement.play().catch((e) => {
+        audioElement.play().catch(() => {
           document.addEventListener(
             "click",
             () => {
@@ -1620,51 +1612,6 @@ export default function AIChatWidget() {
     }
   };
 
-  const handleToggleChat = useCallback(() => {
-    if (!isOpen) {
-      console.log("Opening chat:", {
-        isAuthenticated,
-        hasAuthToken: !!authToken,
-      });
-
-      let freshCredentials = null;
-      try {
-        const stored = localStorage.getItem("reportCredentials");
-        if (stored) freshCredentials = JSON.parse(stored);
-      } catch (e) {
-        /* ignore */
-      }
-
-      if (isAuthenticated) {
-        if (!authToken) {
-          setTokenError(t("errors.loginFirst"));
-          return;
-        }
-        if (!freshCredentials?.reportNumber) {
-          setTokenError(t("errors.noReport"));
-          return;
-        }
-      } else {
-        if (!freshCredentials?.reportNumber || !freshCredentials?.password) {
-          alert(t("errors.createReportFirst"));
-          return;
-        }
-      }
-
-      setTokenError(null);
-      setIsOpen(true);
-    } else {
-      setIsOpen(false);
-      setTimeout(() => {
-        if (roomRef.current) disconnectFromRoom();
-        setToken(null);
-        setTokenError(null);
-        setMessages([]);
-        clearFiles();
-      }, 300);
-    }
-  }, [isOpen, isAuthenticated, authToken, t]);
-
   // const handleSendMessage = (e) => {
   //   e.preventDefault();
   //   if (!inputMessage.trim()) return;
@@ -1700,20 +1647,6 @@ export default function AIChatWidget() {
   //     setIsTyping(false);
   //   }, 1500);
   // };
-
-  const clearCredentials = () => {
-    localStorage.removeItem("reportCredentials");
-    setCredentials(null);
-    setStep(entryStep);
-    setMessages([
-      {
-        id: 1,
-        text: t("chat.sessionCleared"),
-        sender: "bot",
-        time: new Date(),
-      },
-    ]);
-  };
 
   // --- Render Steps ---
 
@@ -2227,6 +2160,7 @@ export default function AIChatWidget() {
           )
         )}
         {messages.map((msg, index) => {
+          // eslint-disable-next-line no-restricted-syntax -- a chat message's author (user or agent), not a person's role
           const isUser = msg.role === "user";
           const isTranscription = msg.messageType === "transcription";
 
@@ -2257,6 +2191,7 @@ export default function AIChatWidget() {
 
                 {/* dir="auto" so Arabic and Urdu transcripts lay out
                     right-to-left, judged per message from its own text. */}
+                {/* eslint-disable-next-line no-restricted-syntax -- a chat message's author, not a person's role */}
                 {msg.role === "agent" ? (
                   <div dir="auto">
                     <MarkdownMessage

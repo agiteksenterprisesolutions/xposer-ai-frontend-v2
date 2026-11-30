@@ -110,8 +110,6 @@ const TrackReport = () => {
     }
   };
 
-  const { reporterLogin, user: authUser } = useAuthStore();
-
   // Opens a report the signed-in reporter already owns. Their own detail page
   // is the destination rather than the public one: it is reachable again on a
   // refresh, where the public page depends on router state it would not have.
@@ -215,7 +213,7 @@ const TrackReport = () => {
     }
   };
 
-  const handleSendMessage = async (messageData) => {
+  const handleSendMessage = async () => {
     if (!report) return;
 
     try {

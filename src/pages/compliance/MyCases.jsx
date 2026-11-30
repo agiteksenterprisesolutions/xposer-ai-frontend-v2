@@ -18,7 +18,7 @@ import FlagBadge from '../../components/reports/FlagBadge';
 import { reportsAPI } from '../../api';
 import { useReportTypeNames } from '../../hooks/useReportTypeNames';
 import { useAuthStore } from '../../store/authStore';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { intlLocale } from '../../utils/locale';
 import { parseServerDate } from '../../utils/formatters';

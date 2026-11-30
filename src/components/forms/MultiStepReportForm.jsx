@@ -80,7 +80,7 @@ const withoutRefusedAnonymity = (type, signedIn = false) => {
   };
 };
 import { toast } from 'react-toastify';
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 // ============ FILE SIZE HELPER ============
 const formatBytes = (bytes, t) => {
@@ -347,13 +347,12 @@ const MultiStepReportForm = ({
   const [stepData, setStepData] = useState({});
   const [allFormData, setAllFormData] = useState({});
   const [attachments, setAttachments] = useState([]);
-  const [progressInfo, setProgressInfo] = useState(null);
+  const [, setProgressInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [stepErrors, setStepErrors] = useState({});
-  const [savedProgress, setSavedProgress] = useState(null);
   const [generatedReportNumber, setGeneratedReportNumber] = useState(null);
   const navigate = useNavigate();
   const { t } = useTranslation("form");

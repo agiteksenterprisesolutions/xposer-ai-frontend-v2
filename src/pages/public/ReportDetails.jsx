@@ -56,7 +56,7 @@ const ReportDetails = () => {
   const [downloadingKey, setDownloadingKey] = useState(null);
   const tourRef = useRef(null);
 
-  const [reportPassword, setReportPassword] = useState(location.state?.password || '');
+  const [reportPassword] = useState(location.state?.password || '');
 
   useSEO({
     enabled: !isLoading && !!report,
@@ -171,10 +171,6 @@ const ReportDetails = () => {
     } else {
       toast.error(t('toast.copyTextFailed'));
     }
-  };
-
-  const handlePrint = () => {
-    window.print();
   };
 
   const tourSteps = useMemo(() => {

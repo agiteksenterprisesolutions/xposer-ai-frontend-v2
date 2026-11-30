@@ -11,7 +11,7 @@ import {
     Layers,
     AlertCircle
 } from 'lucide-react';
-import { reportsAPI, messagesAPI } from '../../api';
+import { reportsAPI } from '../../api';
 import { useReportTypeNames } from '../../hooks/useReportTypeNames';
 import Card from '../../components/ui/Card';
 import Skeleton from '../../components/ui/Skeleton';
@@ -36,7 +36,7 @@ const ComplianceMessages = () => {
     const { typeName } = useReportTypeNames();
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
-    const [activeTab, setActiveTab] = useState('all'); // 'all', 'unread', 'assigned'
+    const [activeTab] = useState('all'); // 'all', 'unread', 'assigned'
 
     const fetchThreads = useCallback(async () => {
         setLoading(true);

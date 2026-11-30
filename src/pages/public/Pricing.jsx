@@ -1,12 +1,10 @@
 // src/pages/public/PricingPage.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, ChevronDown, CheckCircle, Zap } from 'lucide-react';
 import PricingTable from '../../components/ui/PricingTable';
-import { useAuthStore } from '../../store/authStore';
 import { plansAPI } from '../../api';
 import useSEO from '../../hooks/useSEO';
-import { getHomePath } from '../../utils/navigation';
 import '../../styles/marketingFonts'; // self-hosted fonts (XPAI-228)
 
 /* ─────────────────────────────────────────────
@@ -575,9 +573,8 @@ const PricingPage = () => {
     keywords: ['whistleblowing pricing', 'compliance software plans'],
   });
   const { orgSlug } = useParams();
-  const { user } = useAuthStore();
   const [openFaq, setOpenFaq] = useState(null);
-  const [plans, setPlans] = useState([]);
+  const [, setPlans] = useState([]);
   const [plansLoading, setPlansLoading] = useState(true);
   const [plansError, setPlansError] = useState(null);
 
@@ -602,40 +599,6 @@ const PricingPage = () => {
   useEffect(() => {
     fetchPlans();
   }, []);
-
-  const dashboardLink = user
-    ? getHomePath(user) || `/${user.organization_slug}`
-    : '/login';
-
-  const compareRows = useMemo(() => {
-    if (!plans.length) return { structured: [], featureRows: [] };
-
-    const structured = [
-      {
-        label: 'Max users',
-        values: plans.map((p) => (p.max_users === -1 ? 'Unlimited' : String(p.max_users))),
-      },
-      {
-        label: 'Multi-agent compliance',
-        values: plans.map((p) => !!p.multiagent_compliance),
-      },
-    ];
-
-    const seen = new Set();
-    const featureRows = [];
-    plans.forEach((plan) => {
-      (plan.features || []).forEach((feature) => {
-        if (seen.has(feature)) return;
-        seen.add(feature);
-        featureRows.push({
-          label: feature,
-          values: plans.map((p) => (p.features || []).includes(feature)),
-        });
-      });
-    });
-
-    return { structured, featureRows };
-  }, [plans]);
 
   return (
     <>

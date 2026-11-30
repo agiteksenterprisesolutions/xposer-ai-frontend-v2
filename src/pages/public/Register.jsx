@@ -23,7 +23,7 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Alert from '../../components/ui/Alert';
-import { authAPI } from '../../api/auth';
+import {} from '../../api/auth';
 import SocialAuthButtons from '../../components/auth/SocialAuthButtons';
 import { toast } from 'react-toastify';
 
@@ -33,7 +33,7 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [passwordChecks, setPasswordChecks] = useState({
+  const [, setPasswordChecks] = useState({
     length: false,
     uppercase: false,
     lowercase: false,
@@ -42,7 +42,6 @@ const Register = () => {
   });
   const navigate = useNavigate();
   const register = useAuthStore((state) => state.register);
-  const { user } = useAuthStore();
 
   // Updated Zod schema - properly handles optional fields
   const registerSchema = z.object({
@@ -87,7 +86,6 @@ const Register = () => {
     handleSubmit,
     formState: { errors },
     watch,
-    setError: setFormError,
   } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -117,17 +115,6 @@ const Register = () => {
     };
     setPasswordChecks(checks);
   }, [password]);
-
-  // Clean data helper - removes empty strings
-  const cleanFormData = (data) => {
-    const cleaned = {};
-    for (const [key, value] of Object.entries(data)) {
-      if (value !== '' && value !== null && value !== undefined) {
-        cleaned[key] = typeof value === 'string' ? value.trim() : value;
-      }
-    }
-    return cleaned;
-  };
 
   // In your handleRegister function in Register.jsx
   const handleRegister = async (formData) => {
@@ -391,7 +378,6 @@ const Register = () => {
               </Button>
           </div>
         </Card>
-
 
       </div>
     </div>

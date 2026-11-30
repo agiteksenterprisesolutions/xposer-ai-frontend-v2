@@ -71,84 +71,64 @@ export const reportsAPI = {
   // ============ Unified Multi-Step Flow (Works for both Anonymous & Authenticated) ============
 
   initReport: async (passwordData = null, customPassword = null) => {
-    try {
-      const requestData = customPassword ? { password: customPassword } : passwordData;
-      const response = await api.post('/reports/init', requestData || {});
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const requestData = customPassword ? { password: customPassword } : passwordData;
+    const response = await api.post('/reports/init', requestData || {});
+    return response.data;
   },
 
   // Refused with 403 anonymous_not_allowed when an anonymous reporter picks a
   // type that needs sign-in; `quiet` lets the screen show that sentence.
   selectReportType: async (reportNumber, reportTypeId, password = null, organizationSlug = null, { quiet = false } = {}) => {
-    try {
-      const params = new URLSearchParams();
-      params.append('report_type_id', reportTypeId);
-      if (password) params.append('password', password);
-      if (organizationSlug) params.append('organization_slug', organizationSlug);
-      const response = await api.post(`/reports/${reportNumber}/select-type?${params.toString()}`, undefined, {
-        skipErrorToast: quiet,
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const params = new URLSearchParams();
+    params.append('report_type_id', reportTypeId);
+    if (password) params.append('password', password);
+    if (organizationSlug) params.append('organization_slug', organizationSlug);
+    const response = await api.post(`/reports/${reportNumber}/select-type?${params.toString()}`, undefined, {
+      skipErrorToast: quiet,
+    });
+    return response.data;
   },
 
   saveStep: async (reportNumber, stepIndex, formData, password = null, organizationSlug = null) => {
-    try {
-      const requestData = { form_data: formData };
-      if (password) requestData.password = password;
-      if (organizationSlug) requestData.organization_slug = organizationSlug;
-      const response = await api.post(`/reports/${reportNumber}/step/${stepIndex}`, requestData);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const requestData = { form_data: formData };
+    if (password) requestData.password = password;
+    if (organizationSlug) requestData.organization_slug = organizationSlug;
+    const response = await api.post(`/reports/${reportNumber}/step/${stepIndex}`, requestData);
+    return response.data;
   },
 
   submitReport: async (reportNumber, payloadOrTitle = null, description = null, password = null, organizationSlug = null) => {
-    try {
-      const requestData = {};
-      let requestPassword = password;
+    const requestData = {};
+    let requestPassword = password;
 
-      if (
-        payloadOrTitle &&
-        typeof payloadOrTitle === 'object' &&
-        !Array.isArray(payloadOrTitle)
-      ) {
-        Object.assign(requestData, payloadOrTitle);
-        if (description && typeof description === 'string') {
-          requestPassword = description;
-        }
-      } else {
-        if (payloadOrTitle !== undefined) requestData.title = payloadOrTitle;
-        if (description !== undefined) requestData.description = description;
+    if (
+      payloadOrTitle &&
+      typeof payloadOrTitle === 'object' &&
+      !Array.isArray(payloadOrTitle)
+    ) {
+      Object.assign(requestData, payloadOrTitle);
+      if (description && typeof description === 'string') {
+        requestPassword = description;
       }
-
-      if (requestPassword) requestData.password = requestPassword;
-      if (organizationSlug) requestData.organization_slug = organizationSlug;
-      // The form shows a refusal itself, and takes the reporter to the
-      // question it names (400 anonymous_election_not_allowed + field).
-      const response = await api.post(`/reports/${reportNumber}/submit`, requestData, { skipErrorToast: true });
-      return response.data;
-    } catch (error) {
-      throw error;
+    } else {
+      if (payloadOrTitle !== undefined) requestData.title = payloadOrTitle;
+      if (description !== undefined) requestData.description = description;
     }
+
+    if (requestPassword) requestData.password = requestPassword;
+    if (organizationSlug) requestData.organization_slug = organizationSlug;
+    // The form shows a refusal itself, and takes the reporter to the
+    // question it names (400 anonymous_election_not_allowed + field).
+    const response = await api.post(`/reports/${reportNumber}/submit`, requestData, { skipErrorToast: true });
+    return response.data;
   },
 
   getProgress: async (reportNumber, password = null, organizationSlug = null) => {
-    try {
-      const params = new URLSearchParams();
-      if (password) params.append('password', password);
-      if (organizationSlug) params.append('organization_slug', organizationSlug);
-      const response = await api.get(`/reports/${reportNumber}/progress?${params.toString()}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const params = new URLSearchParams();
+    if (password) params.append('password', password);
+    if (organizationSlug) params.append('organization_slug', organizationSlug);
+    const response = await api.get(`/reports/${reportNumber}/progress?${params.toString()}`);
+    return response.data;
   },
 
   // ============ File Attachments ============
@@ -162,48 +142,40 @@ export const reportsAPI = {
    * @param {string|null} organizationSlug - Organization slug for anonymous multi-tenant flows
    */
   uploadAttachments: async (reportNumber, files, password = null, onUploadProgress = null, organizationSlug = null) => {
-    try {
-      const formData = new FormData();
-      files.forEach((file) => formData.append('files', file));
+    const formData = new FormData();
+    files.forEach((file) => formData.append('files', file));
 
-      const params = new URLSearchParams();
-      if (password) params.append('password', password);
-      if (organizationSlug) params.append('organization_slug', organizationSlug);
-      const query = params.toString() ? `?${params.toString()}` : '';
+    const params = new URLSearchParams();
+    if (password) params.append('password', password);
+    if (organizationSlug) params.append('organization_slug', organizationSlug);
+    const query = params.toString() ? `?${params.toString()}` : '';
 
-      const response = await api.post(
-        `/reports/${reportNumber}/attachments${query}`,
-        formData,
-        {
-          headers: { 'Content-Type': 'multipart/form-data' },
-          onUploadProgress: onUploadProgress
-            ? (e) => {
-              const percent = e.total ? Math.round((e.loaded * 100) / e.total) : 0;
-              onUploadProgress(percent);
-            }
-            : undefined,
-        }
-      );
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post(
+      `/reports/${reportNumber}/attachments${query}`,
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: onUploadProgress
+          ? (e) => {
+            const percent = e.total ? Math.round((e.loaded * 100) / e.total) : 0;
+            onUploadProgress(percent);
+          }
+          : undefined,
+      }
+    );
+    return response.data;
   },
 
   /**
    * List all attachments for a report.
    */
   getAttachments: async (reportNumber, password = null, organizationSlug = null) => {
-    try {
-      const params = new URLSearchParams();
-      if (password) params.append('password', password);
-      if (organizationSlug) params.append('organization_slug', organizationSlug);
-      const query = params.toString() ? `?${params.toString()}` : '';
-      const response = await api.get(`/reports/${reportNumber}/attachments${query}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const params = new URLSearchParams();
+    if (password) params.append('password', password);
+    if (organizationSlug) params.append('organization_slug', organizationSlug);
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const response = await api.get(`/reports/${reportNumber}/attachments${query}`);
+    return response.data;
   },
 
   /**
@@ -213,20 +185,16 @@ export const reportsAPI = {
    * @param {string|null} password
    */
   getAttachmentDownloadUrl: async (reportNumber, objectKey, password = null, organizationSlug = null) => {
-    try {
-      const params = new URLSearchParams();
-      if (password) params.append('password', password);
-      if (organizationSlug) params.append('organization_slug', organizationSlug);
-      const query = params.toString() ? `?${params.toString()}` : '';
-      // Encode the key to safely include slashes in the URL path
-      const encodedKey = encodeURIComponent(objectKey);
-      const response = await api.get(
-        `/reports/${reportNumber}/attachments/${encodedKey}${query}`
-      );
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const params = new URLSearchParams();
+    if (password) params.append('password', password);
+    if (organizationSlug) params.append('organization_slug', organizationSlug);
+    const query = params.toString() ? `?${params.toString()}` : '';
+    // Encode the key to safely include slashes in the URL path
+    const encodedKey = encodeURIComponent(objectKey);
+    const response = await api.get(
+      `/reports/${reportNumber}/attachments/${encodedKey}${query}`
+    );
+    return response.data;
   },
 
   /**
@@ -236,19 +204,15 @@ export const reportsAPI = {
    * @param {string|null} password
    */
   deleteAttachment: async (reportNumber, objectKey, password = null, organizationSlug = null) => {
-    try {
-      const params = new URLSearchParams();
-      if (password) params.append('password', password);
-      if (organizationSlug) params.append('organization_slug', organizationSlug);
-      const query = params.toString() ? `?${params.toString()}` : '';
-      const encodedKey = encodeURIComponent(objectKey);
-      const response = await api.delete(
-        `/reports/${reportNumber}/attachments/${encodedKey}${query}`
-      );
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const params = new URLSearchParams();
+    if (password) params.append('password', password);
+    if (organizationSlug) params.append('organization_slug', organizationSlug);
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const encodedKey = encodeURIComponent(objectKey);
+    const response = await api.delete(
+      `/reports/${reportNumber}/attachments/${encodedKey}${query}`
+    );
+    return response.data;
   },
 
   /**
@@ -278,12 +242,8 @@ export const reportsAPI = {
   // ============ Public Endpoints ============
 
   createReport: async (data) => {
-    try {
-      const response = await api.post('/reports/', data);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post('/reports/', data);
+    return response.data;
   },
 
   // The backend still returns the whole serialized report here, including
@@ -291,32 +251,20 @@ export const reportsAPI = {
   // reporter must never receive those, so they are dropped before the
   // response reaches any screen.
   trackReport: async (data) => {
-    try {
-      const response = await api.post('/reports/track', data);
-      return toReporterView(response.data);
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post('/reports/track', data);
+    return toReporterView(response.data);
   },
 
   // ============ Authenticated User Endpoints ============
 
   getAllReports: async (params = {}) => {
-    try {
-      const response = await api.get('/reports/', { params });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/reports/', { params });
+    return response.data;
   },
 
   getMyReports: async () => {
-    try {
-      const response = await api.get('/reports/my-reports');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/reports/my-reports');
+    return response.data;
   },
 
   // `quiet` for screens that show the reason themselves — a case the user may
@@ -344,68 +292,40 @@ export const reportsAPI = {
   },
 
   deleteReport: async (id) => {
-    try {
-      const response = await api.delete(`/reports/${id}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.delete(`/reports/${id}`);
+    return response.data;
   },
 
   // ============ Dashboard & Analytics ============
 
   getDashboardStats: async () => {
-    try {
-      const response = await api.get('/reports/stats/dashboard');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/reports/stats/dashboard');
+    return response.data;
   },
 
   getDetailedStats: async (params = {}) => {
-    try {
-      const response = await api.get('/reports/stats/detailed', { params });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/reports/stats/detailed', { params });
+    return response.data;
   },
 
   getStats: async () => {
-    try {
-      const response = await api.get('/stats');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/stats');
+    return response.data;
   },
 
   exportReports: async (params = {}) => {
-    try {
-      const response = await api.get('/reports/export', { params, responseType: 'blob' });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/reports/export', { params, responseType: 'blob' });
+    return response.data;
   },
 
   bulkUpdateReports: async (data) => {
-    try {
-      const response = await api.post('/reports/bulk-update', data);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post('/reports/bulk-update', data);
+    return response.data;
   },
 
   getReportType: async (reportTypeId) => {
-    try {
-      const response = await api.get(`/report-types/${reportTypeId}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/report-types/${reportTypeId}`);
+    return response.data;
   },
 
   /**
@@ -427,14 +347,10 @@ export const reportsAPI = {
   },
 
   resumeReport: async (reportNumber, password) => {
-    try {
-      const trackResponse = await api.post('/reports/track', { report_number: reportNumber, password });
-      const progressResponse = await api.get(
-        `/reports/${reportNumber}/progress?password=${encodeURIComponent(password)}`
-      );
-      return { report: toReporterView(trackResponse.data), progress: progressResponse.data };
-    } catch (error) {
-      throw error;
-    }
+    const trackResponse = await api.post('/reports/track', { report_number: reportNumber, password });
+    const progressResponse = await api.get(
+      `/reports/${reportNumber}/progress?password=${encodeURIComponent(password)}`
+    );
+    return { report: toReporterView(trackResponse.data), progress: progressResponse.data };
   },
 };

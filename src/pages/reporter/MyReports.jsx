@@ -68,7 +68,6 @@ const MyReports = () => {
     } = useReports();
     const [searchParams, setSearchParams] = useSearchParams();
     const [viewMode, setViewMode] = useState('table');
-    const [selectedReports, setSelectedReports] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
     const navigate = useNavigate();
     const tourRef = useRef(null);
@@ -136,22 +135,6 @@ const MyReports = () => {
         setSearchQuery('');
     };
 
-    const handleSelectReport = (reportId) => {
-        setSelectedReports(prev =>
-            prev.includes(reportId)
-                ? prev.filter(id => id !== reportId)
-                : [...prev, reportId]
-        );
-    };
-
-    const handleSelectAll = () => {
-        if (selectedReports.length === reports.length) {
-            setSelectedReports([]);
-        } else {
-            setSelectedReports(reports.map(r => r.id));
-        }
-    };
-
     const statusOptions = [
         { value: '', label: t('myReports.allStatuses') },
         ...['pending', 'in_progress', 'under_review', 'resolved', 'closed', 'rejected'].map((value) => ({
@@ -167,7 +150,6 @@ const MyReports = () => {
             label: t(`common:priority.${value}`),
         })),
     ];
-
 
     // Filter reports based on search query
     const filteredReports = React.useMemo(() => {
@@ -224,7 +206,7 @@ const MyReports = () => {
             accessor: 'report_number',
             sortable: true,
             className: 'w-1/3',
-            cell: (value, row) => (
+            cell: (value) => (
                 <div>
                     <div className="text-sm font-medium text-ink truncate max-w-xs" title={value}>
                         {value}

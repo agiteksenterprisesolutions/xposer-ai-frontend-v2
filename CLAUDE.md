@@ -51,8 +51,10 @@ To get the panel's context, read `../xposer-superadmin/CLAUDE.md` and its
   `skipErrorToast` / `quiet` stops the global toast where a screen shows the
   error itself. Error text comes from `src/utils/errors.js` (`describeError`,
   `errorSummary`).
-- **Builds and checks:** `npx vite build` works. ESLint isn't usable in this
-  repo. For UI checks, a headless Chrome via `playwright-core` (with
+- **Builds and checks:** `npx vite build` works. `npm run lint` (ESLint 9) must
+  pass with 0 errors; it also blocks role-name checks (`role === 'admin'`), so a
+  deliberate exception needs an `eslint-disable-next-line no-restricted-syntax
+  -- <why>` comment. For UI checks, a headless Chrome via `playwright-core` (with
   `/usr/bin/google-chrome`) in the session scratchpad works well.
 - **Test accounts:** the user supplies them per session. Pass them only as
   environment variables to a test command. Never write them into files,

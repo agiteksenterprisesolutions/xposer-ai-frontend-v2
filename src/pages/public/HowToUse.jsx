@@ -1,5 +1,5 @@
 // src/pages/public/HowToUse.jsx
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   BookOpen,
@@ -111,16 +111,6 @@ const HowToUse = () => {
   const [activeId, setActiveId] = useState(SECTIONS[0].id);
 
   /** Org-scoped paths, falling back to the root routes when no org is in play. */
-  const path = useMemo(() => {
-    const base = orgSlug ? `/${orgSlug}` : '';
-    return {
-      login: `${base}/login`,
-      submitAnonymous: orgSlug ? `/${orgSlug}/submit-anonymous` : '/login',
-      trackReport: `${base}/track-report`,
-      help: `${base}/help`,
-      security: `${base}/security`,
-    };
-  }, [orgSlug]);
 
   // Highlight the section currently in view in the side nav.
   useEffect(() => {

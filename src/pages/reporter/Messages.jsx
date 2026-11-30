@@ -29,7 +29,6 @@ const Messages = () => {
     });
     const { fetchMyReports, reports, isLoading } = useReports();
     const [searchQuery, setSearchQuery] = useState('');
-    const [filter, setFilter] = useState('all'); // 'all', 'unread' -> unread logic would require deeper API integration
 
     useEffect(() => {
         fetchMyReports();

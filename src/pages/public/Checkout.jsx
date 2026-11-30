@@ -513,8 +513,8 @@ const slugify = (text) => {
     .toLowerCase()
     .trim()
     .replace(/\s+/g, '-')           // Replace spaces with -
-    .replace(/[^\w\-]+/g, '')       // Remove all non-word chars
-    .replace(/\-\-+/g, '-')         // Replace multiple - with single -
+    .replace(/[^\w-]+/g, '')       // Remove all non-word chars
+    .replace(/--+/g, '-')         // Replace multiple - with single -
     .replace(/^-+/, '')             // Trim - from start of text
     .replace(/-+$/, '');            // Trim - from end of text
 };
@@ -664,14 +664,6 @@ const Checkout = () => {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleReopenPayment = () => {
-    if (!checkoutSession) return;
-    const baseURL = import.meta.env.VITE_API_URL || 'https://demo.agiteks.com/wbt';
-    const checkoutUrl = new URL(checkoutSession.checkout_url, baseURL).href;
-    window.open(checkoutUrl, '_blank');
-    toast.success('Opening payment gateway...');
   };
 
   const loginUrl = useMemo(() => {

@@ -24,7 +24,6 @@ const ReportStats = ({ stats = {}, period = 'month', onPeriodChange }) => {
     average_resolution_time = 0,
     reports_by_status = {},
     reports_by_priority = {},
-    reports_by_type = {},
     reports_over_time = [],
     top_reporters = [],
     top_assignees = [],
@@ -78,7 +77,7 @@ const ReportStats = ({ stats = {}, period = 'month', onPeriodChange }) => {
     </Card>
   );
 
-  const ProgressBar = ({ label, value, max, color, percentage }) => (
+  const ProgressBar = ({ label, value, color, percentage }) => (
     <div>
       <div className="flex justify-between items-baseline gap-2 mb-1.5">
         <span className="text-sm text-ink-secondary truncate">{label}</span>

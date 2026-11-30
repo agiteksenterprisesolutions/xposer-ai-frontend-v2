@@ -28,6 +28,7 @@ export const canSubmitAnonymousReport = (user) => !isIdentifiedUser(user);
 //   - accounts with no organization_slug, where membership cannot be judged.
 export const isOutsideOwnOrganization = (user, orgSlug) => {
   if (!orgSlug || !isIdentifiedUser(user)) return false;
+  // eslint-disable-next-line no-restricted-syntax -- super_admin is the platform role, outside every organization
   if (user.role === 'super_admin') return false;
   const ownSlug = user.organization_slug;
   if (!ownSlug) return false;

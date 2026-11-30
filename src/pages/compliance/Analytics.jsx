@@ -13,7 +13,7 @@ import {
 import Card from '../../components/ui/Card';
 import Skeleton from '../../components/ui/Skeleton';
 import Button from '../../components/ui/Button';
-import { reportsAPI, analyticsAPI } from '../../api';
+import { reportsAPI } from '../../api';
 import { toast } from 'react-toastify';
 import {
   PieChart,
@@ -72,38 +72,6 @@ const ComplianceAnalytics = () => {
   useEffect(() => {
     fetchAnalytics(filters);
   }, [fetchAnalytics, filters]);
-
-  const handleExport = async () => {
-    try {
-      const blob = await analyticsAPI.exportAnalytics({
-        start_date: toStartOfDayIso(filters.start_date),
-        end_date: toEndOfDayIso(filters.end_date),
-        interval: filters.interval
-      });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `compliance_report_${new Date().toISOString().split('T')[0]}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      toast.success(t('analytics.export.success'));
-    } catch (error) {
-      console.error('Export failed:', error);
-      toast.error(t('analytics.export.failed'));
-    }
-  };
-
-  const handleLast30Days = () => {
-    const endDate = formatDateInput(new Date());
-    const startDate = formatDateInput(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
-    setFilters((prev) => ({
-      ...prev,
-      start_date: startDate,
-      end_date: endDate
-    }));
-  };
 
   const handleResetFilters = () => {
     setFilters({

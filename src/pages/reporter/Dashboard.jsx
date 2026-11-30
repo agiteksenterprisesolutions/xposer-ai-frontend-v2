@@ -63,11 +63,13 @@ const Dashboard = () => {
     initDashboard();
   }, [fetchMyReports, fetchDashboardStats, user]);
 
-  // Filter reports based on selected filter
+  // Filter reports based on selected filter, most recently updated first.
+  // Sorted on a copy: the store's list must not be reordered in place.
   const filteredReports = React.useMemo(() => {
     if (!reports) return [];
-    if (filter === 'all') return reports;
-    return reports.filter(report => report.status === filter);
+    const byUpdated = [...reports].sort((a, b) => parseServerDate(b.updated_at) - parseServerDate(a.updated_at));
+    if (filter === 'all') return byUpdated;
+    return byUpdated.filter(report => report.status === filter);
   }, [reports, filter]);
 
   // Use backend stats directly instead of local reduce
@@ -81,14 +83,6 @@ const Dashboard = () => {
       closed: stats.closed || 0,
     };
   }, [stats]);
-
-  // Get recent activity
-  const recentActivity = React.useMemo(() => {
-    if (!reports) return [];
-    return reports
-      .sort((a, b) => parseServerDate(b.updated_at) - parseServerDate(a.updated_at))
-      .slice(0, 5);
-  }, [reports]);
 
   const tourSteps = useMemo(() => {
     const steps = [];

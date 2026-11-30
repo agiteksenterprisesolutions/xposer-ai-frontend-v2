@@ -32,7 +32,7 @@ const WHITE = '#FFFFFF';
 const FONT = '"IBM Plex Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif';
 const WEIGHTS = [400, 500, 600, 700];
 
-const ARABIC = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+const ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 const HEX = /^#[0-9a-f]{6}$/i;
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '');

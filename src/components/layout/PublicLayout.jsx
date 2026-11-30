@@ -23,7 +23,7 @@ function getPublicHomePath(user) {
  */
 const PublicLayout = ({ requireOrg = false }) => {
   const { user, isAuthenticated } = useAuthStore();
-  const { orgSlug, entitySlug } = useParams();
+  const { orgSlug } = useParams();
   // Called before any early return: a hook after a conditional return changes
   // the hook order between renders.
   const location = useLocation();
@@ -108,9 +108,6 @@ const PublicLayout = ({ requireOrg = false }) => {
       return <Navigate to={`/${user.organization_slug}`} replace />;
     }
   }
-
-  // The portal home: /, /acme, or an entity's portal /acme/insurance.
-  const isHome = location.pathname === "/" || (orgSlug && (location.pathname === `/${orgSlug}` || location.pathname === `/${orgSlug}/`)) || (orgSlug && entitySlug && location.pathname.replace(/\/$/, '') === `/${orgSlug}/${entitySlug}`);
 
   return (
     <div className="min-h-screen flex flex-col">

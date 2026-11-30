@@ -25,7 +25,7 @@ import { toast } from "react-toastify";
 import { Trans, useTranslation } from "react-i18next";
 import { intlLocale, isRtl } from "../../utils/locale";
 import { REPORT_TYPE_STATUSES, reportTypeStatus } from "../../utils/reportTypes";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Card from "../../components/ui/Card";
 import Table, { TableLoading } from "../../components/ui/Table";
 import Skeleton from '../../components/ui/Skeleton';

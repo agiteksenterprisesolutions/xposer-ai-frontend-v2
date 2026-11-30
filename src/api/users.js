@@ -7,44 +7,28 @@ import { forgetMembers } from './orgHierarchy';
 export const usersAPI = {
   // Get all users
   getAllUsers: async (params = {}) => {
-    try {
-      const response = await api.get('/users/', { params });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/users/', { params });
+    return response.data;
   },
 
   // Create user
   createUser: async (data) => {
-    try {
-      const response = await api.post('/users/', data);
-      toast.success('User created successfully!');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post('/users/', data);
+    toast.success('User created successfully!');
+    return response.data;
   },
 
   // Get user by ID
   getUser: async (id) => {
-    try {
-      const response = await api.get(`/users/${id}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/users/${id}`);
+    return response.data;
   },
 
   // Update user
   updateUser: async (id, data) => {
-    try {
-      const response = await api.put(`/users/${id}`, data);
-      toast.success('User updated successfully!');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.put(`/users/${id}`, data);
+    toast.success('User updated successfully!');
+    return response.data;
   },
 
   /**
@@ -74,13 +58,9 @@ export const usersAPI = {
   // the same call; switching to an SSO provider removes the stored password and
   // needs an email on the account.
   updateAuthProvider: async (id, data) => {
-    try {
-      const response = await api.put(`/users/${id}`, data);
-      toast.success('Sign-in method updated successfully!');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.put(`/users/${id}`, data);
+    toast.success('Sign-in method updated successfully!');
+    return response.data;
   },
 
   // Give a user another role (a role code from GET /org-roles/, or 'reporter').
@@ -102,98 +82,66 @@ export const usersAPI = {
 
   // Change password
   changePassword: async (id, data) => {
-    try {
-      const response = await api.post(`/users/${id}/change-password`, data);
-      toast.success('Password changed successfully!');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post(`/users/${id}/change-password`, data);
+    toast.success('Password changed successfully!');
+    return response.data;
   },
 
   // Delete user (deactivate)
   deleteUser: async (id) => {
-    try {
-      const response = await api.delete(`/users/${id}`);
-      toast.success('User deactivated successfully!');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.delete(`/users/${id}`);
+    toast.success('User deactivated successfully!');
+    return response.data;
   },
 
   // Activate user
   activateUser: async (id) => {
-    try {
-      const response = await api.post(`/users/${id}/activate`);
-      toast.success('User activated successfully!');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post(`/users/${id}/activate`);
+    toast.success('User activated successfully!');
+    return response.data;
   },
 
   // Get user activity logs (if implemented)
   getUserActivity: async (userId, params = {}) => {
-    try {
-      const response = await api.get(`/users/${userId}/activity`, { params });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(`/users/${userId}/activity`, { params });
+    return response.data;
   },
 
   // Get user statistics
   getUserStats: async () => {
-    try {
-      const response = await api.get('/users/stats');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/users/stats');
+    return response.data;
   },
 
   // Admin endpoints
   createSuperAdmin: async () => {
-    try {
-      const response = await api.post('/admin/create-super-admin');
-      toast.success('Super admin created successfully!');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post('/admin/create-super-admin');
+    toast.success('Super admin created successfully!');
+    return response.data;
   },
 
   // Update password by admin
   updatePasswordByAdmin: async (id, data) => {
-    try {
-      const response = await api.post(`/users/${id}/reset-password`, data, {
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        withCredentials: true
-      });
-      // The new password reaches the person only by email; say so plainly
-      // when it didn't go.
-      if (response.data?.email_sent === false) {
-        toast.warning('Password reset, but the email with it was not delivered — they still can’t sign in.');
-      } else {
-        toast.success('Password reset and sent to the user.');
-      }
-      return response.data;
-    } catch (error) {
-      throw error;
+    const response = await api.post(`/users/${id}/reset-password`, data, {
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      withCredentials: true
+    });
+    // The new password reaches the person only by email; say so plainly
+    // when it didn't go.
+    if (response.data?.email_sent === false) {
+      toast.warning('Password reset, but the email with it was not delivered — they still can’t sign in.');
+    } else {
+      toast.success('Password reset and sent to the user.');
     }
+    return response.data;
   },
 
   getAdminStats: async () => {
-    try {
-      const response = await api.get('/admin/stats');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/admin/stats');
+    return response.data;
   },
 
   /**
@@ -246,11 +194,7 @@ export const usersAPI = {
 
   // Get system logs (if implemented)
   getSystemLogs: async (params = {}) => {
-    try {
-      const response = await api.get('/admin/logs', { params });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get('/admin/logs', { params });
+    return response.data;
   }
 };
