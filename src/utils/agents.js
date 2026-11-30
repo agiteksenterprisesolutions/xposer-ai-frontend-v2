@@ -218,3 +218,55 @@ export const agentErrorMessage = (error, fallback = tr('errors.fallback')) => {
 
 /** 503 means the feature is switched off server-side, not that it crashed. */
 export const isServiceUnavailable = (error) => error?.response?.status === 503;
+
+// ── Workflow runs ─────────────────────────────────────────────────────────
+// A run moves through the organization's workflow stage by stage; each stage
+// it ran is one `stage_log` entry. Values from the backend handbook:
+//   RunStatus    completed | awaiting_human | error | halted_visit_budget
+//   StageOutcome ran | paused | skipped | error | halted   (+ no_digest, the
+//                summarizer's "nothing to digest")
+
+const labelled = (prefix, key, variant) => ({
+  variant,
+  get label() {
+    return tr(`${prefix}.${key}.label`);
+  },
+});
+
+export const RUN_STATUS = {
+  completed: labelled('runStatus', 'completed', 'success'),
+  awaiting_human: labelled('runStatus', 'awaiting_human', 'warning'),
+  halted_visit_budget: labelled('runStatus', 'halted_visit_budget', 'danger'),
+  error: labelled('runStatus', 'error', 'danger'),
+};
+
+export const STAGE_OUTCOME = {
+  ran: labelled('stageOutcome', 'ran', 'success'),
+  paused: labelled('stageOutcome', 'paused', 'warning'),
+  // A summarizer stage while the switch is off: normal, so neutral grey.
+  skipped: labelled('stageOutcome', 'skipped', 'default'),
+  no_digest: labelled('stageOutcome', 'no_digest', 'default'),
+  error: labelled('stageOutcome', 'error', 'danger'),
+  halted: labelled('stageOutcome', 'halted', 'danger'),
+};
+
+/** The run's stage log, oldest first. Older runs have none. */
+export const stageLogOf = (run) => (Array.isArray(run?.stage_log) ? run.stage_log : []);
+
+const STATUS_FROM_OUTCOME = { paused: 'awaiting_human', halted: 'halted_visit_budget', error: 'error' };
+
+/**
+ * completed | awaiting_human | halted_visit_budget | error, or null when the
+ * run says nothing (a run from before workflows). The backend's own status
+ * wins; without it, the last stage the run reached tells.
+ */
+export const runStatusOf = (run) => {
+  const own = run?.status ?? run?.run_status ?? run?.workflow_status;
+  if (own && RUN_STATUS[own]) return own;
+  const log = stageLogOf(run);
+  if (!log.length) return null;
+  return STATUS_FROM_OUTCOME[log[log.length - 1]?.outcome] || 'completed';
+};
+
+/** A 404 on a run: no run yet, or a case this person can't open. Not a fault. */
+export const isNoRun = (error) => error?.response?.status === 404;

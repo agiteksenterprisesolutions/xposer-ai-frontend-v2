@@ -14,8 +14,11 @@ import {
   ArrowRight,
   BookOpen,
   Bot,
+  Ban,
   ChevronDown,
   FileText,
+  Flag,
+  PauseCircle,
   ScrollText,
   ShieldAlert,
   ShieldCheck,
@@ -25,7 +28,19 @@ import {
 } from 'lucide-react';
 import Badge, { PriorityBadge, StatusBadge } from '../ui/Badge';
 import Skeleton from '../ui/Skeleton';
-import { AGENT_LABELS, DECISION_LABELS, agentErrorMessage, citationVerdict, isManualAction } from '../../utils/agents';
+import {
+  AGENT_LABELS,
+  DECISION_LABELS,
+  RUN_STATUS,
+  STAGE_OUTCOME,
+  agentErrorMessage,
+  citationVerdict,
+  isManualAction,
+  isNoRun,
+  runStatusOf,
+  stageLogOf,
+} from '../../utils/agents';
+import { useOrgRoles } from '../../hooks/useOrgRoles';
 import { agentRunsAPI } from '../../api';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { parseServerDate } from '../../utils/formatters';
@@ -197,6 +212,111 @@ const Step = ({ action, start, last }) => {
   );
 };
 
+/** The run's state as a badge: completed, waiting for a person, stopped. */
+export const RunStatusBadge = ({ status }) => {
+  const info = status ? RUN_STATUS[status] : null;
+  if (!info) return null;
+  return (
+    <Badge variant={info.variant} size="small">
+      {info.label}
+    </Badge>
+  );
+};
+
+// Field names a stage_log entry may use. The handbook documents `stage`,
+// `agent_code`, `outcome` and `detail`; the rest are read when present.
+const entryName = (e) => e.name || e.stage_name || e.stage || '—';
+const entryWhen = (e) => e.finished_at || e.at || e.timestamp || e.started_at || null;
+const entryDecision = (e) => e.decision ?? e.verdict ?? null;
+const entryDetail = (e) => e.detail || e.reason || e.message || null;
+const entryOutput = (e) => (typeof e.output === 'string' ? e.output : typeof e.summary === 'string' ? e.summary : null);
+const isHumanEntry = (e) => e.executor_type === 'human' || (!e.agent_code && Boolean(e.role_code || e.role));
+
+const StageEntry = ({ entry, start, last, roleName, stoppedHere }) => {
+  const { t } = useTranslation('agents');
+  const outcome = STAGE_OUTCOME[entry.outcome];
+  const human = isHumanEntry(entry);
+  const executor = human
+    ? roleName(entry.role_code || entry.role || entry.executor_ref)
+    : agentLabel(entry.agent_code || entry.executor_ref);
+  const decision = entryDecision(entry);
+  const visit = entry.visit ?? entry.visit_number ?? null;
+  const at = since(start, entryWhen(entry));
+  const Icon = entry.outcome === 'paused' ? PauseCircle : entry.outcome === 'skipped' ? Ban : entry.outcome === 'error' || entry.outcome === 'halted' ? AlertCircle : null;
+
+  return (
+    <li className="flex gap-3.5">
+      <div className="flex w-8 shrink-0 flex-col items-center">
+        {human ? <AgentMark manual /> : <AgentMark type={entry.agent_code || entry.executor_ref} />}
+        {!last && <span className="min-h-3 w-0.5 flex-1 bg-line-subtle" aria-hidden="true" />}
+      </div>
+      <div className="min-w-0 flex-1 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p className="text-sm font-semibold text-ink" dir="auto">{entryName(entry)}</p>
+          {at && <span className="text-[11px] tabular-nums text-ink-subtle">{at}</span>}
+        </div>
+        <p className="text-xs text-ink-muted">
+          {human ? t('run.stage.byPerson', { role: executor }) : t('run.stage.byAgent', { agent: executor })}
+          {visit > 1 && ` · ${t('run.stage.visit', { n: visit })}`}
+        </p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          {outcome ? (
+            <Badge variant={outcome.variant} size="small">
+              {Icon && <Icon className="h-3 w-3" aria-hidden="true" />}
+              {outcome.label}
+            </Badge>
+          ) : (
+            entry.outcome && <Badge size="small">{entry.outcome}</Badge>
+          )}
+          {decision && (
+            <Badge variant={DECISION_LABELS[decision]?.variant || 'secondary'} size="small">
+              {DECISION_LABELS[decision]?.label || decision}
+            </Badge>
+          )}
+          {stoppedHere && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-secondary">
+              <Flag className="h-3 w-3" aria-hidden="true" />
+              {t('run.stage.stoppedHere')}
+            </span>
+          )}
+        </div>
+        {entryDetail(entry) && <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary" dir="auto">{entryDetail(entry)}</p>}
+        {entry.error && entry.error !== entryDetail(entry) && (
+          <p className="mt-1.5 text-xs text-danger-fg" dir="auto">{entry.error}</p>
+        )}
+        {entryOutput(entry) && (
+          <p className="mt-1.5 rounded-lg bg-subtle px-3 py-2 text-xs leading-relaxed text-ink-secondary" dir="auto">
+            {entryOutput(entry)}
+          </p>
+        )}
+      </div>
+    </li>
+  );
+};
+
+/** Where and why the run stopped, under the stage log. */
+const StopNote = ({ status, log, roleName, maxVisits }) => {
+  const { t } = useTranslation('agents');
+  const lastEntry = log[log.length - 1] || {};
+  const stage = entryName(lastEntry);
+  const tone = {
+    completed: 'bg-success-soft text-success-fg',
+    awaiting_human: 'bg-warning-soft text-warning-fg',
+    halted_visit_budget: 'bg-danger-soft text-danger-fg',
+    error: 'bg-danger-soft text-danger-fg',
+  }[status];
+  if (!tone) return null;
+  let text;
+  if (status === 'completed') text = t('run.stop.completed', { count: log.length });
+  else if (status === 'awaiting_human') {
+    const role = isHumanEntry(lastEntry) ? roleName(lastEntry.role_code || lastEntry.role || lastEntry.executor_ref) : null;
+    text = role ? t('run.stop.awaitingRole', { stage, role }) : t('run.stop.awaiting', { stage });
+  } else if (status === 'halted_visit_budget') {
+    text = maxVisits ? t('run.stop.haltedMax', { stage, count: maxVisits }) : t('run.stop.halted', { stage });
+  } else text = t('run.stop.error', { stage });
+  return <p className={`rounded-xl px-4 py-3 text-sm font-medium ${tone}`}>{text}</p>;
+};
+
 /**
  * Passages come straight from the parsed document, so they can carry HTML
  * table markup and Markdown syntax. Shown as plain reading text instead.
@@ -250,7 +370,7 @@ const Passages = ({ excerpts }) => {
   );
 };
 
-const TABS = ['timeline', 'policies', 'outcome'];
+const TABS = ['stages', 'timeline', 'policies', 'outcome'];
 
 /**
  * Props:
@@ -263,7 +383,11 @@ const RunDrawer = ({ run, casePath, onClose }) => {
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // A 404: no run yet, or a case this person can't open. Not a fault.
+  const [noRun, setNoRun] = useState(false);
   const [tab, setTab] = useState('timeline');
+  const { nameFor } = useOrgRoles();
+  const roleName = (code) => (code ? nameFor?.(code) || code : t('run.stage.aPerson'));
   const panelRef = useRef(null);
   // The panel focuses itself below; this keeps Tab inside and returns focus on close.
   useDialogFocus(panelRef, true, { initialFocus: false });
@@ -273,12 +397,22 @@ const RunDrawer = ({ run, casePath, onClose }) => {
     let cancelled = false;
     setLoading(true);
     setError(null);
+    setNoRun(false);
     setDetail(null);
     setTab('timeline');
     agentRunsAPI
       .getRun(reportId, { quiet: true })
-      .then((data) => !cancelled && setDetail(data))
-      .catch((err) => !cancelled && setError(agentErrorMessage(err, t('run.loadFailed'))))
+      .then((data) => {
+        if (cancelled) return;
+        setDetail(data);
+        // Open on the stage log when the run has one: it says where it stopped.
+        if (stageLogOf(data).length) setTab('stages');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (isNoRun(err)) setNoRun(true);
+        else setError(agentErrorMessage(err, t('run.loadFailed')));
+      })
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -293,6 +427,10 @@ const RunDrawer = ({ run, casePath, onClose }) => {
   }, [onClose]);
 
   const actions = useMemo(() => detail?.actions || [], [detail]);
+  const log = useMemo(() => stageLogOf(detail), [detail]);
+  const status = runStatusOf(detail) || runStatusOf(run);
+  const maxVisits = detail?.workflow?.max_stage_visits ?? detail?.max_stage_visits ?? null;
+  const tabs = TABS.filter((value) => value !== 'stages' || log.length > 0);
   const start = run.submitted_at || run.timestamp || detail?.timestamp;
   const kb = detail?.knowledge_base;
   const documents = kb?.documents || [];
@@ -326,6 +464,7 @@ const RunDrawer = ({ run, casePath, onClose }) => {
             <p className="font-mono text-xs text-ink-subtle">#{run.report_number}</p>
             <h2 className="text-lg font-bold leading-snug text-ink" dir="auto">{run.title || t('run.untitled')}</h2>
             <div className="flex flex-wrap items-center gap-2">
+              <RunStatusBadge status={status} />
               {run.report_status && <StatusBadge status={run.report_status} />}
               {(run.report_priority || run.priority) && <PriorityBadge priority={run.report_priority || run.priority} />}
               <span className="text-xs text-ink-subtle">{t('run.submitted', { when: formatWhen(start) })}</span>
@@ -348,7 +487,7 @@ const RunDrawer = ({ run, casePath, onClose }) => {
         </header>
 
         <div className="flex gap-1 border-b border-line-subtle px-5 sm:px-6" role="tablist">
-          {TABS.map((value) => (
+          {tabs.map((value) => (
             <button
               key={value}
               type="button"
@@ -361,6 +500,7 @@ const RunDrawer = ({ run, casePath, onClose }) => {
             >
               {t(`run.tabs.${value}`)}
               {value === 'policies' && documents.length > 0 && ` (${documents.length})`}
+              {value === 'stages' && ` (${log.length})`}
             </button>
           ))}
         </div>
@@ -394,7 +534,38 @@ const RunDrawer = ({ run, casePath, onClose }) => {
             <p className="rounded-xl border border-danger-line bg-danger-soft p-3 text-sm text-danger-fg">{error}</p>
           )}
 
-          {!loading && !error && tab === 'timeline' && (
+          {!loading && noRun && (
+            <div className="py-10 text-center">
+              <Bot className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
+              <p className="mt-3 text-sm font-semibold text-ink">{t('run.noRun')}</p>
+              <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">{t('run.noRunBody')}</p>
+            </div>
+          )}
+
+          {!loading && !error && !noRun && tab === 'stages' && (
+            <div className="space-y-2">
+              {detail?.workflow?.name && (
+                <p className="text-xs text-ink-subtle">
+                  {t('run.stage.workflow', { name: detail.workflow.name, version: detail.workflow.version ?? '—' })}
+                </p>
+              )}
+              <ol>
+                {log.map((entry, index) => (
+                  <StageEntry
+                    key={`${entry.stage}-${index}`}
+                    entry={entry}
+                    start={start}
+                    last={index === log.length - 1}
+                    roleName={roleName}
+                    stoppedHere={index === log.length - 1 && status && status !== 'completed'}
+                  />
+                ))}
+              </ol>
+              <StopNote status={status} log={log} roleName={roleName} maxVisits={maxVisits} />
+            </div>
+          )}
+
+          {!loading && !error && !noRun && tab === 'timeline' && (
             <>
               {actions.length === 0 ? (
                 <p className="py-8 text-center text-sm text-ink-muted">{t('run.noSteps')}</p>
@@ -414,7 +585,7 @@ const RunDrawer = ({ run, casePath, onClose }) => {
             </>
           )}
 
-          {!loading && !error && tab === 'policies' && (
+          {!loading && !error && !noRun && tab === 'policies' && (
             <div className="space-y-4">
               <div
                 className={`flex items-center gap-3 rounded-xl px-4 py-3 ${
@@ -457,7 +628,7 @@ const RunDrawer = ({ run, casePath, onClose }) => {
             </div>
           )}
 
-          {!loading && !error && tab === 'outcome' && (
+          {!loading && !error && !noRun && tab === 'outcome' && (
             <div className="space-y-4">
               <div className="rounded-xl bg-ink p-4 text-canvas">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.06em] opacity-60">{t('run.tabs.outcome')}</p>

@@ -358,7 +358,8 @@
     "tabs": {
       "timeline": "Timeline",
       "policies": "Policies",
-      "outcome": "Outcome"
+      "outcome": "Outcome",
+      "stages": "Stages"
     },
     "noSteps": "No agent steps were recorded for this report.",
     "citations_one": "{{count}} citation",
@@ -372,7 +373,27 @@
     "decision": "Decision",
     "priority": "Priority",
     "agents": "Agents",
-    "took": "Took"
+    "took": "Took",
+    "noRun": "No agent run to show",
+    "noRunBody": "The agents haven't run on this report yet, or it's a case you can't open.",
+    "stage": {
+      "byAgent": "By {{agent}}",
+      "byPerson": "For a person: {{role}}",
+      "aPerson": "a person",
+      "visit": "visit {{n}}",
+      "stoppedHere": "Stopped here",
+      "workflow": "Workflow: {{name}} (version {{version}})"
+    },
+    "stop": {
+      "completed_one": "Finished after 1 stage.",
+      "completed_other": "Finished after {{count}} stages.",
+      "awaiting": "Waiting for a person at “{{stage}}”. The run carries on when they act.",
+      "awaitingRole": "Waiting for {{role}} at “{{stage}}”. The run carries on when they act.",
+      "halted": "Stopped at “{{stage}}”: it reached the workflow’s limit on how often one stage may run.",
+      "haltedMax_one": "Stopped at “{{stage}}”: a stage may run only once in one pass, and this one would have run again.",
+      "haltedMax_other": "Stopped at “{{stage}}”: a stage may run at most {{count}} times in one pass, and this one would have run again.",
+      "error": "Stopped with an error at “{{stage}}”."
+    }
   },
   "page": {
     "delete": {
@@ -514,13 +535,15 @@
     "columns": {
       "report": "Report",
       "status": "Report status",
-      "when": "When"
+      "when": "When",
+      "run": "Run"
     },
     "empty": "No agent runs yet",
     "noMatch": "No runs match",
     "emptyBody": "Once a report is processed by the AI agents, what they did and the policies they cited appear here.",
     "noMatchBody": "Try a different search or decision.",
-    "footer": "Runs whose report is outside your organization are never listed."
+    "footer": "Runs whose report is outside your organization are never listed.",
+    "allRunStates": "All run states"
   },
   "summarizer": {
     "recreate": "Recreate the summarizer",
@@ -627,5 +650,39 @@
     "unsaved_one": "Unsaved change",
     "unsaved_other": "Unsaved changes",
     "discard": "Discard"
+  },
+  "runStatus": {
+    "completed": {
+      "label": "Completed"
+    },
+    "awaiting_human": {
+      "label": "Waiting for a person"
+    },
+    "halted_visit_budget": {
+      "label": "Stopped: visit limit"
+    },
+    "error": {
+      "label": "Error"
+    }
+  },
+  "stageOutcome": {
+    "ran": {
+      "label": "Ran"
+    },
+    "paused": {
+      "label": "Paused for a person"
+    },
+    "skipped": {
+      "label": "Skipped"
+    },
+    "no_digest": {
+      "label": "Nothing to summarize"
+    },
+    "error": {
+      "label": "Error"
+    },
+    "halted": {
+      "label": "Stopped"
+    }
   }
 }

@@ -12,7 +12,7 @@ import Button from '../../components/ui/Button';
 import Badge, { PriorityBadge, StatusBadge } from '../../components/ui/Badge';
 import Skeleton from '../../components/ui/Skeleton';
 import Alert from '../../components/ui/Alert';
-import RunDrawer, { AgentMark } from '../../components/agents/RunDrawer';
+import RunDrawer, { AgentMark, RunStatusBadge } from '../../components/agents/RunDrawer';
 import { agentRunsAPI } from '../../api';
 import { useAuthStore } from '../../store/authStore';
 import { useCan } from '../../hooks/useCan';
@@ -28,8 +28,10 @@ import {
   AGENT_TYPES,
   agentOrgRequiredMessage,
   DECISION_LABELS,
+  RUN_STATUS,
   agentErrorMessage,
   isServiceUnavailable,
+  runStatusOf,
 } from '../../utils/agents';
 
 const AGENT_ACTIVITY_TOUR_KEY = 'xposer_agent_activity_tour_seen';
@@ -81,6 +83,7 @@ const AgentActivity = () => {
   const [serviceError, setServiceError] = useState(null);
   const [query, setQuery] = useState('');
   const [decisionFilter, setDecisionFilter] = useState(ALL);
+  const [statusFilter, setStatusFilter] = useState(ALL);
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Org-scoped endpoint: a super admin has no organization and would get a 400
@@ -112,11 +115,14 @@ const AgentActivity = () => {
   }, [fetchRuns]);
 
   const decisions = useMemo(() => [...new Set(runs.map((r) => r.decision).filter(Boolean))], [runs]);
+  // Run states present in this list; the filter appears once there are any.
+  const statuses = useMemo(() => Object.keys(RUN_STATUS).filter((key) => runs.some((r) => runStatusOf(r) === key)), [runs]);
 
   const visible = runs.filter((run) => {
     const term = query.trim().toLowerCase();
     if (term && ![run.report_number, run.title].some((v) => String(v || '').toLowerCase().includes(term))) return false;
     if (decisionFilter && run.decision !== decisionFilter) return false;
+    if (statusFilter && runStatusOf(run) !== statusFilter) return false;
     return true;
   });
 
@@ -215,6 +221,21 @@ const AgentActivity = () => {
               </option>
             ))}
           </select>
+          {statuses.length > 0 && (
+            <select
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              aria-label={t('activity.columns.run')}
+              className="h-10 rounded-lg border border-line bg-surface px-3 text-sm text-ink"
+            >
+              <option value={ALL}>{t('activity.allRunStates')}</option>
+              {statuses.map((key) => (
+                <option key={key} value={key}>
+                  {RUN_STATUS[key].label}
+                </option>
+              ))}
+            </select>
+          )}
           <select
             value={limit}
             onChange={(event) => setLimit(Number(event.target.value))}
@@ -245,6 +266,7 @@ const AgentActivity = () => {
             <thead>
               <tr className="border-b border-line-subtle bg-subtle text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-subtle">
                 <th scope="col" className="px-5 py-3">{t('activity.columns.report')}</th>
+                <th scope="col" className="px-3 py-3">{t('activity.columns.run')}</th>
                 <th scope="col" className="px-3 py-3">{t('run.decision')}</th>
                 <th scope="col" className="px-3 py-3">{t('run.priority')}</th>
                 <th scope="col" className="px-3 py-3">{t('run.agents')}</th>
@@ -260,6 +282,9 @@ const AgentActivity = () => {
                     <td className="px-5 py-3.5">
                       <Skeleton.Text className="w-56" />
                       <Skeleton.Text size="xs" className="w-16" />
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <Skeleton.Badge className="w-20" />
                     </td>
                     <td className="px-3 py-3.5">
                       <Skeleton.Badge className="w-16" />
@@ -285,7 +310,7 @@ const AgentActivity = () => {
 
               {!loading && visible.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-5 py-14 text-center">
+                  <td colSpan={7} className="px-5 py-14 text-center">
                     <Bot className="mx-auto h-8 w-8 text-ink-subtle" />
                     <p className="mt-3 text-sm font-semibold text-ink">
                       {runs.length === 0 ? t('activity.empty') : t('activity.noMatch')}
@@ -320,6 +345,9 @@ const AgentActivity = () => {
                         <span className="block truncate text-sm font-semibold text-ink" dir="auto">{run.title || t('run.untitled')}</span>
                         <span className="block font-mono text-xs text-ink-subtle">#{run.report_number}</span>
                       </button>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      {runStatusOf(run) ? <RunStatusBadge status={runStatusOf(run)} /> : <span className="text-xs text-ink-subtle">—</span>}
                     </td>
                     <td className="px-3 py-3.5">
                       <DecisionBadge decision={run.decision} />
