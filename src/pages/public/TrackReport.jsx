@@ -528,10 +528,9 @@ const TrackReport = () => {
       id,
       report_number,
       status,
-      priority,
+      status_label,
       created_at,
       updated_at,
-      tags = [],
       form_data = {},
     } = report;
 
@@ -549,8 +548,7 @@ const TrackReport = () => {
                 <h1 className="text-3xl font-bold text-ink">
                   {t("details.title", { number: report_number })}
                 </h1>
-                <StatusBadge status={status} />
-                <PriorityBadge priority={priority} />
+                <StatusBadge status={status} reporter label={status_label} />
               </div>
               <div className="flex items-center text-sm text-ink-muted">
                 <Clock className="w-4 h-4 me-1.5" />
@@ -639,23 +637,6 @@ const TrackReport = () => {
                 </div>
               )}
 
-              {tags.length > 0 && (
-                <div className="mb-5 pb-5 border-b border-line-subtle">
-                  <div className="flex items-center mb-2">
-                    <FileText className="w-4 h-4 text-ink-subtle me-2" />
-                    <span className="text-sm font-medium text-ink-muted">
-                      {t("details.categories")}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {tags.map((tag, index) => (
-                      <Badge key={index} variant="secondary">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
 
             </Card>
 
@@ -716,13 +697,7 @@ const TrackReport = () => {
                   <div className="text-xs font-medium text-ink-subtle uppercase tracking-wide mb-1">
                     {t("details.status")}
                   </div>
-                  <StatusBadge status={status} />
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-ink-subtle uppercase tracking-wide mb-1">
-                    {t("details.priority")}
-                  </div>
-                  <PriorityBadge priority={priority} />
+                  <StatusBadge status={status} reporter label={status_label} />
                 </div>
                 <div className="pt-4 border-t border-line-subtle">
                   <div className="space-y-3 text-sm">

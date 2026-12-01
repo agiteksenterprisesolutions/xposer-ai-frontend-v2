@@ -871,7 +871,7 @@ const CaseDetail = () => {
 
           <RecordsCard
             report={report}
-            canHold={can(PERM.reportManage) && can(PERM.reportReadAll)}
+            canHold={can(PERM.reportManage)}
             onUpdated={(updated) => (updated?.id ? setReport(updated) : fetchReport())}
           />
 

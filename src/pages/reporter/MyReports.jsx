@@ -19,10 +19,10 @@ import {
     byDate,
     byText,
     byRank,
-    PRIORITY_RANK,
     STATUS_RANK,
 } from '../../hooks/useTableSort';
 import { StatusBadge } from '../../components/ui/Badge';
+import { REPORTER_STATUSES, reporterStatusLabel } from '../../utils/reporterStatus';
 import Skeleton from '../../components/ui/Skeleton';
 import { ReportGridCardSkeleton } from '../../components/reports/ReportCard';
 import DashboardTour from '../../components/tour/DashboardTour';
@@ -47,7 +47,6 @@ const sortColumns = (t) => ({
     report_number: { label: t('myReports.colReportId'), defaultOrder: 'desc', value: byText('report_number') },
     status: { label: t('myReports.colProcessingStatus'), defaultOrder: 'asc', value: byRank('status', STATUS_RANK) },
     submission_status: { label: t('myReports.colSubmissionStatus'), defaultOrder: 'asc', value: byText('submission_status') },
-    priority: { label: t('myReports.sortPriority'), defaultOrder: 'desc', value: byRank('priority', PRIORITY_RANK) },
 });
 
 const MyReports = () => {
@@ -76,12 +75,10 @@ const MyReports = () => {
     // Initialize filters from URL
     useEffect(() => {
         const status = searchParams.get('status');
-        const priority = searchParams.get('priority');
         const search = searchParams.get('search');
 
         const newFilters = {};
         if (status) newFilters.status = status;
-        if (priority) newFilters.priority = priority;
         if (search) {
             newFilters.search = search;
             setSearchQuery(search);
@@ -106,7 +103,8 @@ const MyReports = () => {
             else next.delete(key);
         };
         apply('status', filters.status);
-        apply('priority', filters.priority);
+        // Reporters no longer receive a priority (XPAI-257): drop an old link's filter.
+        next.delete('priority');
         apply('search', filters.search);
 
         // Writing an identical query string would still push a history entry.
@@ -137,17 +135,9 @@ const MyReports = () => {
 
     const statusOptions = [
         { value: '', label: t('myReports.allStatuses') },
-        ...['pending', 'in_progress', 'under_review', 'resolved', 'closed', 'rejected'].map((value) => ({
+        ...REPORTER_STATUSES.map((value) => ({
             value,
-            label: t(`common:reportStatus.${value}`),
-        })),
-    ];
-
-    const priorityOptions = [
-        { value: '', label: t('myReports.allPriorities') },
-        ...['low', 'medium', 'high', 'critical'].map((value) => ({
-            value,
-            label: t(`common:priority.${value}`),
+            label: reporterStatusLabel(value),
         })),
     ];
 
@@ -162,11 +152,6 @@ const MyReports = () => {
             result = result.filter(report => report.status === filters.status);
         }
 
-        // Apply priority filter
-        if (filters.priority) {
-            result = result.filter(report => report.priority === filters.priority);
-        }
-
         // Apply search filter
         if (filters.search) {
             const searchLower = filters.search.toLowerCase();
@@ -175,8 +160,7 @@ const MyReports = () => {
                 (report.description || "").toLowerCase().includes(searchLower) ||
                 (report.report_number || "").toLowerCase().includes(searchLower) ||
                 (report.report_type_name || "").toLowerCase().includes(searchLower) ||
-                (report.status || "").toLowerCase().includes(searchLower) ||
-                report.tags?.some(tag => tag?.toLowerCase().includes(searchLower))
+                reporterStatusLabel(report.status, report.status_label).toLowerCase().includes(searchLower)
             );
         }
 
@@ -219,7 +203,7 @@ const MyReports = () => {
             header: t('myReports.colProcessingStatus'),
             accessor: 'status',
             sortable: true,
-            cell: (value) => <StatusBadge status={value} />,
+            cell: (value, row) => <StatusBadge status={value} reporter label={row.status_label} />,
         },
         {
             header: t('myReports.colSubmissionStatus'),
@@ -379,17 +363,8 @@ const MyReports = () => {
                                 aria-label={t('myReports.statusPlaceholder')}
                             />
                         </div>
-                        <div className="w-32 md:w-40">
-                            <Select
-                                options={priorityOptions}
-                                value={filters.priority || ''}
-                                onChange={(e) => handleFilterChange('priority', e.target.value)}
-                                placeholder={t('myReports.priorityPlaceholder')}
-                                aria-label={t('myReports.priorityPlaceholder')}
-                            />
-                        </div>
                         <TableSortControl {...sort} id="my-reports" />
-                        {(filters.status || filters.priority || filters.search) && (
+                        {(filters.status || filters.search) && (
                             <Button
                                 variant="ghost"
                                 onClick={handleClearFilters}
@@ -461,16 +436,16 @@ const MyReports = () => {
                         <TableEmpty
                             asRow={false}
                             message={
-                                filters.search || filters.status || filters.priority
+                                filters.search || filters.status
                                     ? t('myReports.emptyFiltered')
                                     : t('myReports.emptyNone')
                             }
                             description={
-                                !(filters.search || filters.status || filters.priority) &&
+                                !(filters.search || filters.status) &&
                                 t('myReports.emptyDescription')
                             }
                             action={
-                                !(filters.search || filters.status || filters.priority) && (
+                                !(filters.search || filters.status) && (
                                     <Button size="small" className="mt-4" variant="secondary" to={`/${user?.organization_slug}/reporter/submit`}>
                                             {t('myReports.submitReport')}
                                         </Button>

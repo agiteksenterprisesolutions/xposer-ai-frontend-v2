@@ -177,5 +177,12 @@
   "authProvider": {
     "password": "Password"
   },
-  "codeHint": "Use lowercase letters, numbers and underscores, starting with a letter."
+  "codeHint": "Use lowercase letters, numbers and underscores, starting with a letter.",
+  "reporterStatus": {
+    "draft": "Draft",
+    "pending": "Received",
+    "in_progress": "Under review",
+    "resolved": "Resolved",
+    "closed": "Closed"
+  }
 }

@@ -15,6 +15,7 @@ import { useReports } from '../../hooks/useReports';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/Badge';
+import { REPORTER_STATUSES, reporterStatusLabel } from '../../utils/reporterStatus';
 import { ReportGridCard, ReportGridCardSkeleton } from '../../components/reports/ReportCard';
 import Skeleton from '../../components/ui/Skeleton';
 import { formatRelativeTime, parseServerDate } from '../../utils/formatters';
@@ -182,7 +183,7 @@ const Dashboard = () => {
           },
           {
             key: 'pending',
-            label: t('dashboard.pending'),
+            label: reporterStatusLabel('pending'),
             value: statusCounts.pending || 0,
             icon: Clock,
             iconWrap: 'bg-warning-soft',
@@ -287,8 +288,8 @@ const Dashboard = () => {
                 className="border border-line-strong rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-ring"
               >
                 <option value="all">{t('dashboard.allReports')}</option>
-                {['pending', 'in_progress', 'under_review', 'resolved', 'closed'].map((status) => (
-                  <option key={status} value={status}>{t(`common:reportStatus.${status}`)}</option>
+                {REPORTER_STATUSES.filter((s) => s !== 'draft').map((status) => (
+                  <option key={status} value={status}>{reporterStatusLabel(status)}</option>
                 ))}
               </select>
             </div>
@@ -308,7 +309,7 @@ const Dashboard = () => {
               <p className="text-ink-muted mb-6">
                 {filter === 'all'
                   ? t('dashboard.emptyNone')
-                  : t('dashboard.emptyFiltered', { status: t(`common:reportStatus.${filter}`, { defaultValue: filter }) })}
+                  : t('dashboard.emptyFiltered', { status: reporterStatusLabel(filter) })}
               </p>
               <Button startIcon={Plus} to={`/${user?.organization_slug}/reporter/submit`}>
                   {t('dashboard.submitFirst')}
@@ -337,7 +338,7 @@ const Dashboard = () => {
                       <span className="text-sm font-mono text-ink-muted">
                         #{report.report_number}
                       </span>
-                      <StatusBadge status={report.status} />
+                      <StatusBadge status={report.status} reporter label={report.status_label} />
                     </div>
                     <h4 className="text-sm font-medium text-ink truncate">
                       {report?.title?.split('-')[0]}

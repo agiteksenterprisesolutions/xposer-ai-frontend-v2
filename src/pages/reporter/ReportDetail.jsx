@@ -21,7 +21,8 @@ import { useReports } from "../../hooks/useReports";
 import { reportsAPI, messagesAPI } from "../../api";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
-import { StatusBadge, PriorityBadge } from "../../components/ui/Badge";
+import { StatusBadge } from "../../components/ui/Badge";
+import { reporterStatusLabel } from "../../utils/reporterStatus";
 import Skeleton from "../../components/ui/Skeleton";
 import Alert from "../../components/ui/Alert";
 import { Textarea } from "../../components/ui/Input";
@@ -255,12 +256,11 @@ const ReportDetail = () => {
     }
   };
 
-  const statusSteps = [
-    { key: "pending", label: t('detail.stepSubmitted') },
-    { key: "in_progress", label: t('detail.stepInProgress') },
-    { key: "resolved", label: t('detail.stepResolved') },
-    { key: "closed", label: t('detail.stepClosed') },
-  ];
+  // The same words as the status badge (Received, Under review, …).
+  const statusSteps = ["pending", "in_progress", "resolved", "closed"].map((key) => ({
+    key,
+    label: reporterStatusLabel(key),
+  }));
 
   const getCurrentStep = () => {
     if (!report) return 0;
@@ -338,8 +338,7 @@ const ReportDetail = () => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <StatusBadge status={report.status} />
-            <PriorityBadge priority={report.priority} />
+            <StatusBadge status={report.status} reporter label={report.status_label} />
             {isDraft && (
               <Button
                 size="small"
@@ -600,7 +599,7 @@ const ReportDetail = () => {
                 <div className="w-2 h-2 mt-2 rounded-full bg-active shrink-0" />
                 <div>
                   <p className="text-sm font-medium text-ink">
-                    {t('detail.currentStatus', { status: t(`common:reportStatus.${report.status}`, { defaultValue: report.status.replace(/_/g, " ") }) })}
+                    {t('detail.currentStatus', { status: reporterStatusLabel(report.status, report.status_label) })}
                   </p>
                   <p className="text-xs text-ink-muted">
                     {formatDateTime(report.updated_at)}

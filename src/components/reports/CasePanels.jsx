@@ -200,7 +200,7 @@ const formatDay = (value) => formatWhen(value, { time: false });
 /**
  * Props:
  *   report          – the case
- *   canHold         – report:manage with report:read_all (assigned-only gets 403)
+ *   canHold         – report:manage (PUT /reports/{id} {legal_hold}); a 403 is shown inline
  *   onUpdated(case) – after the hold changes
  */
 export const RecordsCard = ({ report, canHold, onUpdated }) => {

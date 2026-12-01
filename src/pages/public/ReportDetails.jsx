@@ -21,7 +21,7 @@ import {
 import Card from '../../components/ui/Card';
 import Skeleton from '../../components/ui/Skeleton';
 import Button from '../../components/ui/Button';
-import Badge, { StatusBadge, PriorityBadge } from '../../components/ui/Badge';
+import Badge, { StatusBadge } from '../../components/ui/Badge';
 import { toReporterView, reportsAPI } from '../../api/reports';
 import { messagesAPI } from '../../api/messages';
 import ChatInterface from '../../components/reports/ChatInterface';
@@ -509,18 +509,9 @@ const ReportDetails = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-ink-subtle">{t('details.status')}</span>
                   {report.status ? (
-                    <StatusBadge status={report.status} />
+                    <StatusBadge status={report.status} reporter label={report.status_label} />
                   ) : (
                     <Badge size="small">{t('reportPage.unknown')}</Badge>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-ink-subtle">{t('details.priority')}</span>
-                  {report.priority ? (
-                    <PriorityBadge priority={report.priority} />
-                  ) : (
-                    <Badge size="small">{t('reportPage.notAvailable')}</Badge>
                   )}
                 </div>
 

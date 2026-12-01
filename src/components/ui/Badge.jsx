@@ -71,7 +71,9 @@ const Badge = ({
 };
 
 // Status badges for reports
-export const StatusBadge = ({ status }) => {
+// `reporter` shows the reporter's wording (pending → "Received"); `label`
+// is the backend's status_label, used for a status we have no words for.
+export const StatusBadge = ({ status, reporter = false, label: givenLabel = null }) => {
   const { t } = useTranslation('common');
   const statusConfig = {
     draft: { variant: 'default', label: 'Draft' },
@@ -85,8 +87,12 @@ export const StatusBadge = ({ status }) => {
     rejected: { variant: 'danger', label: 'Rejected' },
   };
 
-  const config = statusConfig[status] || { variant: 'default', label: status };
-  const label = statusConfig[status] ? t(`reportStatus.${status}`, { defaultValue: config.label }) : config.label;
+  const config = statusConfig[status] || { variant: 'default', label: givenLabel || status };
+  const label = reporter
+    ? t(`reporterStatus.${status}`, { defaultValue: givenLabel || config.label })
+    : statusConfig[status]
+      ? t(`reportStatus.${status}`, { defaultValue: config.label })
+      : config.label;
 
   return <Badge variant={config.variant} size="small" dot>{label}</Badge>;
 };

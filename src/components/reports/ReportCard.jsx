@@ -1,17 +1,18 @@
 // src/components/reports/ReportCard.jsx
+//
+// Report cards for the reporter's own screens. A reporter's case carries only
+// the reporter view (XPAI-257): no priority, tags or assignee, so none is shown.
 import React from 'react';
 import { 
-  Clock, 
-  User, 
-  AlertCircle, 
-  MessageSquare, 
+ Clock,
+  MessageSquare,
   Calendar,
   Eye,
   ChevronRight
 } from 'lucide-react';
 import Card from '../ui/Card';
 import Skeleton from '../ui/Skeleton';
-import Badge, { StatusBadge, PriorityBadge } from '../ui/Badge';
+import Badge, { StatusBadge } from '../ui/Badge';
 import Button from '../ui/Button';
 import { formatDate, truncateText } from '../../utils/formatters';
 import { useTranslation } from 'react-i18next';
@@ -29,27 +30,15 @@ const ReportCard = ({
     title,
     description,
     status,
-    priority,
+    status_label,
     created_at,
-    assigned_to,
     messages_count = 0,
-    tags = [],
   } = report;
 
   const handleClick = () => {
     if (onClick) {
       onClick(report);
     }
-  };
-
-  const getAssigneeName = () => {
-    if (assigned_to?.full_name) {
-      return assigned_to.full_name;
-    }
-    if (assigned_to?.username) {
-      return assigned_to.username;
-    }
-    return t('card.unassigned');
   };
 
   if (compact) {
@@ -65,8 +54,7 @@ const ReportCard = ({
               <span className="text-sm font-mono text-ink-muted">
                 #{report_number}
               </span>
-              <StatusBadge status={status} />
-              <PriorityBadge priority={priority} />
+              <StatusBadge status={status} reporter label={status_label} />
             </div>
             <h4 className="text-sm font-medium text-ink truncate" dir="auto">
               {title}
@@ -86,8 +74,7 @@ const ReportCard = ({
             <span className="text-sm font-mono font-semibold text-accent-fg">
               #{report_number}
             </span>
-            <StatusBadge status={status} />
-            <PriorityBadge priority={priority} />
+            <StatusBadge status={status} reporter label={status_label} />
           </div>
           
           <h3 className="text-lg font-semibold text-ink mb-2" dir="auto">
@@ -98,28 +85,11 @@ const ReportCard = ({
             {truncateText(description, 150)}
           </p>
           
-          <div className="flex flex-wrap gap-2 mb-4">
-            {tags.slice(0, 3).map((tag, index) => (
-              <Badge key={index} variant="secondary" size="small">
-                {tag}
-              </Badge>
-            ))}
-            {tags.length > 3 && (
-              <Badge variant="default" size="small">
-                {t('card.moreTags', { count: tags.length - 3 })}
-              </Badge>
-            )}
-          </div>
           
           <div className="flex flex-wrap items-center gap-4 text-sm text-ink-muted">
             <div className="flex items-center">
               <Calendar className="w-4 h-4 me-1" />
               {formatDate(created_at)}
-            </div>
-            
-            <div className="flex items-center">
-              <User className="w-4 h-4 me-1" />
-              {getAssigneeName()}
             </div>
             
             <div className="flex items-center">
@@ -139,18 +109,6 @@ const ReportCard = ({
             >
               {t('card.viewDetails')}
             </Button>
-            {status === 'pending' && (
-              <Button
-                variant="secondary"
-                size="small"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  // Handle assign action
-                }}
-              >
-                {t('card.assignToMe')}
-              </Button>
-            )}
           </div>
         )}
       </div>
@@ -179,7 +137,7 @@ export const ReportGridCardSkeleton = () => (
 
 // Grid view variant
 export const ReportGridCard = ({ report, onClick }) => {
-  const { report_number, title, status, priority, created_at } = report;
+  const { report_number, title, status, status_label, created_at } = report;
 
   return (
     <Card 
@@ -190,8 +148,7 @@ export const ReportGridCard = ({ report, onClick }) => {
       <div className="h-full flex flex-col">
         <div className="mb-4">
           <div className="flex justify-between items-start mb-2">
-            <StatusBadge status={status} />
-            <PriorityBadge priority={priority} />
+            <StatusBadge status={status} reporter label={status_label} />
           </div>
           <span className="text-xs font-mono text-ink-muted">
             #{report_number}
@@ -215,8 +172,7 @@ export const ReportGridCard = ({ report, onClick }) => {
 
 // Minimal card for dashboard
 export const ReportMiniCard = ({ report, onClick }) => {
-  const { t } = useTranslation('dashboards');
-  const { report_number, title, status, priority } = report;
+  const { report_number, title, status, status_label } = report;
 
   return (
     <div 
@@ -229,21 +185,12 @@ export const ReportMiniCard = ({ report, onClick }) => {
             <span className="text-xs font-mono text-ink-muted">
               #{report_number}
             </span>
-            <Badge size="small" variant={
-              status === 'pending' ? 'warning' :
-              status === 'in_progress' ? 'primary' :
-              status === 'resolved' ? 'success' : 'default'
-            }>
-              {t(`common:reportStatus.${status}`, { defaultValue: status.charAt(0).toUpperCase() + status.slice(1) })}
-            </Badge>
+            <StatusBadge status={status} reporter label={status_label} />
           </div>
           <h5 className="text-sm font-medium text-ink line-clamp-2" dir="auto">
             {title}
           </h5>
         </div>
-        {priority === 'critical' && (
-          <AlertCircle className="w-4 h-4 text-danger-fg shrink-0" role="img" aria-label={t('common:priority.critical')} />
-        )}
       </div>
     </div>
   );
