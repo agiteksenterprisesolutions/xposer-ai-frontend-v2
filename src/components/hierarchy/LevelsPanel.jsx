@@ -1,11 +1,16 @@
 // src/components/hierarchy/LevelsPanel.jsx
 //
 // The ladder, most senior first. There is no fixed set of tiers: add as many
-// as the organization has. Reordering rewrites ranks in steps of 10 (keeping
-// room to slot a tier in later) rather than packing them contiguously.
-import { useState } from 'react';
+// as the organization has.
+//
+// Reordering (XPAI-247) is a draft: levels are dragged, or moved with the
+// arrows (the keyboard way), and nothing is sent until "Save order". The whole
+// order goes in one call (orgHierarchyAPI.reorderLevels), so escalation never
+// sees a half-finished ladder and conflicts are checked against the final
+// order. Cancel drops the draft; leaving with one unsaved asks first.
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Eye, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, GripVertical, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { intlLocale } from '../../utils/locale';
@@ -17,7 +22,7 @@ import { ConfirmationModal } from '../ui/Modal';
 import LevelEditorModal from './LevelEditorModal';
 import { orgHierarchyAPI } from '../../api/orgHierarchy';
 import { useOrgRoles } from '../../hooks/useOrgRoles';
-import { nextRank, reRank, sortLevels } from '../../utils/hierarchy';
+import { moveInOrder, nextRank, sortLevels } from '../../utils/hierarchy';
 import { errorSummary } from '../../utils/errors';
 import { useAuthStore } from '../../store/authStore';
 import { staffPath } from '../../utils/navigation';
@@ -30,7 +35,17 @@ const levelRoles = (level) => (Array.isArray(level.roles) ? level.roles : []);
 // How many names to list when a level can't be deleted.
 const PEOPLE_SHOWN = 5;
 
-const LevelsPanel = ({ levels, memberCounts, canManage, onChanged }) => {
+/** Where a dragged row would land: before or after the row under the pointer. */
+const dropIndex = (event, index) => {
+  const rect = event.currentTarget.getBoundingClientRect();
+  return event.clientY < rect.top + rect.height / 2 ? index : index + 1;
+};
+
+const DropLine = () => <li className="mx-4 h-0.5 list-none rounded-full bg-accent" aria-hidden="true" />;
+
+const sameOrder = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
+
+const LevelsPanel = ({ levels, memberCounts, canManage, onChanged, onDirtyChange }) => {
   const { t } = useTranslation('hierarchy');
   const { nameFor } = useOrgRoles();
   const [showInactive, setShowInactive] = useState(false);
@@ -41,30 +56,104 @@ const LevelsPanel = ({ levels, memberCounts, canManage, onChanged }) => {
   const [deleteBlocked, setDeleteBlocked] = useState(null);
   const orgSlug = useAuthStore((state) => state.user?.organization_slug);
 
-  const ordered = sortLevels(levels);
+  // The saved order, and the draft one (ids, most senior first) while the
+  // admin is rearranging. A level added or deleted meanwhile is merged in.
+  const saved = useMemo(() => sortLevels(levels), [levels]);
+  const savedIds = useMemo(() => saved.map((l) => l.id), [saved]);
+  const [draft, setDraft] = useState(null);
+  const orderIds = useMemo(() => {
+    if (!draft) return savedIds;
+    const known = new Set(savedIds);
+    const kept = draft.filter((id) => known.has(id));
+    return [...kept, ...savedIds.filter((id) => !kept.includes(id))];
+  }, [draft, savedIds]);
+  const dirty = Boolean(draft) && !sameOrder(orderIds, savedIds);
+  const byId = useMemo(() => new Map(levels.map((l) => [l.id, l])), [levels]);
+  const ordered = orderIds.map((id) => byId.get(id)).filter(Boolean);
+
   const visible = showInactive ? ordered : ordered.filter((l) => l.is_active !== false);
+  const visibleIds = visible.map((l) => l.id);
   // Most senior first, so the last active level is the bottom of the ladder.
   const lowestCode = ordered.filter((l) => l.is_active !== false).at(-1)?.code;
   const inactiveCount = ordered.length - ordered.filter((l) => l.is_active !== false).length;
 
-  const move = async (index, delta) => {
-    const target = index + delta;
-    if (target < 0 || target >= visible.length) return;
-    const next = [...visible];
-    [next[index], next[target]] = [next[target], next[index]];
+  const [saving, setSaving] = useState(false);
+  const [conflict, setConflict] = useState(null); // 422 reorder_conflict detail
+  const [announcement, setAnnouncement] = useState('');
+  const [dragging, setDragging] = useState(null); // level id
+  const [dropAt, setDropAt] = useState(null); // index among visible rows
 
-    setBusy(true);
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  const moveTo = (id, at) => {
+    const next = moveInOrder(orderIds, visibleIds, id, at);
+    if (sameOrder(next, orderIds)) return;
+    setDraft(next);
+    setConflict(null);
+    const level = byId.get(id);
+    const position = next.filter((x) => visibleIds.includes(x)).indexOf(id) + 1;
+    setAnnouncement(t('levels.moved', { title: level?.title, position, total: visibleIds.length }));
+  };
+
+  // Arrows: one step up or down among the rows on screen.
+  const move = (index, delta) => moveTo(visible[index].id, delta < 0 ? index - 1 : index + 2);
+
+  const endDrag = () => {
+    setDragging(null);
+    setDropAt(null);
+  };
+
+  const cancelOrder = () => {
+    setDraft(null);
+    setConflict(null);
+    setAnnouncement(t('levels.orderCancelled'));
+  };
+
+  const saveOrder = async () => {
+    setSaving(true);
+    setConflict(null);
     try {
-      // Sequential, so a failure leaves a clear point to report from.
-      for (const { level, rank } of reRank(next)) {
-        await orgHierarchyAPI.updateLevel(level.id, { rank });
-      }
-    } catch (error) {
-      toast.error(t('levels.reorderFailed', { error: errorSummary(error) }));
-    } finally {
-      setBusy(false);
+      await orgHierarchyAPI.reorderLevels(ordered);
+      setDraft(null);
+      toast.success(t('levels.orderSaved'));
       onChanged();
+    } catch (error) {
+      const detail = error?.response?.data?.detail;
+      if (detail?.code === 'reorder_conflict') {
+        // Keep the draft so the admin can rearrange and try again.
+        setConflict(detail);
+      } else if (detail?.code === 'levels_changed') {
+        setDraft(null);
+        toast.warning(t('levels.levelsChanged'));
+        onChanged();
+      } else {
+        // The draft stays; the reload shows what the server kept, and Save
+        // finishes the job.
+        toast.error(t('levels.reorderFailed', { error: errorSummary(error) }));
+        onChanged();
+      }
+    } finally {
+      setSaving(false);
     }
+  };
+
+  const conflictLine = (item) => {
+    if (item?.code === 'manager_not_above' && item.member?.name && item.manager?.name) {
+      return t('levels.conflictManager', { member: item.member.name, manager: item.manager.name });
+    }
+    return item?.message || item?.code || '';
   };
 
   const confirmDelete = async () => {
@@ -128,8 +217,26 @@ const LevelsPanel = ({ levels, memberCounts, canManage, onChanged }) => {
           <p className="mt-2 text-xs">{t('levels.moveRolesFirst')}</p>
         </Alert>
       )}
+      {conflict && (
+        <Alert variant="error" title={t('levels.conflictTitle')} dismissible onDismiss={() => setConflict(null)}>
+          {conflict.message && <p>{conflict.message}</p>}
+          {Array.isArray(conflict.conflicts) && conflict.conflicts.length > 0 && (
+            <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">
+              {conflict.conflicts.map((item, i) => (
+                <li key={i} dir="auto">
+                  {conflictLine(item)}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-xs">{t('levels.conflictFix')}</p>
+        </Alert>
+      )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-ink-muted">{t('levels.intro')}</p>
+        <div>
+          <p className="text-sm text-ink-muted">{t('levels.intro')}</p>
+          {canManage && visible.length > 1 && <p className="mt-0.5 text-xs text-ink-subtle">{t('levels.dragHint')}</p>}
+        </div>
         <div className="flex items-center gap-3">
           {inactiveCount > 0 && (
             <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-secondary">
@@ -150,6 +257,23 @@ const LevelsPanel = ({ levels, memberCounts, canManage, onChanged }) => {
         </div>
       </div>
 
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
+      {dirty && (
+        <div className="sticky top-2 z-10 flex flex-col gap-2 rounded-xl border border-line-accent bg-accent-soft px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm font-medium text-ink">{t('levels.unsaved')}</p>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="small" onClick={cancelOrder} disabled={saving}>
+              {t('common:actions.cancel')}
+            </Button>
+            <Button size="small" onClick={saveOrder} isLoading={saving}>
+              {t('levels.saveOrder')}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {visible.length === 0 ? (
         <Card className="py-10 text-center">
           <Layers className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
@@ -160,21 +284,56 @@ const LevelsPanel = ({ levels, memberCounts, canManage, onChanged }) => {
         </Card>
       ) : (
         <Card padding="none">
-          <ul className="divide-y divide-line-subtle">
+          <ul
+            className="divide-y divide-line-subtle"
+            onDragLeave={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setDropAt(null);
+            }}
+          >
             {visible.map((level, index) => {
               const aliases = level.designation_aliases || [];
               const count = memberCounts.get(level.code);
-              return (
+              const canDrag = canManage && !saving && visible.length > 1;
+              return [
+                dropAt === index && dragging && <DropLine key={`drop-${level.id}`} />,
                 <li
                   key={level.id}
-                  className={`flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center ${level.is_active === false ? 'opacity-60' : ''}`}
+                  draggable={canDrag}
+                  onDragStart={(event) => {
+                    if (!canDrag) return;
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', level.id);
+                    setDragging(level.id);
+                  }}
+                  onDragEnd={endDrag}
+                  onDragOver={(event) => {
+                    if (!dragging) return;
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = 'move';
+                    const at = dropIndex(event, index);
+                    setDropAt((prev) => (prev === at ? prev : at));
+                  }}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    if (dragging && dropAt != null) moveTo(dragging, dropAt);
+                    endDrag();
+                  }}
+                  className={`flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center ${level.is_active === false ? 'opacity-60' : ''} ${
+                    dragging === level.id ? 'bg-subtle opacity-50' : ''
+                  }`}
                 >
                   {canManage && (
-                    <div className="flex shrink-0 gap-1 sm:flex-col">
+                    <div className="flex shrink-0 items-center gap-1">
+                      {canDrag && (
+                        <span title={t('levels.dragLabel')} className="hidden cursor-grab text-ink-subtle active:cursor-grabbing sm:block" aria-hidden="true">
+                          <GripVertical className="h-4 w-4" />
+                        </span>
+                      )}
+                      <div className="flex gap-1 sm:flex-col">
                       <Button
                         variant="ghost"
                         size="small"
-                        disabled={busy || index === 0}
+                        disabled={saving || index === 0}
                         onClick={() => move(index, -1)}
                         aria-label={t('levels.moveUp', { title: level.title })}
                       >
@@ -183,12 +342,13 @@ const LevelsPanel = ({ levels, memberCounts, canManage, onChanged }) => {
                       <Button
                         variant="ghost"
                         size="small"
-                        disabled={busy || index === visible.length - 1}
+                        disabled={saving || index === visible.length - 1}
                         onClick={() => move(index, 1)}
                         aria-label={t('levels.moveDown', { title: level.title })}
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </Button>
+                      </div>
                     </div>
                   )}
 
@@ -254,9 +414,10 @@ const LevelsPanel = ({ levels, memberCounts, canManage, onChanged }) => {
                       </Button>
                     )}
                   </div>
-                </li>
-              );
+                </li>,
+              ];
             })}
+            {dropAt === visible.length && dragging && <DropLine />}
           </ul>
         </Card>
       )}

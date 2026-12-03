@@ -77,15 +77,20 @@ const Hierarchy = () => {
       ),
     [setSearchParams, homeTab],
   );
-  // Leaving the escalation policy with unsaved changes asks first.
-  const escalationDirty = useRef(false);
-  const setEscalationDirty = useCallback((dirty) => {
-    escalationDirty.current = dirty;
+  // Leaving a tab with unsaved changes (the escalation policy, or a new order
+  // of levels) asks first.
+  const dirtyTabs = useRef(new Set());
+  const markDirty = useCallback((name, dirty) => {
+    if (dirty) dirtyTabs.current.add(name);
+    else dirtyTabs.current.delete(name);
   }, []);
-  const [leavingTo, setLeavingTo] = useState(null);
+  const setEscalationDirty = useCallback((dirty) => markDirty('escalation', dirty), [markDirty]);
+  const setLevelsDirty = useCallback((dirty) => markDirty('levels', dirty), [markDirty]);
+  const [leaving, setLeaving] = useState(null); // { from, to }
   const setTab = useCallback(
     (value) => {
-      if (escalationDirty.current && value !== 'escalation') setLeavingTo(value);
+      const from = [...dirtyTabs.current].find((name) => name !== value);
+      if (from) setLeaving({ from, to: value });
       else switchTab(value);
     },
     [switchTab],
@@ -245,7 +250,7 @@ const Hierarchy = () => {
               )}
             </Tabs.Content>
             <Tabs.Content value="levels">
-              <LevelsPanel levels={levels} memberCounts={memberCounts} canManage={canManage} onChanged={load} />
+              <LevelsPanel levels={levels} memberCounts={memberCounts} canManage={canManage} onChanged={load} onDirtyChange={setLevelsDirty} />
             </Tabs.Content>
             <Tabs.Content value="directory">
               <DirectoryPanel levels={activeLevels} canManage={canManage} onChanged={load} reloadKey={reloadKey} />
@@ -266,15 +271,15 @@ const Hierarchy = () => {
           </Tabs>
       )}
       <ConfirmationModal
-        isOpen={Boolean(leavingTo)}
-        onClose={() => setLeavingTo(null)}
+        isOpen={Boolean(leaving)}
+        onClose={() => setLeaving(null)}
         onConfirm={() => {
-          escalationDirty.current = false;
-          switchTab(leavingTo);
-          setLeavingTo(null);
+          dirtyTabs.current.delete(leaving.from);
+          switchTab(leaving.to);
+          setLeaving(null);
         }}
         title={t('leave.title')}
-        message={t('leave.message')}
+        message={leaving?.from === 'levels' ? t('leave.messageLevels') : t('leave.message')}
         confirmText={t('leave.confirm')}
         cancelText={t('leave.cancel')}
       />

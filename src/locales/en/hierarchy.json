@@ -74,7 +74,8 @@
     "title": "Leave without saving?",
     "message": "Your changes to the escalation policy haven't been saved. They will be lost.",
     "confirm": "Leave",
-    "cancel": "Keep editing"
+    "cancel": "Keep editing",
+    "messageLevels": "The new order of levels hasn't been saved. It will be lost."
   },
   "chartView": {
     "label": "Chart view",
@@ -187,7 +188,7 @@
     "activeHelp": "An inactive level is ignored when resolving escalations."
   },
   "levels": {
-    "reorderFailed": "Couldn't reorder: {{error}}",
+    "reorderFailed": "Couldn't save the order: {{error}}",
     "deleted": "Level \"{{title}}\" deleted.",
     "cantDelete": "\"{{title}}\" can't be deleted yet",
     "moveRolesFirst": "Move these roles to another level first, then delete it.",
@@ -207,7 +208,18 @@
     "peopleHere_one": "1 person sits here:",
     "peopleHere_other": "{{count}} people sit here:",
     "andMore_one": "and 1 more.",
-    "andMore_other": "and {{count}} more."
+    "andMore_other": "and {{count}} more.",
+    "dragHint": "Drag a level, or use the arrows, to change the order. Nothing changes until you save.",
+    "dragLabel": "Drag to reorder",
+    "moved": "{{title}} moved to position {{position}} of {{total}}. Not saved yet.",
+    "orderCancelled": "New order discarded.",
+    "unsaved": "The new order isn't saved yet. Escalation still uses the old one.",
+    "saveOrder": "Save order",
+    "orderSaved": "Order saved.",
+    "levelsChanged": "Levels were added or removed while you were reordering, so they've been reloaded. Arrange them again, then save.",
+    "conflictTitle": "This order can't be saved",
+    "conflictManager": "{{member}} would be at or above {{manager}}, who manages them.",
+    "conflictFix": "Change the order, or move these people first, then save again."
   },
   "member": {
     "added": "{{name}} added to the directory.",

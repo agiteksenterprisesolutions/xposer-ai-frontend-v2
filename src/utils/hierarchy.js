@@ -25,6 +25,28 @@ export const reRank = (orderedLevels) =>
 export const sortLevels = (levels = []) =>
   [...levels].sort((a, b) => (b.rank ?? 0) - (a.rank ?? 0) || (a.title || '').localeCompare(b.title || ''));
 
+/**
+ * Move one level within the full ladder order (ids, most senior first) when
+ * only some levels are on screen (inactive ones can be hidden). `at` is where
+ * it was dropped among the visible ids, counted before it's taken out: 0 puts
+ * it first, visibleIds.length last. Hidden levels keep their place relative to
+ * their neighbours. Returns a new array.
+ */
+export const moveInOrder = (order, visibleIds, id, at) => {
+  const from = visibleIds.indexOf(id);
+  if (from === -1) return order;
+  const target = at > from ? at - 1 : at;
+  const rest = order.filter((x) => x !== id);
+  const visibleRest = visibleIds.filter((x) => x !== id);
+  if (visibleRest.length === 0) return order;
+  if (target >= visibleRest.length) {
+    const anchor = rest.indexOf(visibleRest.at(-1));
+    return [...rest.slice(0, anchor + 1), id, ...rest.slice(anchor + 1)];
+  }
+  const anchor = rest.indexOf(visibleRest[Math.max(0, target)]);
+  return [...rest.slice(0, anchor), id, ...rest.slice(anchor)];
+};
+
 // ─── Bulk paste ──────────────────────────────────────────────────────────
 
 /**

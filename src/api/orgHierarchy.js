@@ -21,6 +21,7 @@
 // The writes skip the global error toast; screens render the structured
 // problems ({row, field, message} for a bulk load) inline.
 import api from './axios';
+import { reRank } from '../utils/hierarchy';
 
 const inline = { skipErrorToast: true };
 
@@ -48,6 +49,33 @@ export const orgHierarchyAPI = {
   updateLevel: async (levelId, changes) => {
     const response = await api.put(`/org-hierarchy/levels/${levelId}`, changes, inline);
     return response.data;
+  },
+
+  /**
+   * Save the whole ladder order: every level, inactive ones included, most
+   * senior first. PUT /org-hierarchy/levels/order { order: [id] } saves it in
+   * one transaction (docs/backend-requests/level-reorder.md) and returns the
+   * levels in their new order. Errors: 409 `levels_changed` (the set of levels
+   * changed meanwhile), 422 `reorder_conflict` with `conflicts[]`.
+   *
+   * Until that endpoint exists the request lands on PUT /levels/{id} and fails
+   * as an unknown level (404/405, or FastAPI's 422 with a list detail). Then
+   * the ranks are written one level at a time, as before; that returns null
+   * and isn't atomic, so the caller reloads on any failure.
+   */
+  reorderLevels: async (orderedLevels) => {
+    try {
+      const response = await api.put('/org-hierarchy/levels/order', { order: orderedLevels.map((l) => l.id) }, inline);
+      return Array.isArray(response.data) ? response.data : null;
+    } catch (error) {
+      const status = error?.response?.status;
+      const listDetail = Array.isArray(error?.response?.data?.detail);
+      if (!(status === 404 || status === 405 || (status === 422 && listDetail))) throw error;
+    }
+    for (const { level, rank } of reRank(orderedLevels)) {
+      await api.put(`/org-hierarchy/levels/${level.id}`, { rank }, inline);
+    }
+    return null;
   },
 
   deleteLevel: async (levelId) => {
