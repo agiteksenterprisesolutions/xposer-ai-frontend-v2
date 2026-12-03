@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
+import { Textarea } from '../ui/Input';
 import { StatusBadge } from '../ui/Badge';
 import { reportsAPI } from '../../api';
 import { errorSummary } from '../../utils/errors';
@@ -200,12 +201,22 @@ const formatDay = (value) => formatWhen(value, { time: false });
 /**
  * Props:
  *   report          – the case
- *   canHold         – report:manage (PUT /reports/{id} {legal_hold}); a 403 is shown inline
+ *   canHold         – report:manage (PUT /reports/{id} {legal_hold,
+ *                     legal_hold_reason}); errors are toasted
  *   onUpdated(case) – after the hold changes
+ *
+ * Placing or lifting a hold asks for a reason (optional, up to 500
+ * characters; LEGAL_HOLD.md §1). The case then says who placed it, when and
+ * why, and after a lift who lifted it and why, keeping the original reason.
+ * Holds placed before 02-Dec-2026 carry no `legal_hold_by`.
  */
+const HOLD_REASON_MAX = 500;
+
 export const RecordsCard = ({ report, canHold, onUpdated }) => {
   const { t } = useTranslation('cases');
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false); // the reason box is open
+  const [reason, setReason] = useState('');
   const closed = report?.status === 'closed';
   const onHold = Boolean(report?.legal_hold);
   const jurisdiction = report?.jurisdiction || null;
@@ -214,8 +225,15 @@ export const RecordsCard = ({ report, canHold, onUpdated }) => {
   const setHold = async (hold) => {
     setBusy(true);
     try {
-      const updated = await reportsAPI.updateReport(report.id, { legal_hold: hold }, { quiet: true });
+      const why = reason.trim();
+      const updated = await reportsAPI.updateReport(
+        report.id,
+        { legal_hold: hold, ...(why ? { legal_hold_reason: why } : {}) },
+        { quiet: true },
+      );
       toast.success(hold ? t('records.holdPlaced') : t('records.holdLifted'));
+      setAsking(false);
+      setReason('');
       onUpdated?.(updated);
     } catch (err) {
       toast.error(errorSummary(err));
@@ -254,6 +272,7 @@ export const RecordsCard = ({ report, canHold, onUpdated }) => {
           )}
           {line}
         </p>
+        <HoldHistory report={report} onHold={onHold} />
         {closed && report.retention_years && !onHold && !forever && (
           <p className="text-xs text-ink-muted">
             {t('records.closedKept', { date: formatDay(report.closed_at), count: report.retention_years })}
@@ -286,13 +305,85 @@ export const RecordsCard = ({ report, canHold, onUpdated }) => {
             )}
           </dl>
         )}
-        {canHold && (
-          <Button variant="secondary" size="small" startIcon={Gavel} onClick={() => setHold(!onHold)} isLoading={busy} fullWidth>
+        {canHold && !asking && (
+          <Button variant="secondary" size="small" startIcon={Gavel} onClick={() => setAsking(true)} fullWidth>
             {onHold ? t('records.liftHold') : t('records.placeHold')}
           </Button>
         )}
+        {canHold && asking && (
+          <form
+            className="space-y-2 border-t border-line-subtle pt-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setHold(!onHold);
+            }}
+          >
+            <Textarea
+              label={onHold ? t('records.liftReason') : t('records.placeReason')}
+              value={reason}
+              onChange={(event) => setReason(event.target.value.slice(0, HOLD_REASON_MAX))}
+              maxLength={HOLD_REASON_MAX}
+              rows={3}
+              helperText={t('records.reasonHint', { count: HOLD_REASON_MAX - reason.length })}
+              dir="auto"
+              autoFocus
+            />
+            <div className="flex gap-2">
+              <Button type="submit" size="small" startIcon={Gavel} isLoading={busy} className="flex-1">
+                {onHold ? t('records.liftHold') : t('records.placeHold')}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="small"
+                onClick={() => {
+                  setAsking(false);
+                  setReason('');
+                }}
+                disabled={busy}
+              >
+                {t('common:actions.cancel')}
+              </Button>
+            </div>
+          </form>
+        )}
       </Card.Content>
     </Card>
+  );
+};
+
+/** Who placed (or lifted) the hold, when and why. Staff only; never sent to the reporter. */
+const HoldHistory = ({ report, onHold }) => {
+  const { t } = useTranslation('cases');
+  const by = (person) => person?.name || null;
+  const rows = [];
+  if (onHold) {
+    const when = report.legal_hold_changed_at ? formatDay(report.legal_hold_changed_at) : null;
+    const who = by(report.legal_hold_by);
+    if (who || when) {
+      rows.push([
+        t('records.placed'),
+        who && when ? t('records.byOn', { name: who, date: when }) : who ? t('records.by', { name: who }) : when,
+      ]);
+    }
+    if (report.legal_hold_reason) rows.push([t('records.reason'), report.legal_hold_reason]);
+  } else if (report.legal_hold_lifted_at) {
+    const who = by(report.legal_hold_lifted_by);
+    const when = formatDay(report.legal_hold_lifted_at);
+    rows.push([t('records.lifted'), who ? t('records.byOn', { name: who, date: when }) : when]);
+    if (report.legal_hold_lifted_reason) rows.push([t('records.liftedWhy'), report.legal_hold_lifted_reason]);
+    if (report.legal_hold_reason) rows.push([t('records.originalReason'), report.legal_hold_reason]);
+  }
+  if (!rows.length) return null;
+  return (
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-ink-muted">{label}</dt>
+          <dd className="break-words text-ink-secondary" dir="auto">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 };
 

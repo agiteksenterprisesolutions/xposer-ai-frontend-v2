@@ -28,6 +28,7 @@ import {
   GitBranch,
   Network,
   UserRound,
+  Archive,
 } from 'lucide-react';
 import { ACCESS, userCan } from './permissions';
 import { SET_PASSWORD_PATH, mustChangePassword } from './passwordPolicy';
@@ -58,6 +59,7 @@ export const STAFF_NAV = [
   // Day-to-day case work
   { section: 'Overview', name: 'Dashboard', icon: Home, path: 'dashboard', access: ACCESS.caseReports },
   { section: 'Overview', name: 'All Reports', icon: FileText, path: 'reports', access: ACCESS.caseReports },
+  { section: 'Overview', name: 'Retention', icon: Archive, path: 'retention', access: ACCESS.retention },
   // What reporters fill in, by form or by voice
   { section: 'Reporting', name: 'Report Types', icon: Settings, path: 'report-types', access: ACCESS.reportTypes },
   { section: 'Reporting', name: 'Routing Rules', icon: Route, path: 'routing-rules', access: ACCESS.routingRules },

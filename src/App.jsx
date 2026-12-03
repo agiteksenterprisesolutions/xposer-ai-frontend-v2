@@ -45,6 +45,7 @@ import QuestionSets from './pages/admin/QuestionSets'
 import VoiceProfile from './pages/admin/VoiceProfile'
 import Account from './pages/admin/Account'
 import Entities from './pages/admin/Entities'
+import Retention from './pages/admin/Retention'
 import Jurisdiction from './pages/admin/Jurisdiction'
 import Portal from './pages/admin/Portal';
 import NamedSignIn from './pages/public/NamedSignIn';
@@ -223,6 +224,7 @@ function App() {
           <Route path="hierarchy" element={gate(ACCESS.hierarchy, <Hierarchy />)} />
           <Route path="tenant-settings" element={gate(ACCESS.tenantSettings, <TenantSettings />)} />
           <Route path="entities" element={gate(ACCESS.entities, <Entities />)} />
+          <Route path="retention" element={gate(ACCESS.retention, <Retention />)} />
           <Route path="jurisdiction" element={gate(ACCESS.jurisdiction, <Jurisdiction />)} />
           <Route path="sso" element={gate(ACCESS.ssoConnections, <SsoConnections />)} />
           <Route path="portal" element={gate(ACCESS.portalBranding, <Portal />)} />

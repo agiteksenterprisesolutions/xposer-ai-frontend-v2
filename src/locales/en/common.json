@@ -164,7 +164,8 @@
     "posters": "QR posters",
     "tenant-settings": "Organization defaults",
     "routing-rules": "Routing rules",
-    "sso": "Reporter sign-in"
+    "sso": "Reporter sign-in",
+    "retention": "Retention"
   },
   "tags": {
     "placeholder": "Type and press Enter",

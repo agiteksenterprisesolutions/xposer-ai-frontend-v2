@@ -14,6 +14,12 @@ const STAFF_ONLY_REPORT_FIELDS = [
   'alternate_owner_role',
   'eligibility_warnings',
   'legal_hold',
+  'legal_hold_changed_at',
+  'legal_hold_by',
+  'legal_hold_reason',
+  'legal_hold_lifted_by',
+  'legal_hold_lifted_at',
+  'legal_hold_lifted_reason',
   'internal_notes',
   'assigned_to',
   'assigned_to_name',
@@ -278,6 +284,27 @@ export const reportsAPI = {
   // come back worded for the screen; pass `quiet` and show them there.
   updateReport: async (id, data, { quiet = false } = {}) => {
     const response = await api.put(`/reports/${id}`, data, { skipErrorToast: quiet });
+    return response.data;
+  },
+
+  /**
+   * Closed cases past their retention date kept only by a legal hold, oldest
+   * date first (report:manage; only cases the caller can open): [{ id,
+   * report_number, entity_code, closed_at, retain_until, days_past_retention,
+   * hold_set_by {id, name} | null, hold_set_at, hold_reason }].
+   */
+  retentionHeld: async () => {
+    const response = await api.get('/reports/retention/held', { skipErrorToast: true });
+    return Array.isArray(response.data) ? response.data : [];
+  },
+
+  /**
+   * Closed, not yet disposed cases by retention state, per entity
+   * (report:manage): { as_of, entities: [{ entity_code, due, held, waiting,
+   * kept_forever }], totals }. entity_code null = tenant level, listed last.
+   */
+  retentionSummary: async () => {
+    const response = await api.get('/reports/retention/summary', { skipErrorToast: true });
     return response.data;
   },
 

@@ -101,7 +101,18 @@
     "thisCase_other": "(this case: {{count}}, from its report type)",
     "liftHold": "Lift legal hold",
     "placeHold": "Place legal hold",
-    "forever": "Kept forever: this case is never deleted."
+    "forever": "Kept forever: this case is never deleted.",
+    "placeReason": "Why is the hold being placed? (optional)",
+    "liftReason": "Why is the hold being lifted? (optional)",
+    "reasonHint_one": "Recorded in the audit log. {{count}} character left.",
+    "reasonHint_other": "Recorded in the audit log. {{count}} characters left.",
+    "placed": "Placed",
+    "lifted": "Hold lifted",
+    "reason": "Reason",
+    "liftedWhy": "Why lifted",
+    "originalReason": "Original reason",
+    "byOn": "{{name}}, {{date}}",
+    "by": "{{name}}"
   },
   "disposed": {
     "reportType": "Report type",
@@ -395,5 +406,46 @@
     "ruleMeta": "v{{version}} · priority {{priority}}",
     "typeOwnerWas": "The report type’s own owner is {{role}}.",
     "evaluatedAt": "Checked {{when}}"
+  },
+  "retention": {
+    "title": "Retention",
+    "subtitle": "Closed cases are disposed of (their content destroyed) once their retention date passes, unless they're on legal hold. This shows where each entity's closed cases stand, and which cases a hold is keeping past their date.",
+    "loadError": "Couldn't load retention",
+    "tabs": {
+      "summary": "By entity",
+      "held": "Kept by a legal hold"
+    },
+    "cols": {
+      "entity": "Entity",
+      "case": "Case",
+      "closed": "Closed",
+      "retainUntil": "Retention date",
+      "hold": "Hold placed by · reason"
+    },
+    "counts": {
+      "due": "Due",
+      "held": "Held",
+      "waiting": "Waiting",
+      "kept_forever": "Kept forever"
+    },
+    "meaning": {
+      "due": "past the retention date; the next sweep disposes of them.",
+      "held": "past the retention date, kept by a legal hold.",
+      "waiting": "closed; the retention date hasn't come yet.",
+      "kept_forever": "closed with no retention date (retention set to 0)."
+    },
+    "total": "Total",
+    "tenantLevel": "Organization (no entity)",
+    "asOf": "As of {{when}}. Only cases you can open are counted.",
+    "noneClosed": "No closed cases to report",
+    "noneClosedBody": "Cases appear here once they're closed.",
+    "heldIntro": "Closed cases whose retention date has passed and that are kept only because of a legal hold, oldest date first. Lifting a hold on the case page removes it from this list, and the next retention sweep disposes of the case.",
+    "noneHeld": "No case is being kept only by a legal hold",
+    "noneHeldBody": "A held case appears here once it's closed and its retention date has passed.",
+    "daysPast_one": "{{count}} day past",
+    "daysPast_other": "{{count}} days past",
+    "placedOn": "Placed {{date}}",
+    "placedUnknown": "Not recorded",
+    "noReason": "No reason given"
   }
 }

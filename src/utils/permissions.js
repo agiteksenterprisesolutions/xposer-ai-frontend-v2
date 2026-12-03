@@ -260,6 +260,8 @@ export const ACCESS = {
   jurisdiction: { staff: true },
   // Legal entities: entity:manage requires entity:read.
   entities: { all: [PERM.entityRead] },
+  // Retention review and legal holds (XPAI-169).
+  retention: { all: [PERM.reportManage] },
   entitiesManage: { all: [PERM.entityRead, PERM.entityManage] },
   // Portal addresses are tenant-admin only; branding and posters are also
   // open to an entity admin for their own entity (ENTITY_ADMIN.md §3).
