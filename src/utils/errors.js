@@ -16,6 +16,21 @@ import i18n from '../i18n';
 const fallbackText = () => i18n.t('errors.fallback', { ns: 'common' });
 
 /**
+ * The reporter lockout sentence. `retryAfter` is in seconds; shown in whole
+ * minutes, rounded up, at least 1.
+ */
+export const lockedMessage = (retryAfter) =>
+  i18n.t('errors.reportLocked', { ns: 'common', count: Math.max(1, Math.ceil((Number(retryAfter) || 60) / 60)) });
+
+/** `{ retryAfter }` when this error (or body) is the reporter lockout, else null. */
+export const reporterLockout = (error) => {
+  const d = (error?.response ? error.response.data : error)?.detail;
+  if (!d || typeof d !== 'object' || d.code !== 'locked') return null;
+  const header = Number(error?.response?.headers?.['retry-after']);
+  return { retryAfter: Number(d.retry_after) || header || null };
+};
+
+/**
  * Normalise an error body into `{ summary, problems }`.
  *
  * Each problem is `{ message, code?, field?, row?, permission?, requires?,
@@ -24,6 +39,13 @@ const fallbackText = () => i18n.t('errors.fallback', { ns: 'common' });
  */
 export function normaliseError(body) {
   const d = body?.detail;
+
+  // 429 from any endpoint that takes a reporter's report password, after 5
+  // wrong ones (XPAI-124). Even the right password is refused while locked,
+  // so the message never says whether the last one was right.
+  if (d && typeof d === 'object' && d.code === 'locked') {
+    return { summary: lockedMessage(d.retry_after), problems: [], warnings: [], locked: true, retryAfter: Number(d.retry_after) || null };
+  }
 
   // 400 from a business rule — the useful case.
   if (d && typeof d === 'object' && !Array.isArray(d) && d.message) {

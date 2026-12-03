@@ -11,7 +11,7 @@ import { SET_PASSWORD_PATH } from '../utils/passwordPolicy';
 const API_URL = import.meta.env.VITE_API_URL || 'https://demo.agiteks.com/wbbe';
 
 // Endpoints whose failures are displayed inline by the sign-in forms.
-const SIGN_IN_ENDPOINTS = ['/auth/login', '/auth/firebase/login', '/auth/register'];
+const SIGN_IN_ENDPOINTS = ['/auth/login', '/auth/firebase/login', '/auth/register', '/auth/reporter/login'];
 
 // Endpoints where a 401 is about the *report's* credentials, not the user's
 // session. Looking up someone's report number with the wrong password must not
@@ -116,7 +116,9 @@ api.interceptors.response.use(
           break;
         case 429:
           if (!quiet) {
-            if (typeof data?.detail === 'string') apiErrorToast(data.detail);
+            // A report locked after too many wrong passwords (XPAI-124).
+            if (data?.detail?.code === 'locked') apiErrorToast(error.normalised.summary);
+            else if (typeof data?.detail === 'string') apiErrorToast(data.detail);
             else apiErrorToast(te('tooManyRequests'), { generic: true });
           }
           break;

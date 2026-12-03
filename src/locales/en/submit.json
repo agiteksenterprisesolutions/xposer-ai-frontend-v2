@@ -101,7 +101,7 @@
       "moreChars_other": "{{count}} more characters needed",
       "minChars": "Minimum 6 characters",
       "saveTitle": "Save your credentials!",
-      "saveBody": "You will receive a unique report number and password. <strong>Save these immediately</strong> — you'll need them to continue and track your report. They cannot be recovered if lost.",
+      "saveBody": "You'll get a report number and password. <strong>Save them immediately</strong>: you'll need them to continue and track your report. Nobody can recover them if you lose them, not even us.",
       "start": "Get secure credentials"
     },
     "select": {

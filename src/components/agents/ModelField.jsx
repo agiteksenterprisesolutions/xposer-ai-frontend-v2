@@ -112,8 +112,4 @@ const ModelField = ({ catalog, value, onChange, savedModel = null, readOnly = fa
   );
 };
 
-/** The catalog entry the agent will actually run on (its own model, or the default). */
-export const effectiveModel = (catalog, modelName) =>
-  catalog?.available ? (catalog.models || []).find((m) => m.id === (modelName || catalog.default)) || null : null;
-
 export default ModelField;

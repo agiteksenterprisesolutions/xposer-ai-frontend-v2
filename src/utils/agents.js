@@ -216,6 +216,10 @@ export const agentErrorMessage = (error, fallback = tr('errors.fallback')) => {
   return error?.message || fallback;
 };
 
+/** The model-list entry an agent will run on: its own model, or the default (GET /org-agents/models). */
+export const effectiveModel = (catalog, modelName) =>
+  catalog?.available ? (catalog.models || []).find((m) => m.id === (modelName || catalog.default)) || null : null;
+
 /** 503 means the feature is switched off server-side, not that it crashed. */
 export const isServiceUnavailable = (error) => error?.response?.status === 503;
 

@@ -75,7 +75,8 @@
     "copy": "Copy credentials",
     "clipboard": "Report number: {{number}}\nPassword: {{password}}",
     "copied": "Credentials copied",
-    "copyFailed": "Couldn't copy. Please select the credentials and copy them yourself."
+    "copyFailed": "Couldn't copy. Please select the credentials and copy them yourself.",
+    "download": "Download as text"
   },
   "loading": {
     "restoring": "Restoring your saved answers…",
@@ -104,7 +105,8 @@
     "incompleteBody": "You've completed {{completed}} of {{total}} steps. You can go back and fill in the missing steps, or submit as it is.",
     "manageAttachments": "Manage attachments",
     "reviewSteps": "Review and edit answers",
-    "submit": "Submit report"
+    "submit": "Submit report",
+    "cantRecover": "You'll get a report number and password. Nobody can recover them if you lose them, not even us."
   },
   "formStage": {
     "noSectionsTitle": "No sections to show",
@@ -135,13 +137,15 @@
     "receivedAccount": "Your report has been received and is being processed. You can follow it from your dashboard.",
     "password": "Password",
     "saveTitle": "Save your credentials",
-    "saveBody": "You need both the report number and the password to track this report. <strong>They can't be recovered if lost.</strong>",
+    "saveBody": "You need both the report number and the password to track this report. <strong>Nobody can recover them if you lose them, not even us.</strong>",
     "trackThis": "Track this report",
     "yourNumber": "Your report number",
     "linkedNote": "This report is linked to your account.",
     "linkedAlert": "Your report has been submitted and is linked to your account.",
     "dashboard": "Go to dashboard",
-    "another": "Submit another report"
+    "another": "Submit another report",
+    "savedConfirm": "I have saved my report number and password somewhere safe.",
+    "savedFirst": "Tick the box above once you've saved them."
   },
   "error": {
     "unavailable": "This form can't be opened",

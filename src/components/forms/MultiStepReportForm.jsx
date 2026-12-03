@@ -38,6 +38,7 @@ import {
   validateAttachments,
 } from "../../utils/attachments";
 import { copyToClipboard } from "../../utils/clipboard";
+import { downloadCredentialsFile } from "../../utils/credentials";
 import {
   CURRENCIES,
   DEFAULT_CURRENCY,
@@ -970,6 +971,22 @@ const MultiStepReportForm = ({
     }
   }, [currentReportNumber, isAnonymous, password, onSuccess, attachments, allFormData, extractFormAttachmentKeys, anonymousOrgSlug, visibleSections, t]);
 
+  // After an anonymous submission: the number and password are the only way
+  // back in and nobody can recover them (XPAI-124), so leaving the page waits
+  // for "I have saved these", and closing or reloading the tab asks first.
+  const [credentialsSaved, setCredentialsSaved] = useState(false);
+  const mustConfirmSaved = stage === "success" && isAnonymous && Boolean(password) && !credentialsSaved;
+  useEffect(() => {
+    if (!mustConfirmSaved) return undefined;
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [mustConfirmSaved]);
+  const reporterOrgSlug = organizationSlug || user?.organization_slug || null;
+
   const handleCopyCredentials = useCallback(async () => {
     const text = t("credentials.clipboard", { number: reportNumber, password });
     if (await copyToClipboard(text)) {
@@ -1140,6 +1157,14 @@ const MultiStepReportForm = ({
             >
               {t("summary.reviewSteps")}
             </Button>
+
+            {/* Nobody can recover an anonymous reporter's credentials (XPAI-124). */}
+            {isAnonymous && password && (
+              <p className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning-fg">
+                <Shield className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {t("summary.cantRecover")}
+              </p>
+            )}
 
             <Button
               onClick={handleFinalSubmit}
@@ -1647,15 +1672,41 @@ const MultiStepReportForm = ({
               </div>
             </Alert>
             <div className="space-y-3">
-              <Button onClick={handleCopyCredentials} startIcon={Copy} className="w-full" variant="secondary">
-                {t("credentials.copy")}
-              </Button>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Button onClick={handleCopyCredentials} startIcon={Copy} variant="secondary">
+                  {t("credentials.copy")}
+                </Button>
+                <Button
+                  onClick={() => downloadCredentialsFile({ reportNumber: currentReportNumber, password, orgSlug: reporterOrgSlug })}
+                  startIcon={Download}
+                  variant="secondary"
+                >
+                  {t("credentials.download")}
+                </Button>
+              </div>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-4 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={credentialsSaved}
+                  onChange={(event) => setCredentialsSaved(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong"
+                />
+                <span>{t("success.savedConfirm")}</span>
+              </label>
               <Button
-                onClick={() => navigate(`/${user?.organization_slug}/track-report?report=${currentReportNumber}`)}
-                className="w-full" variant="secondary"
+                onClick={() => navigate(`${reporterOrgSlug ? `/${reporterOrgSlug}` : ""}/track-report?report=${currentReportNumber}`)}
+                className="w-full"
+                variant="primary"
+                disabled={!credentialsSaved}
+                aria-describedby={!credentialsSaved ? "saved-first-hint" : undefined}
               >
                 {t("success.trackThis")}
               </Button>
+              {!credentialsSaved && (
+                <p id="saved-first-hint" className="text-center text-xs text-ink-muted">
+                  {t("success.savedFirst")}
+                </p>
+              )}
             </div>
           </>
         ) : (

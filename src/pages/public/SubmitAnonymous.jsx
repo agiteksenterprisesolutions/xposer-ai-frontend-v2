@@ -33,7 +33,7 @@ import { copyToClipboard } from '../../utils/clipboard';
 import { isStaffUser } from '../../utils/roles';
 import DashboardTour from '../../components/tour/DashboardTour';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
-import { intlLocale } from '../../utils/locale';
+import { downloadCredentialsFile } from '../../utils/credentials';
 
 // The two stages this page owns are separate screens with nothing in common,
 // so each is toured (and dismissed) on its own. The multi-step form stage is
@@ -236,25 +236,11 @@ const SubmitAnonymous = () => {
   // Handle download credentials
   const handleDownloadCredentials = () => {
     if (!credentials) return;
-    const fileValues = {
-      number: credentials.reportNumber,
-      password: credentials.password,
-      trackUrl: `${window.location.origin}/track-report`,
-      date: new Date().toLocaleString(intlLocale()),
-    };
-    const content = hasReportPassword
-      ? t('anonymous.file.withPassword', fileValues)
-      : t('anonymous.file.account', fileValues);
-
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `report_${credentials.reportNumber}_credentials.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadCredentialsFile({
+      reportNumber: credentials.reportNumber,
+      password: hasReportPassword ? credentials.password : null,
+      orgSlug: effectiveOrgSlug || null,
+    });
   };
 
   // Backup sync: Keep localStorage in sync with state (for edge cases)

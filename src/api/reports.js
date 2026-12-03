@@ -3,7 +3,7 @@ import i18n from '../i18n';
 import { currentAckHash, useReportAckStore } from '../store/reportAckStore';
 import { currentPortalPath } from '../store/portalStore';
 import { apiErrorToast } from '../utils/toastGuard';
-import { describeError } from '../utils/errors';
+import { describeError, lockedMessage, reporterLockout } from '../utils/errors';
 
 // Staff-only fields on a report: notes, who holds it, escalation and owner
 // routing, and the records hold.
@@ -258,8 +258,9 @@ export const reportsAPI = {
   // the internal case notes and the investigator's identity. An anonymous
   // reporter must never receive those, so they are dropped before the
   // response reaches any screen.
-  trackReport: async (data) => {
-    const response = await api.post('/reports/track', data);
+  /** `quiet` where the screen shows the refusal itself (wrong password, 429 locked). */
+  trackReport: async (data, { quiet = false } = {}) => {
+    const response = await api.post('/reports/track', data, { skipErrorToast: quiet });
     return toReporterView(response.data);
   },
 
@@ -379,9 +380,13 @@ export const reportsAPI = {
     try {
       const body = { report_number: reportNumber };
       if (password) body.password = password;
-      const response = await api.post('/reports/track', body);
+      // The caller shows the refusal inline, so no toast as well.
+      const response = await api.post('/reports/track', body, { skipErrorToast: true });
       return { valid: true, report: toReporterView(response.data) };
     } catch (error) {
+      // 429 locked: too many wrong passwords; even the right one is refused for now.
+      const lockout = reporterLockout(error);
+      if (lockout) return { valid: false, locked: true, retryAfter: lockout.retryAfter, error: lockedMessage(lockout.retryAfter) };
       return { valid: false, error: (typeof error.response?.data?.detail === 'string' ? error.response.data.detail : i18n.t('errors.invalidCredentials', { ns: 'common' })) };
     }
   },

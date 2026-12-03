@@ -59,6 +59,8 @@ const TrackReport = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [downloadingKey, setDownloadingKey] = useState(null);
   const [error, setError] = useState("");
+  // 429 locked: too many wrong passwords (XPAI-124); its own title, since the report wasn't "not found".
+  const [locked, setLocked] = useState(false);
   const [report, setReport] = useState(null);
   // Tracking returns the report's own form version inline as report_type.
   const reportForm = useReportForm(report);
@@ -157,6 +159,7 @@ const TrackReport = () => {
 
     setIsLoading(true);
     setError("");
+    setLocked(false);
 
     try {
       // `POST /reports/track` authenticates with the report's own password and
@@ -198,6 +201,7 @@ const TrackReport = () => {
           },
         });
       } else {
+        setLocked(Boolean(result.locked));
         setError(result.error);
       }
     } catch (error) {
@@ -307,7 +311,7 @@ const TrackReport = () => {
               <Alert variant="error" className="mb-6">
                 <div className="flex items-start">
                   <div>
-                    <p className="font-medium">{t("form.errorTitle")}</p>
+                    <p className="font-medium">{locked ? t("form.lockedTitle") : t("form.errorTitle")}</p>
                     <p className="text-sm mt-1 wrap-break-word">{error}</p>
                   </div>
                 </div>

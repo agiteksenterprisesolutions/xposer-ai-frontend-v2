@@ -8,6 +8,7 @@ import { authAPI } from '../api';
 import { AUTH_METHOD_PASSWORD, loadFirebase } from '../lib/firebaseEnv';
 import { authLog, authError } from '../lib/authLog';
 import { toast } from 'react-toastify';
+import { errorSummary, reporterLockout } from '../utils/errors';
 
 // Firebase reports all of these as a flat "bad credential". The backend
 // distinguishes them and returns a message written for the end user, so these
@@ -255,7 +256,8 @@ export const useAuthStore = create(
           toast.success('Login successful!');
           return { success: true, user };
         } catch (error) {
-          const errorMessage = parseErrorMessage(error, 'Login failed');
+          // 429 locked after too many wrong report passwords (XPAI-124).
+          const errorMessage = reporterLockout(error) ? errorSummary(error) : parseErrorMessage(error, 'Login failed');
           set({ isLoading: false, error: errorMessage });
           toast.error(errorMessage);
           return { success: false, error: errorMessage };

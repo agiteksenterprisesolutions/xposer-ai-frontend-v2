@@ -108,7 +108,9 @@
     "notFound": "Not found.",
     "server": "Server error. Please try again later.",
     "network": "Network error. Please check your connection.",
-    "invalidCredentials": "The report number or password is incorrect."
+    "invalidCredentials": "The report number or password is incorrect.",
+    "reportLocked_one": "Too many wrong attempts. For your security this report is locked. Try again in {{count}} minute.",
+    "reportLocked_other": "Too many wrong attempts. For your security this report is locked. Try again in {{count}} minutes."
   },
   "time": {
     "justNow": "Just now",

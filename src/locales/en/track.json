@@ -30,7 +30,8 @@
     "searching": "Searching…",
     "submit": "Track report",
     "copyTitle": "Copy credentials to clipboard",
-    "copyLabel": "Copy report credentials"
+    "copyLabel": "Copy report credentials",
+    "lockedTitle": "Report locked"
   },
   "errors": {
     "notOnAccount": "No report with that number was found on your account. If you filed it anonymously, sign out to track it with its password.",

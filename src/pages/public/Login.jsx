@@ -25,6 +25,7 @@ import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import useSEO from '../../hooks/useSEO';
 import { getHomePath, staffPath } from '../../utils/navigation';
+import { errorSummary, reporterLockout } from '../../utils/errors';
 
 const Login = () => {
   const { t } = useTranslation('public');
@@ -92,10 +93,10 @@ const Login = () => {
         // ANONYMOUS REPORT TRACKING - FIXED
         try {
           // Call the trackReport API with correct endpoint
-          const reportData = await reportsAPI.trackReport({
-            report_number: data.report_number,
-            password: data.password
-          });
+          const reportData = await reportsAPI.trackReport(
+            { report_number: data.report_number, password: data.password },
+            { quiet: true },
+          );
 
           toast.success(t('login.track.found'));
 
@@ -109,12 +110,16 @@ const Login = () => {
           });
         } catch (trackError) {
           console.error('Track report error:', trackError);
-          setError(trackError.response?.data?.detail || t('login.errors.invalidReport'));
+          // 429 locked (too many wrong passwords) gets its own sentence; an
+          // object detail must never reach the screen as-is.
+          const detail = trackError.response?.data?.detail;
+          setError(reporterLockout(trackError) ? errorSummary(trackError) : typeof detail === 'string' ? detail : t('login.errors.invalidReport'));
         }
       }
     } catch (error) {
       console.error('Login error:', error);
-      setError(error.response?.data?.detail || t('login.errors.checkCredentials'));
+      const detail = error.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : detail?.message || t('login.errors.checkCredentials'));
     } finally {
       setIsLoading(false);
     }
