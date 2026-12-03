@@ -185,9 +185,12 @@ const LevelChart = ({ onGoTo, reloadKey }) => {
             <span className="font-semibold">{t('levelChart.unplaced', { count: chart.unplaced_members })}</span>{' '}
             {t('levelChart.unplacedBody')}
           </p>
-          <button type="button" onClick={() => onGoTo?.('directory')} className="font-semibold underline underline-offset-2">
-            {t('levelChart.placeThem')}
-          </button>
+          {/* Opens exactly the people counted here (the directory's unplaced list). */}
+          {canManage && (
+            <Link to={{ search: '?tab=directory&unplaced=true' }} className="font-semibold underline underline-offset-2">
+              {t('levelChart.placeThem')}
+            </Link>
+          )}
         </div>
       )}
       {unlinked > 0 && (

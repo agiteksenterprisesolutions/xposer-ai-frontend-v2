@@ -60,20 +60,22 @@ export const orgHierarchyAPI = {
    * One page of the directory: { items, page, page_size, total, total_pages,
    * has_next, has_previous }. `search` matches name, email, job title,
    * department and employee id (literal, case-insensitive); `levelCode` is a
-   * LEVEL code, not a role. Filters combine with AND and `total` counts the
-   * matches. page_size max 200.
+   * LEVEL code, not a role. `roleCodes` matches any of several roles;
+   * `department` is an exact department, ignoring case; `unplaced` lists
+   * exactly the people the org chart's `unplaced_members` counts (always
+   * active ones, whatever `activeOnly` says). Filters combine with AND, are
+   * applied before paging, and `total` counts the matches. page_size max 200.
    */
-  listMembers: async ({ page = 1, pageSize = 50, search, levelCode, activeOnly = true, quiet = false } = {}) => {
-    const response = await api.get('/org-hierarchy/members', {
-      params: {
-        page,
-        page_size: pageSize,
-        search: search?.trim() || undefined,
-        level_code: levelCode || undefined,
-        active_only: activeOnly,
-      },
-      skipErrorToast: quiet,
-    });
+  listMembers: async ({ page = 1, pageSize = 50, search, levelCode, roleCodes = [], department, unplaced = false, activeOnly = true, quiet = false } = {}) => {
+    // URLSearchParams so role_code repeats as the API expects
+    // (?role_code=a&role_code=b), not axios's role_code[]=a.
+    const params = new URLSearchParams({ page: String(page), page_size: String(pageSize), active_only: String(activeOnly) });
+    if (search?.trim()) params.set('search', search.trim());
+    if (levelCode) params.set('level_code', levelCode);
+    roleCodes.forEach((code) => params.append('role_code', code));
+    if (department) params.set('department', department);
+    if (unplaced) params.set('unplaced', 'true');
+    const response = await api.get('/org-hierarchy/members', { params, skipErrorToast: quiet });
     const data = response.data;
     if (Array.isArray(data)) {
       // An older backend answered with the whole directory.
@@ -81,6 +83,16 @@ export const orgHierarchyAPI = {
     }
     data.items.forEach(rememberMember);
     return data;
+  },
+
+  /**
+   * The department filter's options: [{ department, count }], sorted by name,
+   * counting active people the caller may see. Send `department` back to
+   * listMembers as it is.
+   */
+  listDepartments: async ({ quiet = true } = {}) => {
+    const response = await api.get('/org-hierarchy/departments', { skipErrorToast: quiet });
+    return Array.isArray(response.data) ? response.data : [];
   },
 
   /**
