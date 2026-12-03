@@ -112,6 +112,7 @@ No cookies. Nothing that identifies the reporter:
 | `xposer_*_tour_seen` | localStorage | Which guided tours were dismissed |
 | `xposer-portal` | sessionStorage (this tab) | The portal address used (`/acme/insurance`), so the report keeps its entity |
 | `xposer-sso-pending` | sessionStorage (this tab) | Only during company sign-in: where to return |
+| `xposer-report-session` | sessionStorage (this tab) | Only while an anonymous report is being filed: its number and password, so a reload can carry on. Cleared on submission and when the tab closes. |
 
 The "Before you report" acknowledgement (`content_hash`) is kept in page
 memory only. A reporter who signs in to track a report gets a session

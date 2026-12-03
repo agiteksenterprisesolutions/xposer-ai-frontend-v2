@@ -39,6 +39,7 @@ import {
 } from "../../utils/attachments";
 import { copyToClipboard } from "../../utils/clipboard";
 import { downloadCredentialsFile } from "../../utils/credentials";
+import { clearReportCredentials } from "../../utils/reportSession";
 import {
   CURRENCIES,
   DEFAULT_CURRENCY,
@@ -944,6 +945,8 @@ const MultiStepReportForm = ({
         anonymousOrgSlug || undefined
       );
       setProgressInfo(response);
+      // Filed: this tab no longer needs the credentials kept for a reload.
+      clearReportCredentials();
       setStage("success");
       toast.success(t("submit.success"));
       if (onSuccess) onSuccess(response);

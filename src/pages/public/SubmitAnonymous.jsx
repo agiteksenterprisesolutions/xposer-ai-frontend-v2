@@ -34,6 +34,7 @@ import { isStaffUser } from '../../utils/roles';
 import DashboardTour from '../../components/tour/DashboardTour';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import { downloadCredentialsFile } from '../../utils/credentials';
+import { saveReportCredentials } from '../../utils/reportSession';
 
 // The two stages this page owns are separate screens with nothing in common,
 // so each is toured (and dismissed) on its own. The multi-step form stage is
@@ -165,9 +166,8 @@ const SubmitAnonymous = () => {
         ...(effectiveOrgSlug ? { organization_slug: effectiveOrgSlug } : {}),
       };
 
-      // CRITICAL: Store immediately before setting state to avoid race condition
-      localStorage.setItem('reportCredentials', JSON.stringify(newCredentials));
-      console.log('Credentials stored immediately:', newCredentials.reportNumber);
+      // Stored before setting state, so a reload right now can carry on (this tab only).
+      saveReportCredentials(newCredentials);
 
       setCredentials(newCredentials);
       setStage('selectType');
@@ -200,9 +200,7 @@ const SubmitAnonymous = () => {
         { quiet: true },
       );
 
-      // Ensure credentials are in localStorage before moving to form stage
-      // (in case user refreshed page or localStorage was cleared)
-      localStorage.setItem('reportCredentials', JSON.stringify(credentials));
+      saveReportCredentials(credentials);
 
       setSelectedType(type);
       setStage('form');
@@ -243,11 +241,9 @@ const SubmitAnonymous = () => {
     });
   };
 
-  // Backup sync: Keep localStorage in sync with state (for edge cases)
+  // Keep this tab's copy in step with state.
   useEffect(() => {
-    if (credentials) {
-      localStorage.setItem('reportCredentials', JSON.stringify(credentials));
-    }
+    if (credentials) saveReportCredentials(credentials);
   }, [credentials]);
 
   const handleSuccess = () => {
@@ -429,7 +425,7 @@ const SubmitAnonymous = () => {
 
   const renderSelectTypeStage = () => (
     <div className="max-w-6xl mx-auto">
-      {/* The chat widget comes from PublicLayout; it reads credentials from localStorage. */}
+      {/* The chat widget comes from PublicLayout; it reads the in-progress credentials from this tab (utils/reportSession). */}
       <div className="mb-8">
         <button
           onClick={() => setStage('init')}

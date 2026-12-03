@@ -38,6 +38,7 @@ import { isStaffUser, isIdentifiedUser } from "../../utils/roles";
 import BeforeYouReport from "../reports/BeforeYouReport";
 import { currentAckHash } from "../../store/reportAckStore";
 import { isAckOutdated, ackOutdatedMessage } from "../../api/reports";
+import { clearReportCredentials, readReportCredentials, saveReportCredentials } from "../../utils/reportSession";
 import {
   ATTACHMENT_ACCEPT,
   attachmentHint,
@@ -527,15 +528,8 @@ export default function AIChatWidget() {
 
   // Check for existing credentials on mount
   useEffect(() => {
-    const saved = localStorage.getItem("reportCredentials");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        setCredentials(parsed);
-      } catch (e) {
-        localStorage.removeItem("reportCredentials");
-      }
-    }
+    const saved = readReportCredentials();
+    if (saved) setCredentials(saved);
   }, []);
 
   // Scroll to bottom of chat
@@ -613,12 +607,8 @@ export default function AIChatWidget() {
         ...(orgSlug ? { organization_slug: orgSlug } : {}),
       };
 
-      // Store immediately before setting state to avoid race condition
-      localStorage.setItem("reportCredentials", JSON.stringify(newCredentials));
-      console.log(
-        "Credentials stored immediately:",
-        newCredentials.reportNumber,
-      );
+      // Stored before setting state, so a reload right now can carry on (this tab only).
+      saveReportCredentials(newCredentials);
 
       setCredentials(newCredentials);
       setMessages([]); // Clear previous chat history
@@ -656,8 +646,7 @@ export default function AIChatWidget() {
           ...(orgSlug ? { organization_slug: orgSlug } : {}),
         };
 
-        localStorage.setItem('reportCredentials', JSON.stringify(newCredentials));
-        console.log('Authenticated report credentials stored:', newCredentials.reportNumber);
+        saveReportCredentials(newCredentials);
 
         setCredentials(newCredentials);
         setMessages([]); // Clear previous chat history
@@ -736,19 +725,7 @@ export default function AIChatWidget() {
     setTokenError(null);
 
     try {
-      let freshCredentials = null;
-      try {
-        const stored = localStorage.getItem("reportCredentials");
-        if (stored) {
-          freshCredentials = JSON.parse(stored);
-          console.log(
-            "AIChatWidget - Fresh credentials from localStorage:",
-            freshCredentials.reportNumber,
-          );
-        }
-      } catch (e) {
-        console.error("Error reading localStorage:", e);
-      }
+      const freshCredentials = readReportCredentials();
 
       let requestBody = {};
       let config = {
@@ -1309,7 +1286,7 @@ export default function AIChatWidget() {
   // A new report needs new credentials, so the filed report's are cleared —
   // the same reset the End Session button performs.
   const handleStartNewReport = () => {
-    localStorage.removeItem("reportCredentials");
+    clearReportCredentials();
     setCredentials(null);
     setCallEnded(false);
     setReportSubmitted(false);
@@ -1995,7 +1972,7 @@ export default function AIChatWidget() {
             <button
               onClick={() => {
                 disconnectFromRoom();
-                localStorage.removeItem("reportCredentials");
+                clearReportCredentials();
                 setCredentials(null);
                 setMessages([]);
                 setStep(entryStep);

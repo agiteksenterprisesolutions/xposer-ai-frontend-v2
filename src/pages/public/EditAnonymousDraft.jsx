@@ -9,6 +9,8 @@ import Alert from '../../components/ui/Alert';
 import Input from '../../components/ui/Input';
 import Skeleton from '../../components/ui/Skeleton';
 import MultiStepReportForm, { ReportFormSkeleton } from '../../components/forms/MultiStepReportForm';
+import { readReportCredentials, saveReportCredentials } from '../../utils/reportSession';
+import { errorSummary, reporterLockout } from '../../utils/errors';
 import { reportsAPI } from '../../api/reports';
 import { reportTypesAPI } from '../../api/reportTypes';
 import { isDraftReport } from '../../utils/reports';
@@ -49,7 +51,7 @@ const EditAnonymousDraft = () => {
   useEffect(() => {
     if (password) return;
     try {
-      const stored = JSON.parse(localStorage.getItem('reportCredentials') || 'null');
+      const stored = readReportCredentials();
       if (stored?.reportNumber === reportNumber && stored?.password) {
         setPassword(stored.password);
       }
@@ -66,15 +68,14 @@ const EditAnonymousDraft = () => {
       setIsLoading(true);
       setError('');
       try {
-        const data = await reportsAPI.trackReport({
-          report_number: reportNumber,
-          password,
-        });
+        const data = await reportsAPI.trackReport({ report_number: reportNumber, password }, { quiet: true });
         setReport(data);
       } catch (err) {
         console.error('Failed to load draft:', err);
         setPassword('');
-        setError(err.response?.data?.detail || t('draft.invalidCredentials'));
+        // 429 locked gets its own sentence; an object detail must never reach the screen.
+        const detail = err.response?.data?.detail;
+        setError(reporterLockout(err) ? errorSummary(err) : typeof detail === 'string' ? detail : t('draft.invalidCredentials'));
       } finally {
         setIsLoading(false);
       }
@@ -96,14 +97,11 @@ const EditAnonymousDraft = () => {
   // Keep the widget/session credentials in sync, same as the submit flow.
   useEffect(() => {
     if (!report || !password) return;
-    localStorage.setItem(
-      'reportCredentials',
-      JSON.stringify({
-        reportNumber,
-        password,
-        ...(orgSlug ? { organization_slug: orgSlug } : {}),
-      })
-    );
+    saveReportCredentials({
+      reportNumber,
+      password,
+      ...(orgSlug ? { organization_slug: orgSlug } : {}),
+    });
   }, [report, password, reportNumber, orgSlug]);
 
   // A draft that never picked a type needs one before the form can be built.

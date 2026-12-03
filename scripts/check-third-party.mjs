@@ -98,7 +98,7 @@ export const csp = (api) =>
 // reporter (docs/backend-requests/edge-security-headers.md lists each).
 const ALLOWED_STORAGE = {
   local: ['xposer-lang', 'xposer-lang-chosen', 'xposer-theme', /^xposer_[a-z_]+_tour_seen$/],
-  session: ['xposer-portal', 'xposer-sso-pending'],
+  session: ['xposer-portal', 'xposer-sso-pending', 'xposer-report-session'],
 };
 const allowed = (list, key) => list.some((k) => (k instanceof RegExp ? k.test(key) : k === key));
 
