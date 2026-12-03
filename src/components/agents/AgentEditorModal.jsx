@@ -25,6 +25,7 @@ import Input, { Textarea } from '../ui/Input';
 import Alert from '../ui/Alert';
 import PermissionPicker, { Checkbox, catalogEntries, localPrerequisiteErrors } from '../roles/PermissionPicker';
 import { orgAgentsAPI } from '../../api/orgAgents';
+import ModelField, { effectiveModel } from './ModelField';
 import { useOrgRoles } from '../../hooks/useOrgRoles';
 import { useCan } from '../../hooks/useCan';
 import { useAuthStore } from '../../store/authStore';
@@ -207,6 +208,24 @@ const AgentEditorModal = ({
   const [showAdvanced, setShowAdvanced] = useState(Boolean(agent?.model_name || agent?.temperature != null));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
+  const [modelError, setModelError] = useState(null); // 422 unknown_model, on the field
+
+  // The models agents may use. null while loading; a failed call is treated
+  // like an unreachable agent service: free text, as before.
+  const [modelCatalog, setModelCatalog] = useState(null);
+  useEffect(() => {
+    let live = true;
+    orgAgentsAPI
+      .models()
+      .then((data) => live && setModelCatalog(data || { available: false }))
+      .catch(() => live && setModelCatalog({ available: false }));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const runsOn = effectiveModel(modelCatalog, modelName.trim());
+  const noTemperature = runsOn?.supports_temperature === false;
+  const maxTemperature = Number(runsOn?.max_temperature) > 0 ? Number(runsOn.max_temperature) : 2;
 
   useEffect(() => {
     if (isCreate && !codeTouched) setCode(suggestCode(name, 'agent'));
@@ -289,7 +308,8 @@ const AgentEditorModal = ({
       decisions: isSummarizer ? [] : decisions,
       instructions: instructions.trim() || null,
       model_name: modelName.trim() || null,
-      temperature: temperature === '' || temperature === null ? null : Number(temperature),
+      // A model without a temperature takes none; otherwise kept within its maximum.
+      temperature: noTemperature || temperature === '' || temperature === null ? null : Math.min(Number(temperature), maxTemperature),
       // The summarizer's state is the organization's summarizer switch
       // (PUT /org-agents/summarizer); sending is_active for it is a 400.
       ...(isSummarizer ? {} : { is_active: isActive }),
@@ -302,7 +322,13 @@ const AgentEditorModal = ({
       toast.success(isCreate ? t('editor.created', { name: body.name }) : t('editor.saved', { name: body.name }));
       onSaved?.(saved);
     } catch (error) {
-      setSaveError(describeError(error));
+      const detail = error?.response?.data?.detail;
+      if (detail?.code === 'unknown_model') {
+        // Shown on the model field, which is in the Advanced section.
+        setModelError(t('editor.unknownModel', { model: body.model_name }));
+        setShowAdvanced(true);
+        setSaveError(null);
+      } else setSaveError(describeError(error));
     } finally {
       setSaving(false);
     }
@@ -643,16 +669,21 @@ const AgentEditorModal = ({
           </button>
           {showAdvanced && (
             <div className="grid gap-4 px-4 pb-4 sm:grid-cols-2">
-              <Input
-                label={t('editor.model')}
+              <ModelField
+                catalog={modelCatalog}
                 value={modelName}
-                onChange={(event) => setModelName(event.target.value)}
+                onChange={(next) => {
+                  setModelName(next);
+                  setModelError(null);
+                }}
+                savedModel={agent?.model_name || null}
                 readOnly={readOnly}
-                helperText={t('editor.serviceDefault')}
-                className="font-mono"
-                dir="ltr"
+                error={modelError}
               />
-              {/* 0–2 in steps of 0.1, the API's range. Empty = the service's default. */}
+              {/* 0 to the model's maximum (2 by default), steps of 0.1. Empty = the service's default. */}
+              {noTemperature ? (
+                <p className="self-center text-sm text-ink-muted">{t('editor.noTemperature')}</p>
+              ) : (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-3">
                   <label htmlFor="agent-temperature" className="text-sm font-medium text-ink-secondary">
@@ -666,9 +697,9 @@ const AgentEditorModal = ({
                   id="agent-temperature"
                   type="range"
                   min="0"
-                  max="2"
+                  max={maxTemperature}
                   step="0.1"
-                  value={temperature === '' || temperature === null ? 0.7 : temperature}
+                  value={temperature === '' || temperature === null ? Math.min(0.7, maxTemperature) : Math.min(Number(temperature), maxTemperature)}
                   onChange={(event) => setTemperature(event.target.value)}
                   disabled={readOnly || temperature === '' || temperature === null}
                   aria-valuetext={temperature === '' || temperature === null ? t('editor.useServiceDefault') : String(temperature)}
@@ -682,13 +713,14 @@ const AgentEditorModal = ({
                   <input
                     type="checkbox"
                     checked={temperature === '' || temperature === null}
-                    onChange={(event) => setTemperature(event.target.checked ? '' : 0.7)}
+                    onChange={(event) => setTemperature(event.target.checked ? '' : Math.min(0.7, maxTemperature))}
                     disabled={readOnly}
                     className="h-4 w-4 rounded border-line-strong"
                   />
                   {t('editor.useServiceDefault')}
                 </label>
               </div>
+              )}
             </div>
           )}
         </div>

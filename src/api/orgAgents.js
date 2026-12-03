@@ -31,6 +31,17 @@ export const orgAgentsAPI = {
     return response.data;
   },
 
+  /**
+   * The models agents may run on: { default, allow_custom, available, reason?,
+   * models: [{ id, label, provider, region, supports_temperature,
+   * max_temperature, deprecated }] }. `available: false` (agent service
+   * unreachable) comes with an empty list: fall back to free text.
+   */
+  models: async () => {
+    const response = await api.get('/org-agents/models', inline);
+    return response.data;
+  },
+
   /** Every agent; the server's default includes inactive ones. */
   list: async ({ activeOnly = false } = {}) => {
     const response = await api.get('/org-agents/', { params: { active_only: activeOnly } });

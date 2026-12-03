@@ -38,8 +38,10 @@ import {
   isManualAction,
   isNoRun,
   isNoRunResponse,
+  isServiceUnavailable,
   runStatusOf,
   stageLogOf,
+  stageOutputOf,
 } from '../../utils/agents';
 import { useOrgRoles } from '../../hooks/useOrgRoles';
 import { agentRunsAPI } from '../../api';
@@ -224,31 +226,29 @@ export const RunStatusBadge = ({ status }) => {
   );
 };
 
-// Field names a stage_log entry may use. The handbook documents `stage`,
-// `agent_code`, `outcome` and `detail`; the rest are read when present.
-const entryName = (e) => e.name || e.stage_name || e.stage || '—';
-const entryWhen = (e) => e.finished_at || e.at || e.timestamp || e.started_at || null;
-const entryDecision = (e) => e.decision ?? e.verdict ?? null;
-const entryDetail = (e) => e.detail || e.reason || e.message || null;
-const entryOutput = (e) => (typeof e.output === 'string' ? e.output : typeof e.summary === 'string' ? e.summary : null);
-const isHumanEntry = (e) => e.executor_type === 'human' || (!e.agent_code && Boolean(e.role_code || e.role));
+// A stage_log entry (StageLogEntry in openapi.json). There is no display
+// name: the stage key is shown, `summary` being the summarizer, which runs
+// before the first stage. `executor_type`, `visit` and the times are absent
+// on runs recorded before 02-Dec-2026.
+const entryName = (e) => (e.stage === 'summary' ? tr('run.stage.summary') : e.stage || '—');
+const entryWhen = (e) => e.finished_at || e.started_at || null;
+const entryDecision = (e) => (typeof e.decision === 'string' && e.decision ? e.decision : null);
+const isHumanEntry = (e) => e.executor_type === 'human' || (!e.agent && Boolean(e.awaiting_role));
 
-const StageEntry = ({ entry, start, last, roleName, stoppedHere }) => {
+const StageEntry = ({ entry, output, start, last, roleName, stoppedHere }) => {
   const { t } = useTranslation('agents');
   const outcome = STAGE_OUTCOME[entry.outcome];
   const human = isHumanEntry(entry);
-  const executor = human
-    ? roleName(entry.role_code || entry.role || entry.executor_ref)
-    : agentLabel(entry.agent_code || entry.executor_ref);
+  const executor = human ? (entry.awaiting_role ? roleName(entry.awaiting_role) : t('run.stage.aPerson')) : agentLabel(entry.agent);
   const decision = entryDecision(entry);
-  const visit = entry.visit ?? entry.visit_number ?? null;
+  const visit = entry.visit ?? null;
   const at = since(start, entryWhen(entry));
   const Icon = entry.outcome === 'paused' ? PauseCircle : entry.outcome === 'skipped' ? Ban : entry.outcome === 'error' || entry.outcome === 'halted' ? AlertCircle : null;
 
   return (
     <li className="flex gap-3.5">
       <div className="flex w-8 shrink-0 flex-col items-center">
-        {human ? <AgentMark manual /> : <AgentMark type={entry.agent_code || entry.executor_ref} />}
+        {human ? <AgentMark manual /> : <AgentMark type={entry.agent} />}
         {!last && <span className="min-h-3 w-0.5 flex-1 bg-line-subtle" aria-hidden="true" />}
       </div>
       <div className="min-w-0 flex-1 pb-5">
@@ -281,13 +281,15 @@ const StageEntry = ({ entry, start, last, roleName, stoppedHere }) => {
             </span>
           )}
         </div>
-        {entryDetail(entry) && <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary" dir="auto">{entryDetail(entry)}</p>}
-        {entry.error && entry.error !== entryDetail(entry) && (
-          <p className="mt-1.5 text-xs text-danger-fg" dir="auto">{entry.error}</p>
+        {/* On an error, `detail` is the error text. */}
+        {entry.detail && (
+          <p className={`mt-1.5 text-sm leading-relaxed ${entry.outcome === 'error' ? 'text-danger-fg' : 'text-ink-secondary'}`} dir="auto">
+            {entry.detail}
+          </p>
         )}
-        {entryOutput(entry) && (
+        {output && (
           <p className="mt-1.5 rounded-lg bg-subtle px-3 py-2 text-xs leading-relaxed text-ink-secondary" dir="auto">
-            {entryOutput(entry)}
+            {output}
           </p>
         )}
       </div>
@@ -310,7 +312,7 @@ const StopNote = ({ status, log, roleName, maxVisits }) => {
   let text;
   if (status === 'completed') text = t('run.stop.completed', { count: log.length });
   else if (status === 'awaiting_human') {
-    const role = isHumanEntry(lastEntry) ? roleName(lastEntry.role_code || lastEntry.role || lastEntry.executor_ref) : null;
+    const role = isHumanEntry(lastEntry) && lastEntry.awaiting_role ? roleName(lastEntry.awaiting_role) : null;
     text = role ? t('run.stop.awaitingRole', { stage, role }) : t('run.stop.awaiting', { stage });
   } else if (status === 'halted_visit_budget') {
     text = maxVisits ? t('run.stop.haltedMax', { stage, count: maxVisits }) : t('run.stop.halted', { stage });
@@ -416,6 +418,9 @@ const RunDrawer = ({ run, casePath, onClose }) => {
       .catch((err) => {
         if (cancelled) return;
         if (isNoRun(err)) setNoRun(true);
+        // 404: not found or not yours (never a hint that it exists). 503: the agent service is down.
+        else if (err?.response?.status === 404) setError(t('run.notFound'));
+        else if (isServiceUnavailable(err)) setError(t('run.serviceDown'));
         else setError(agentErrorMessage(err, t('run.loadFailed')));
       })
       .finally(() => !cancelled && setLoading(false));
@@ -559,6 +564,8 @@ const RunDrawer = ({ run, casePath, onClose }) => {
                   <StageEntry
                     key={`${entry.stage}-${index}`}
                     entry={entry}
+                    // outputs are per stage, so shown on that stage's last visit only.
+                    output={log.findLastIndex((e) => e.stage === entry.stage) === index ? stageOutputOf(detail, entry.stage) : null}
                     start={start}
                     last={index === log.length - 1}
                     roleName={roleName}

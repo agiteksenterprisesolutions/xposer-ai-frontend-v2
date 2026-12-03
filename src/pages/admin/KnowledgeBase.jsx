@@ -75,8 +75,14 @@ const formatUploadedAt = (dateString) => {
   });
 };
 
-const StatusCell = ({ document: doc }) => {
+// `needs_reindex`: the index no longer matches how the service indexes
+// today (embedding model or chunking changed). Always false while a document
+// is still being processed. Re-indexing works from the stored original, so it
+// is offered on an out-of-date index and on a failed document.
+const StatusCell = ({ document: doc, canManage, reindexing, onReindex }) => {
+  const { t } = useTranslation('agents');
   const status = getKbStatus(doc.status);
+  const canReindex = canManage && !status.spinner && (doc.needs_reindex || doc.status === 'failed');
 
   return (
     <div className="space-y-1">
@@ -88,6 +94,28 @@ const StatusCell = ({ document: doc }) => {
         // Shown verbatim: the backend's message is the only thing that tells
         // the admin whether to re-upload as .txt or fix the file itself.
         <p className="max-w-xs text-[11px] leading-snug text-danger-fg" dir="auto">{doc.error}</p>
+      )}
+      {doc.needs_reindex && !status.spinner && (
+        <div className="space-y-1">
+          <Badge variant="warning" size="small" title={doc.reindex_reason || undefined}>
+            {t('kb.indexStale')}
+          </Badge>
+          {doc.reindex_reason && (
+            <p className="max-w-xs text-[11px] leading-snug text-ink-muted" dir="auto">{doc.reindex_reason}</p>
+          )}
+        </div>
+      )}
+      {canReindex && (
+        <Button
+          variant="outline"
+          size="small"
+          startIcon={RefreshCw}
+          isLoading={reindexing}
+          onClick={() => onReindex(doc)}
+          aria-label={t('kb.reindexNamed', { name: doc.filename })}
+        >
+          {t('kb.reindex')}
+        </Button>
       )}
     </div>
   );
@@ -285,6 +313,39 @@ const KnowledgeBase = () => {
     }
   };
 
+  // ─── Re-index ──────────────────────────────────────────────────────────
+  const [reindexingIds, setReindexingIds] = useState(() => new Set());
+  const reindexOne = async (doc) => {
+    try {
+      const updated = await agentKbAPI.reindexDocument(doc.id);
+      // Back in `pending`: the poller follows it from here.
+      setDocuments((prev) => prev.map((d) => (d.id === doc.id ? { ...d, ...(updated || {}), status: updated?.status || 'pending' } : d)));
+      return true;
+    } catch (error) {
+      const code = error?.response?.data?.detail?.code ?? error?.response?.data?.code;
+      if (error?.response?.status === 409 || code === 'already_indexing') toast.info(t('kb.alreadyIndexing', { name: doc.filename }));
+      else if (error?.response?.status === 404) toast.error(t('kb.reindexGone', { name: doc.filename }));
+      else toast.error(t('kb.reindexFailed', { name: doc.filename, reason: errorSummary(error) }));
+      return false;
+    }
+  };
+  const handleReindex = async (docs) => {
+    const list = Array.isArray(docs) ? docs : [docs];
+    setReindexingIds((prev) => new Set([...prev, ...list.map((d) => d.id)]));
+    let started = 0;
+    for (const doc of list) {
+      // One at a time: each one is a full parse and embed on the service.
+      if (await reindexOne(doc)) started += 1;
+    }
+    setReindexingIds((prev) => {
+      const next = new Set(prev);
+      list.forEach((d) => next.delete(d.id));
+      return next;
+    });
+    if (started) toast.success(t('kb.reindexStarted', { count: started }));
+    fetchDocuments({ silent: true });
+  };
+
   const handleDelete = async () => {
     if (!documentToDelete) return;
     setDeleting(true);
@@ -306,6 +367,7 @@ const KnowledgeBase = () => {
   const uploadDisabled = Boolean(serviceError) || missingOrganization || noConsultingAgents;
   const staleCount = documents.filter((doc) => doc.stale_roles?.length > 0).length;
   const orphanedCount = documents.filter((doc) => doc.orphaned).length;
+  const outOfDate = documents.filter((doc) => doc.needs_reindex && !getKbStatus(doc.status).spinner);
 
   const tourSteps = useMemo(() => {
     const steps = [];
@@ -569,6 +631,26 @@ const KnowledgeBase = () => {
         </Alert>
       )}
 
+      {/* Indexed with an older embedding model or chunking: agents still read
+          it, but retrieval may be worse until it's indexed again. */}
+      {outOfDate.length > 0 && (
+        <Alert variant="warning" title={t('kb.outOfDateTitle', { count: outOfDate.length })}>
+          <span className="block">{t('kb.outOfDateBody')}</span>
+          {canManage && !serviceError && (
+            <Button
+              className="mt-3"
+              variant="outline"
+              size="small"
+              startIcon={RefreshCw}
+              isLoading={outOfDate.some((d) => reindexingIds.has(d.id))}
+              onClick={() => handleReindex(outOfDate)}
+            >
+              {t('kb.reindexAll', { count: outOfDate.length })}
+            </Button>
+          )}
+        </Alert>
+      )}
+
       {/* Document table */}
       <Card padding="none" data-tour="kb-table">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle px-4 py-3 sm:px-5">
@@ -664,7 +746,12 @@ const KnowledgeBase = () => {
                     />
                   </Table.Cell>
                   <Table.Cell>
-                    <StatusCell document={doc} />
+                    <StatusCell
+                      document={doc}
+                      canManage={canManage && !serviceError}
+                      reindexing={reindexingIds.has(doc.id)}
+                      onReindex={handleReindex}
+                    />
                     {/* Separate from status on purpose: "ready" and orphaned can both be true. */}
                     {doc.orphaned && (
                       <Badge
@@ -696,8 +783,14 @@ const KnowledgeBase = () => {
                     </div>
                   </Table.Cell>
                   <Table.Cell>
-                    <span className="whitespace-nowrap text-xs text-ink-muted">
+                    <span className="block whitespace-nowrap text-xs text-ink-muted">
                       {formatUploadedAt(doc.created_at)}
+                    </span>
+                    {/* Kept while a re-index runs; null before the first one finishes. */}
+                    <span className="block whitespace-nowrap text-[11px] text-ink-subtle">
+                      {doc.indexed_at
+                        ? t('kb.indexedAt', { when: formatUploadedAt(doc.indexed_at) })
+                        : doc.indexed_at === null && t('kb.notIndexedYet')}
                     </span>
                   </Table.Cell>
                   <Table.Cell className="text-end">

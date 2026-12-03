@@ -73,7 +73,7 @@
       "size": "Size",
       "status": "Status",
       "chunks": "Chunks",
-      "uploaded": "Uploaded",
+      "uploaded": "Uploaded · indexed",
       "actions": "Actions"
     },
     "emptyTitle": "No documents uploaded",
@@ -87,7 +87,22 @@
     "failedTitle": "Some documents could not be indexed",
     "failedBody": "A failed document is not used by any agent. If a PDF or Office file failed to parse, uploading a plain-text (.txt or .md) version of the same policy always works.",
     "confirmTitle": "Delete this document?",
-    "confirmBody": "\"{{name}}\" and every search index built from it will be removed permanently. Agents will stop quoting it immediately. This cannot be undone."
+    "confirmBody": "\"{{name}}\" and every search index built from it will be removed permanently. Agents will stop quoting it immediately. This cannot be undone.",
+    "indexStale": "Index out of date",
+    "reindex": "Re-index",
+    "reindexNamed": "Re-index {{name}}",
+    "alreadyIndexing": "{{name}} is already being indexed.",
+    "reindexGone": "{{name}} is no longer in the knowledge base.",
+    "reindexFailed": "Couldn't re-index {{name}}: {{reason}}",
+    "reindexStarted_one": "Re-indexing 1 document. Agents won't use it until it's ready again.",
+    "reindexStarted_other": "Re-indexing {{count}} documents. Agents won't use them until they're ready again.",
+    "outOfDateTitle_one": "1 document's index is out of date",
+    "outOfDateTitle_other": "{{count}} documents' indexes are out of date",
+    "outOfDateBody": "The way documents are indexed has changed since these were indexed, so agents may find the wrong passages in them. Re-indexing uses the file already uploaded; agents can't use a document while it's being re-indexed.",
+    "reindexAll_one": "Re-index it",
+    "reindexAll_other": "Re-index all {{count}}",
+    "indexedAt": "Indexed {{when}}",
+    "notIndexedYet": "Not indexed yet"
   },
   "agentTypes": {
     "summarizer": "Summarizer",
@@ -333,7 +348,18 @@
     "temperature": "Temperature",
     "temperatureLow": "Consistent",
     "temperatureHigh": "More varied",
-    "useServiceDefault": "Use the service default"
+    "useServiceDefault": "Use the service default",
+    "modelListUnavailable": "The model list isn't available right now. Type an exact model ID, or leave this empty to use the service default.",
+    "modelDefault": "Service default",
+    "modelDefaultNamed": "Service default ({{model}})",
+    "modelRetiring": "{{model}}: being retired",
+    "modelUnlisted": "{{model}} (not on the list)",
+    "modelOther": "Other…",
+    "modelHint": "Only the models your organization may use are listed.",
+    "modelOtherHint": "Type the exact ID of a model the agent service supports.",
+    "modelId": "Model ID",
+    "unknownModel": "“{{model}}” isn't one of the models agents may use. Pick one from the list.",
+    "noTemperature": "This model doesn't take a temperature setting."
   },
   "run": {
     "agent": "Agent",
@@ -378,14 +404,15 @@
     "agents": "Agents",
     "took": "Took",
     "noRun": "No agent run to show",
-    "noRunBody": "The agents haven't run on this report yet, or it's a case you can't open.",
+    "noRunBody": "The agents haven't run on this report yet.",
     "stage": {
       "byAgent": "By {{agent}}",
       "byPerson": "For a person: {{role}}",
       "aPerson": "a person",
       "visit": "visit {{n}}",
       "stoppedHere": "Stopped here",
-      "workflow": "Workflow: {{name}} (version {{version}})"
+      "workflow": "Workflow: {{name}} (version {{version}})",
+      "summary": "Summary"
     },
     "stop": {
       "completed_one": "Finished after 1 stage.",
@@ -396,7 +423,9 @@
       "haltedMax_one": "Stopped at “{{stage}}”: a stage may run only once in one pass, and this one would have run again.",
       "haltedMax_other": "Stopped at “{{stage}}”: a stage may run at most {{count}} times in one pass, and this one would have run again.",
       "error": "Stopped with an error at “{{stage}}”."
-    }
+    },
+    "notFound": "This report wasn't found, or it isn't one you can open.",
+    "serviceDown": "The agent service isn't available right now. Try again in a few minutes."
   },
   "page": {
     "delete": {

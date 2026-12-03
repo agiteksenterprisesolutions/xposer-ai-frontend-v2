@@ -108,6 +108,17 @@ export const agentKbAPI = {
     return response.data;
   },
 
+  /**
+   * Index a document again from the file originally uploaded (202, the
+   * document back in `pending`). Its old vectors go first, so agents don't
+   * retrieve it until it's `ready` again. 409 `already_indexing` while it's
+   * pending, parsing or embedding.
+   */
+  reindexDocument: async (documentId) => {
+    const response = await api.post(`/agent-kb/documents/${documentId}/reindex`, null, { skipErrorToast: true });
+    return response.data;
+  },
+
   /** Removes the document, its stored file and every vector from it. */
   deleteDocument: async (documentId) => {
     const response = await api.delete(`/agent-kb/documents/${documentId}`);

@@ -40,7 +40,8 @@ const summarizerEntry = (run) =>
   (run?.stage_log || []).find(
     (entry) =>
       ['ran', 'no_digest', 'skipped'].includes(entry?.outcome) &&
-      (entry.kind === 'summarizer' || entry.summarizer || /summar/i.test(`${entry.stage || ''} ${entry.agent_code || ''}`)),
+      // The summarizer's stage key is `summary` (it runs before the first stage).
+      (entry.stage === 'summary' || /summar/i.test(`${entry.stage || ''} ${entry.agent || ''}`)),
   ) || null;
 
 const DigestPanel = ({ reportId, attachmentCount = null, canReadRun = false, embedded = false }) => {

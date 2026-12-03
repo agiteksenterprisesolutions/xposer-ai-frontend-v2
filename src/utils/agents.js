@@ -221,10 +221,16 @@ export const isServiceUnavailable = (error) => error?.response?.status === 503;
 
 // ── Workflow runs ─────────────────────────────────────────────────────────
 // A run moves through the organization's workflow stage by stage; each stage
-// it ran is one `stage_log` entry. Values from the backend handbook:
+// it ran is one `stage_log` entry. Schemas: AgentRunSummary, AgentRunDetail,
+// StageLogEntry, RunWorkflow in openapi.json.
 //   RunStatus    completed | awaiting_human | error | halted_visit_budget
-//   StageOutcome ran | paused | skipped | error | halted   (+ no_digest, the
+//                (null on runs recorded before 02-Dec-2026: derived instead)
+//   StageOutcome ran | paused | skipped | error | halted | no_digest (the
 //                summarizer's "nothing to digest")
+// A stage-log entry: stage, executor_type (agent | human), agent,
+// awaiting_role (a paused human stage), outcome, decision, detail (the error
+// text when outcome is error), visit, started_at, finished_at. What a stage
+// produced is on the run, `outputs[stage]`. Runs expire after 7 days.
 
 const labelled = (prefix, key, variant) => ({
   variant,
@@ -273,10 +279,26 @@ const saysNoRunYet = (value) =>
   value === NO_RUN_YET || value?.code === NO_RUN_YET || value?.status === NO_RUN_YET || value?.no_run_yet === true;
 
 /**
- * "No run yet" as an error: `no_run_yet` in the body, or a 404 (no run yet,
- * or a case this person can't open). Not a fault either way.
+ * "No run yet" carried in an error body. The API answers a report with no
+ * run with a 200 `{ no_run_yet: true }` (isNoRunResponse); a 404 now means
+ * only that the report wasn't found or isn't the caller's.
  */
-export const isNoRun = (error) => error?.response?.status === 404 || saysNoRunYet(error?.response?.data?.detail) || saysNoRunYet(error?.response?.data);
+export const isNoRun = (error) => saysNoRunYet(error?.response?.data?.detail) || saysNoRunYet(error?.response?.data);
 
 /** "No run yet" as a normal response: `{ no_run_yet: true }`, or that code/status. */
 export const isNoRunResponse = (data) => saysNoRunYet(data);
+
+/**
+ * What a stage produced, as short text, from the run's `outputs[stage]`.
+ * Objects are shown by their summary or text when they have one; anything
+ * else is left to the Outcome tab.
+ */
+export const stageOutputOf = (run, stage) => {
+  const value = run?.outputs?.[stage];
+  if (typeof value === 'string') return value || null;
+  if (value && typeof value === 'object') {
+    const text = value.summary ?? value.text ?? value.output ?? value.message;
+    if (typeof text === 'string' && text) return text;
+  }
+  return null;
+};
