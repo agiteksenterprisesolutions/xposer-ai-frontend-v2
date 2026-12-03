@@ -20,6 +20,8 @@ const STAFF_ONLY_REPORT_FIELDS = [
   'legal_hold_lifted_by',
   'legal_hold_lifted_at',
   'legal_hold_lifted_reason',
+  'tier_floor',
+  'tier_changed_at',
   'internal_notes',
   'assigned_to',
   'assigned_to_name',
@@ -284,6 +286,17 @@ export const reportsAPI = {
   // come back worded for the screen; pass `quiet` and show them there.
   updateReport: async (id, data, { quiet = false } = {}) => {
     const response = await api.put(`/reports/${id}`, data, { skipErrorToast: quiet });
+    return response.data;
+  },
+
+  /**
+   * Raise or lower a case's confidentiality tier (report:manage). `reason`
+   * is required, 3–500 characters. Returns the case plus `tier_change:
+   * { changed, reassigned }`. 422 `below_tier_floor` (detail.floor), 403
+   * `not_cleared`, 404 not found or not yours.
+   */
+  changeTier: async (id, { tier, reason }) => {
+    const response = await api.put(`/reports/${id}/tier`, { tier, reason }, { skipErrorToast: true });
     return response.data;
   },
 

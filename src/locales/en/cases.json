@@ -447,5 +447,26 @@
     "placedOn": "Placed {{date}}",
     "placedUnknown": "Not recorded",
     "noReason": "No reason given"
+  },
+  "tierChange": {
+    "title": "Confidentiality",
+    "floor": "Report type minimum",
+    "lastChanged": "Changed by hand",
+    "label": "Change the tier",
+    "belowFloorHint": "Report type minimum",
+    "notClearedHint": "Your role isn't cleared for it",
+    "optionBlocked": "{{tier}} ({{why}})",
+    "reason": "Why is the tier changing?",
+    "reasonHint_one": "Required, at least {{min}} characters. Recorded in the audit log. {{count}} character left.",
+    "reasonHint_other": "Required, at least {{min}} characters. Recorded in the audit log. {{count}} characters left.",
+    "raiseNote": "Only people cleared for {{tier}} cases will see this case. If the assignee isn't, it goes to the next suitable person.",
+    "save": "Change to {{tier}}",
+    "alreadyAt": "The case is already {{tier}}.",
+    "changed": "The case is now {{tier}}.",
+    "reassignedTo": "The assignee wasn't cleared for {{tier}} cases, so the case was reassigned to {{name}}.",
+    "reassignedNobody": "The assignee wasn't cleared for {{tier}} cases and nobody else qualifies, so the case is waiting unassigned.",
+    "belowFloor": "This case's report type is {{floor}}, so the case can't be lower than {{floor}}.",
+    "notCleared": "Your role isn't cleared for {{tier}} cases, so you couldn't open this case once it is {{tier}}.",
+    "notFound": "This case wasn't found, or it isn't one you can change."
   }
 }

@@ -50,6 +50,7 @@ import RoutingReason, { hasRoutingReason } from '../../components/reports/Routin
 import { errorSummary } from '../../utils/errors';
 import { MaskedValue, TierBadge, isAutoAssigned, maskedKeys, slaClock } from '../../components/reports/CaseGovernance';
 import { CaseNotices, DeadlinesCard, DisposedCase, RecordsCard, isDisposed } from '../../components/reports/CasePanels';
+import CaseTierCard from '../../components/reports/CaseTier';
 
 /** The permission that clears a role for a case's confidentiality level. */
 const TIER_CLEARANCE = {
@@ -863,6 +864,13 @@ const CaseDetail = () => {
               </Button>
             </Card.Footer> */}
           </Card>
+
+          {/* Confidentiality tier; report:manage may raise or lower it, never below the report type's (XPAI-155). */}
+          <CaseTierCard
+            report={report}
+            canChange={can(PERM.reportManage)}
+            onUpdated={(updated) => (updated?.id ? setReport(updated) : fetchReport())}
+          />
 
           {/* Why is this case here? Which routing rules matched (§7–8). */}
           {hasRoutingReason(report) && <RoutingReason report={report} />}
