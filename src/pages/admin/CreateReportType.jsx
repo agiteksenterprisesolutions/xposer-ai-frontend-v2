@@ -11,6 +11,7 @@ import { reportTypesAPI } from '../../api';
 import { useAuthStore } from '../../store/authStore';
 import { toBuilderShape, toReportTypePayload } from '../../utils/reportTypes';
 import { staffPath } from '../../utils/navigation';
+import { canApproveReportTypes } from '../../utils/permissions';
 import DashboardTour from '../../components/tour/DashboardTour';
 import useSEO from '../../hooks/useSEO';
 import StartScreen from '../../components/reportTypeBuilder/StartScreen';
@@ -122,7 +123,7 @@ const CreateReportType = () => {
   return (
     <>
       <DashboardTour storageKey={CREATE_REPORT_TYPE_TOUR_KEY} steps={tourSteps} />
-      <ReportTypeEditor initialData={start} isNew saving={saving} onSave={save} onExit={() => navigate(listPath)} />
+      <ReportTypeEditor initialData={start} isNew saving={saving} canApprove={canApproveReportTypes(user)} onSave={save} onExit={() => navigate(listPath)} />
     </>
   );
 };

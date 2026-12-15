@@ -1,0 +1,97 @@
+// src/components/reports/CaseHistory.jsx
+//
+// Case events on the staff timeline (XPAI-155): what happened to a case
+// besides messages, from GET /reports/{id}/history. The backend's `summary`
+// is an English sentence, so known event types are worded here from
+// `details`; an unknown type falls back to that summary.
+import { useTranslation } from 'react-i18next';
+import { ArrowDownUp, CheckCircle2, GitBranch, Link2, Route, UserMinus, UserPlus } from 'lucide-react';
+import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
+
+const tierLabel = (tier) => CONFIDENTIALITY_TIERS.find((option) => option.value === tier)?.label || tier;
+const TIER_RANK = { standard: 0, confidential: 1, restricted: 2 };
+
+const ICONS = {
+  tier_changed: ArrowDownUp,
+  unassigned_on_tier_change: UserMinus,
+  routed: Route,
+  acknowledged: CheckCircle2,
+  assigned: UserPlus,
+  linked: Link2,
+  unlinked: Link2,
+};
+
+/** The sentence for one history item, in the interface language. */
+const useEventText = (item, nameFor) => {
+  const { t } = useTranslation('cases');
+  const d = item?.details || {};
+  const actor = item?.actor?.name || t('timeline.system');
+  switch (item?.type) {
+    case 'tier_changed': {
+      const raised = (TIER_RANK[d.to] ?? 0) > (TIER_RANK[d.from] ?? 0);
+      return t(raised ? 'history.tierRaised' : 'history.tierLowered', { from: tierLabel(d.from), to: tierLabel(d.to) });
+    }
+    case 'unassigned_on_tier_change':
+      return d.previous_assignee_name
+        ? t('history.unassignedOnTier', { name: d.previous_assignee_name, tier: tierLabel(d.tier) })
+        : t('history.unassignedOnTierNoName', { tier: tierLabel(d.tier) });
+    case 'routed':
+      if (d.assignee_name) {
+        return d.role
+          ? t('history.routedTo', { name: d.assignee_name, role: nameFor(d.role) })
+          : t('history.routedToNoRole', { name: d.assignee_name });
+      }
+      if (d.outcome === 'unassigned') return t('history.routedUnassigned');
+      return item.summary || t('history.routed');
+    case 'acknowledged':
+      return d.how === 'message' ? t('history.ackByMessage', { name: actor }) : t('history.ackManual');
+    default:
+      return item?.summary || t('history.other');
+  }
+};
+
+/**
+ * Body of one timeline row for a history item; the caller draws the row,
+ * the rail and the date.
+ */
+export const HistoryIcon = ({ type }) => {
+  const Icon = ICONS[type] || GitBranch;
+  return (
+    <span className="h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-surface bg-subtle">
+      <Icon className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+    </span>
+  );
+};
+
+export const HistoryEntry = ({ item, nameFor = (code) => code, when }) => {
+  const { t } = useTranslation('cases');
+  const text = useEventText(item, nameFor);
+  const d = item?.details || {};
+  const notes = item?.type === 'routed' && Array.isArray(d.notes) ? d.notes.filter(Boolean) : [];
+  return (
+    <div className="flex-1 min-w-0">
+      <div className="text-sm">
+        <span className="font-medium text-ink" dir="auto">{item?.actor?.name || t('timeline.system')}</span>
+        <span className="ms-2 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-subtle text-ink-muted">
+          {t('history.badge')}
+        </span>
+      </div>
+      <p className="mt-0.5 text-xs text-ink-muted">{when}</p>
+      <p className="mt-2 text-sm text-ink-secondary">{text}</p>
+      {item?.type === 'tier_changed' && d.reason && (
+        <p className="mt-1 text-sm text-ink-muted">
+          {t('history.reason')}{' '}
+          <span className="whitespace-pre-wrap wrap-break-word text-ink-secondary" dir="auto">{d.reason}</span>
+        </p>
+      )}
+      {notes.length > 0 && (
+        // Backend text, English for now.
+        <ul className="mt-1 list-disc ps-5 text-sm text-ink-muted">
+          {notes.map((note, i) => (
+            <li key={i} dir="auto">{note}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};

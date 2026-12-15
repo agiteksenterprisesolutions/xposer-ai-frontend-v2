@@ -18,7 +18,8 @@ import { typeInfo } from './model';
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 
-const VersionForm = ({ typeId, version }) => {
+/** One saved version of the form, read-only. Also the live form for someone who may not edit it. */
+export const VersionForm = ({ typeId, version }) => {
   const { t } = useTranslation('builder');
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);

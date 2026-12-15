@@ -31,7 +31,7 @@ const Summary = ({ title, onEdit, children }) => {
   );
 };
 
-const ReviewStep = ({ draft, issues, isNew, onFix, problems = [], activationBlock = [], coreError = null }) => {
+const ReviewStep = ({ draft, issues, isNew, onFix, problems = [], activationBlock = [], coreError = null, canApprove = true }) => {
   const { form, setField, catalog } = draft;
   const { t } = useTranslation('builder');
   const labelOf = (name) => catalog?.byName.get(name)?.label || name;
@@ -192,14 +192,16 @@ const ReviewStep = ({ draft, issues, isNew, onFix, problems = [], activationBloc
                 const on = reportTypeStatus(form) === status.value;
                 // Going live needs the core question; a type already live keeps the choice so it can be fixed.
                 const blocked = status.value === 'active' && !on && activationBlock.length > 0;
+                // Making it active is the approval: only the admin (XPAI-104).
+                const notApprover = status.value === 'active' && !on && !canApprove;
                 return (
                   <button
                     key={status.value}
                     type="button"
                     role="radio"
                     aria-checked={on}
-                    disabled={blocked}
-                    title={blocked ? activationBlock[0].message : undefined}
+                    disabled={blocked || notApprover}
+                    title={notApprover ? t('editor.awaitingApproval') : blocked ? activationBlock[0].message : undefined}
                     onClick={() => setField('status', status.value)}
                     className={`rounded-xl border px-3.5 py-3 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                       on ? 'border-accent bg-accent-soft/60 shadow-[0_0_0_1px_var(--color-accent)]' : 'border-line hover:border-line-strong'

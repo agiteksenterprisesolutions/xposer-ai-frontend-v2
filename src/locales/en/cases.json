@@ -468,5 +468,20 @@
     "belowFloor": "This case's report type is {{floor}}, so the case can't be lower than {{floor}}.",
     "notCleared": "Your role isn't cleared for {{tier}} cases, so you couldn't open this case once it is {{tier}}.",
     "notFound": "This case wasn't found, or it isn't one you can change."
+  },
+  "history": {
+    "badge": "CASE EVENT",
+    "tierRaised": "Confidentiality raised from {{from}} to {{to}}.",
+    "tierLowered": "Confidentiality lowered from {{from}} to {{to}}.",
+    "reason": "Reason:",
+    "unassignedOnTier": "{{name}} was taken off the case: not cleared for {{tier}}.",
+    "unassignedOnTierNoName": "The assignee was taken off the case: not cleared for {{tier}}.",
+    "routedTo": "Assigned to {{name}} ({{role}}).",
+    "routedToNoRole": "Assigned to {{name}}.",
+    "routedUnassigned": "Waiting unassigned: nobody could take the case.",
+    "routed": "Case routed.",
+    "ackByMessage": "Acknowledged when {{name}} messaged the reporter.",
+    "ackManual": "Marked as acknowledged.",
+    "other": "Case updated."
   }
 }

@@ -77,7 +77,7 @@
       "hint": "Reporters can file reports of this type."
     },
     "inactive": {
-      "label": "Inactive",
+      "label": "Retired",
       "hint": "Withdrawn. Existing cases are unaffected."
     }
   },
@@ -129,7 +129,7 @@
       "new": "New",
       "draft": "Draft",
       "active": "Active",
-      "inactive": "Inactive"
+      "inactive": "Retired"
     },
     "fixBeforeSaving_one": "Fix one thing before saving.",
     "fixBeforeSaving_other": "Fix {{count}} things before saving.",
@@ -147,6 +147,10 @@
     "saveChanges": "Save changes",
     "saveDraft": "Save as draft",
     "publish": "Publish",
+    "approvePublish": "Approve & publish",
+    "liveLocked": "This report type is live. Only the admin can change its questions and settings. You can still change its name and description, or retire it.",
+    "adminPublishes": "Only the admin can publish a report type. Save it as a draft and the admin can approve it.",
+    "awaitingApproval": "Waiting for the admin's approval. Only the admin can publish a report type.",
     "nextStep": "Next: {{step}}",
     "newVersion": "Changes to the questions save as a new version. Reports already started keep the version they began with.",
     "newVersionNumbered": "Changes to the questions save as a new version (version {{version}}). Reports already started keep the version they began with.",

@@ -51,6 +51,7 @@ import { errorSummary } from '../../utils/errors';
 import { MaskedValue, TierBadge, isAutoAssigned, maskedKeys, slaClock } from '../../components/reports/CaseGovernance';
 import { CaseNotices, DeadlinesCard, DisposedCase, RecordsCard, isDisposed } from '../../components/reports/CasePanels';
 import CaseTierCard from '../../components/reports/CaseTier';
+import { HistoryEntry, HistoryIcon } from '../../components/reports/CaseHistory';
 
 /** The permission that clears a role for a case's confidentiality level. */
 const TIER_CLEARANCE = {
@@ -190,6 +191,8 @@ const CaseDetail = () => {
   // The type's name, from the shared cached list; never holds up the case.
   const { typeName: typeNameOf, isAiReport } = useReportTypeNames();
   const [messages, setMessages] = useState([]);
+  // Case events (tier changes, routing, acknowledgement) for the timeline.
+  const [history, setHistory] = useState([]);
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(true);
   const [downloadingKey, setDownloadingKey] = useState(null);
@@ -274,6 +277,25 @@ const CaseDetail = () => {
     fetchReport();
   }, [fetchReport]);
 
+  // Case events for the timeline (XPAI-155), for whoever sees internal
+  // notes. Reloaded when the case changes (a tier change, an assignment).
+  const canSeeHistory = can(PERM.messageReadInternal);
+  const historyKey = report ? `${report.id}|${report.updated_at}|${report.confidentiality_tier}|${report.assigned_to}|${report.status}` : null;
+  useEffect(() => {
+    if (!historyKey || !canSeeHistory) {
+      setHistory([]);
+      return undefined;
+    }
+    let live = true;
+    reportsAPI
+      .getCaseHistory(id)
+      .then((items) => live && setHistory(items))
+      .catch(() => live && setHistory([]));
+    return () => {
+      live = false;
+    };
+  }, [id, historyKey, canSeeHistory]);
+
   // The form this report was filed against (its pinned version): labels,
   // order, option labels and sensitivity of its answers.
   const reportForm = useReportForm(report);
@@ -324,6 +346,23 @@ const CaseDetail = () => {
 
     return parseServerDate(raw);
   };
+
+  // Messages and case events in one list, oldest first. Each kind is
+  // already in order; a row without a time keeps its place in its own list.
+  const timeline = (() => {
+    const rows = [
+      ...messages.map((msg, i) => ({ key: `m-${msg.id || i}`, kind: 'message', msg, at: resolveMessageTimestamp(msg), order: i })),
+      ...history.map((item, i) => ({ key: `h-${i}`, kind: 'event', item, at: parseServerDate(item.at), order: i })),
+    ];
+    const time = (row) => (row.at instanceof Date && !Number.isNaN(row.at.getTime()) ? row.at.getTime() : null);
+    return rows.sort((a, b) => {
+      const ta = time(a);
+      const tb = time(b);
+      if (ta !== null && tb !== null && ta !== tb) return ta - tb;
+      if (a.kind === b.kind) return a.order - b.order;
+      return 0;
+    });
+  })();
 
   const handleDownloadAttachment = async (file) => {
     if (!report?.report_number || !file?.key) return;
@@ -673,15 +712,23 @@ const CaseDetail = () => {
             <Card.Content className="pt-6">
               <div className="flow-root">
                 <ul className="-mb-8">
-                  {messages.length === 0 ? (
+                  {timeline.length === 0 ? (
                     <li className="text-center py-4 text-ink-muted text-sm italic">{t("timeline.empty")}</li>
                   ) : (
-                    messages.map((msg, idx) => (
-                      <li key={msg.id || idx}>
+                    timeline.map(({ key, kind, msg, item, at }, idx) => (
+                      <li key={key}>
                         <div className="relative pb-8">
-                          {idx !== messages.length - 1 && (
+                          {idx !== timeline.length - 1 && (
                             <span className="absolute top-4 start-4 -ms-px h-full w-0.5 bg-active" aria-hidden="true" />
                           )}
+                          {kind === 'event' ? (
+                            <div className="relative flex gap-3">
+                              <div>
+                                <HistoryIcon type={item.type} />
+                              </div>
+                              <HistoryEntry item={item} nameFor={nameFor} when={formatDateTime(at)} />
+                            </div>
+                          ) : (
                           <div className="relative flex gap-3">
                             <div>
                               <span className={`h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-surface ${msg.is_internal ? 'bg-warning-soft' : 'bg-accent-soft'
@@ -722,6 +769,7 @@ const CaseDetail = () => {
                               </div>
                             </div>
                           </div>
+                          )}
                         </div>
                       </li>
                     ))

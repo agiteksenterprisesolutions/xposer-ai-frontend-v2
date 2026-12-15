@@ -39,7 +39,7 @@ import Pagination from "../../components/ui/Pagination";
 import { reportTypesAPI } from "../../api";
 import { useAuthStore } from "../../store/authStore";
 import { useCan } from "../../hooks/useCan";
-import { ACCESS, PERM } from "../../utils/permissions";
+import { ACCESS, PERM, canApproveReportTypes } from "../../utils/permissions";
 import { saveBlob } from "../../utils/download";
 import DashboardTour from "../../components/tour/DashboardTour";
 import { useIsDesktop } from "../../components/tour/useIsDesktop";
@@ -47,7 +47,7 @@ import useSEO from '../../hooks/useSEO';
 import { DEFAULT_PAGE_SIZE, normalizeListResponse } from '../../utils/pagination';
 import TableSortControl from '../../components/ui/TableSortControl';
 import { useTableSort, byText, byDate } from '../../hooks/useTableSort';
-import { parseServerDate } from '../../utils/formatters';
+import { formatDate, parseServerDate } from '../../utils/formatters';
 import SectorPackInstall from '../../components/reportTypes/SectorPackInstall';
 
 const STATUS_BADGE = { active: 'success', draft: 'default', inactive: 'warning' };
@@ -100,6 +100,8 @@ const ReportTypes = () => {
     t(`statusHint.${value}`, { defaultValue: REPORT_TYPE_STATUSES.find((s) => s.value === value)?.hint || '' });
   // report_type:read opens this page; changing anything on it needs manage.
   const canManage = can(PERM.reportTypeManage);
+  // Making a type active is the approval: only the admin (XPAI-104).
+  const canApprove = canApproveReportTypes(user);
   const [types, setTypes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showActiveOnly, setShowActiveOnly] = useState(false);
@@ -561,7 +563,11 @@ const ReportTypes = () => {
                           className={`h-8 rounded-lg border px-2 text-xs font-semibold outline-none focus:border-line-accent disabled:opacity-60 ${STATUS_STYLE[reportTypeStatus(type)]}`}
                         >
                           {REPORT_TYPE_STATUSES.map((s) => (
-                            <option key={s.value} value={s.value}>
+                            <option
+                              key={s.value}
+                              value={s.value}
+                              disabled={s.value === 'active' && !canApprove && reportTypeStatus(type) !== 'active'}
+                            >
                               {statusLabel(s.value)}
                             </option>
                           ))}
@@ -575,6 +581,19 @@ const ReportTypes = () => {
                       >
                         {statusLabel(reportTypeStatus(type))}
                       </Badge>
+                    )}
+                    {/* Who approved it, or that it waits for the admin (XPAI-104). */}
+                    {reportTypeStatus(type) === 'active' && (type.approved_by || type.approved_at) && (
+                      <p className="mt-1 text-xs text-ink-muted">
+                        {type.approved_by && type.approved_at
+                          ? t('list.approvedByOn', { name: type.approved_by, date: formatDate(type.approved_at) })
+                          : type.approved_by
+                            ? t('list.approvedBy', { name: type.approved_by })
+                            : t('list.approvedOn', { date: formatDate(type.approved_at) })}
+                      </p>
+                    )}
+                    {reportTypeStatus(type) === 'draft' && canManage && !canApprove && (
+                      <p className="mt-1 text-xs text-ink-muted">{t('list.awaitingApproval')}</p>
                     )}
                   </Table.Cell>
                   <Table.Cell>

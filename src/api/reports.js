@@ -283,6 +283,17 @@ export const reportsAPI = {
     return response.data;
   },
 
+  /**
+   * What has happened to a case, oldest first, for the staff timeline
+   * (XPAI-155): `{items: [{type, at, actor: {id, name} | null, summary,
+   * details}]}`. Needs message:read_internal; 404 otherwise. Always quiet:
+   * the timeline still shows messages without it.
+   */
+  getCaseHistory: async (id) => {
+    const response = await api.get(`/reports/${id}/history`, { skipErrorToast: true });
+    return Array.isArray(response.data?.items) ? response.data.items : [];
+  },
+
   // Refusals (400 not cleared / excluded / the reporter, 403, 409 disposed)
   // come back worded for the screen; pass `quiet` and show them there.
   updateReport: async (id, data, { quiet = false } = {}) => {

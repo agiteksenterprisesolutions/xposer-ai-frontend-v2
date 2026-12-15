@@ -147,8 +147,10 @@ export const GovernanceProblems = ({ problems }) => {
  *   problems     – governance_problems from the last load or save
  *   serverErrors – { field: message } from a refused save, shown under the field
  *   onClearError – (field) => void, once the field is edited
+ *   settingsLocked – a live type and not the admin (XPAI-104): only the name
+ *                  and description stay editable; everything else is disabled
  */
-const HandlingStep = ({ draft, codeLocked, nameError, problems = [], serverErrors = {}, onClearError }) => {
+const HandlingStep = ({ draft, codeLocked, settingsLocked = false, nameError, problems = [], serverErrors = {}, onClearError }) => {
   const { form, setField: setDraftField } = draft;
   const { t } = useTranslation('builder');
   const { roles, nameFor } = useOrgRoles({ source: 'owners' });
@@ -215,6 +217,7 @@ const HandlingStep = ({ draft, codeLocked, nameError, problems = [], serverError
               value={form.category || ''}
               onChange={(e) => setField('category', e.target.value)}
               placeholder={t('start.categoryPlaceholder')}
+              disabled={settingsLocked}
               className={inputClass}
             />
             <datalist id="rt-categories">
@@ -236,6 +239,7 @@ const HandlingStep = ({ draft, codeLocked, nameError, problems = [], serverError
             />
           </div>
         </div>
+        <fieldset disabled={settingsLocked} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0 disabled:opacity-70">
         <Divider />
         <div className="flex items-center justify-between gap-3">
           <span>
@@ -260,9 +264,10 @@ const HandlingStep = ({ draft, codeLocked, nameError, problems = [], serverError
             label={t('handling.escalate')}
           />
         </div>
+        </fieldset>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <fieldset disabled={settingsLocked} className="m-0 grid min-w-0 gap-5 border-0 p-0 disabled:opacity-70 lg:grid-cols-2">
         <Card icon={Users} title={t('handling.whoOwns')}>
           <div className="flex flex-col gap-4">
             <div>
@@ -422,7 +427,7 @@ const HandlingStep = ({ draft, codeLocked, nameError, problems = [], serverError
             </p>
           )}
         </Card>
-      </div>
+      </fieldset>
     </div>
   );
 };

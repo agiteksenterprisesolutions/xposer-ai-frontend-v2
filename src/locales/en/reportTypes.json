@@ -2,7 +2,7 @@
   "status": {
     "draft": "Draft",
     "active": "Active",
-    "inactive": "Inactive"
+    "inactive": "Retired"
   },
   "statusHint": {
     "draft": "Not available to reporters. Use while the type is being written or reviewed.",
@@ -26,7 +26,7 @@
     },
     "toast": {
       "active": "\"{{name}}\" is active — reporters can file it.",
-      "inactive": "\"{{name}}\" is withdrawn. Existing cases are unaffected.",
+      "inactive": "\"{{name}}\" is retired. Existing cases are unaffected.",
       "draft": "\"{{name}}\" is a draft again — hidden from reporters.",
       "templateDownloaded": "Template downloaded",
       "exported": "Report types exported",
@@ -84,6 +84,10 @@
     "fromPackVersion": "From the {{code}} pack (v{{version}})",
     "generalCategory": "General",
     "statusOf": "Status of {{name}}",
+    "approvedByOn": "Approved by {{name}} on {{date}}",
+    "approvedBy": "Approved by {{name}}",
+    "approvedOn": "Approved on {{date}}",
+    "awaitingApproval": "Waiting for the admin's approval",
     "view": "View",
     "viewName": "View {{name}}",
     "edit": "Edit",
@@ -128,6 +132,7 @@
     "loadFailed": "Couldn't load this report type. Try again.",
     "savedVersion": "Saved as version {{version}}",
     "saved": "Changes saved",
+    "approved": "\"{{name}}\" approved and published. Reporters can file it now.",
     "notFound": "Report type not found",
     "back": "Back to report types"
   },

@@ -14,7 +14,8 @@ import { reportTypesAPI } from '../../api';
 import { useAuthStore } from '../../store/authStore';
 import useSEO from '../../hooks/useSEO';
 import { staffPath } from '../../utils/navigation';
-import { toReportTypePayload, toBuilderShape } from '../../utils/reportTypes';
+import { reportTypeStatus, toReportTypePayload, toBuilderShape } from '../../utils/reportTypes';
+import { canApproveReportTypes } from '../../utils/permissions';
 import ReportTypeEditor from '../../components/reportTypeBuilder/ReportTypeEditor';
 import ReportTypeEditorSkeleton from '../../components/reportTypeBuilder/ReportTypeEditorSkeleton';
 import { fromLoaded } from '../../components/reportTypeBuilder/model';
@@ -55,18 +56,31 @@ const EditReportType = () => {
     };
   }, [id]);
 
+  // Approval (XPAI-104): only the admin makes a type active or changes a live
+  // one's form or settings. Anyone else may still rename a live type, change
+  // its description or retire it, so that is all that is sent for them.
+  const canApprove = canApproveReportTypes(user);
+  const savedStatus = reportType ? reportTypeStatus(reportType) : null;
+  const liveLocked = !canApprove && savedStatus === 'active';
+
   const save = async (form) => {
     setSaving(true);
     try {
+      const status = reportTypeStatus(form);
       // Every field survives the round trip — governance fields, core-field
       // flags, option labels and section keys included.
-      const saved = await reportTypesAPI.updateReportType(id, toReportTypePayload(form, { keepIds: true }));
+      const payload = liveLocked
+        ? { name: form.name?.trim(), description: form.description || '', ...(status !== 'active' ? { status } : {}) }
+        : toReportTypePayload(form, { keepIds: true });
+      const saved = await reportTypesAPI.updateReportType(id, payload);
       // Changing the questions saves a new version; nothing else does.
       const before = reportType?.version;
       toast.success(
-        saved?.version != null && before != null && saved.version > before
-          ? t('edit.savedVersion', { version: saved.version })
-          : t('edit.saved'),
+        savedStatus !== 'active' && status === 'active'
+          ? t('edit.approved', { name: form.name?.trim() })
+          : saved?.version != null && before != null && saved.version > before
+            ? t('edit.savedVersion', { version: saved.version })
+            : t('edit.saved'),
       );
       // governance_problems reflect the settings just saved; fetch them if
       // the save didn't send them back.
@@ -106,6 +120,8 @@ const EditReportType = () => {
       typeId={reportType.id || reportType._id}
       version={reportType.version ?? null}
       saving={saving}
+      canApprove={canApprove}
+      liveLocked={liveLocked}
       onSave={save}
       onExit={() => navigate(listPath)}
       initialStep={stepRef.current}

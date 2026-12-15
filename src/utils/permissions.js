@@ -323,3 +323,13 @@ export const satisfies = (permissions, rule) => {
 
 /** `satisfies`, reading the permissions off a user. */
 export const userCan = (user, rule) => satisfies(getPermissions(user), rule);
+
+/**
+ * Whether this user may approve a report type: make it active, or change the
+ * form or settings of one that is live (XPAI-104). The backend allows only the
+ * organization's fixed admin role, and no permission says so, so this is the
+ * one check on a role code. `admin` is a fixed code organizations cannot
+ * rename or remove. Anyone else who tries gets 403 `approval_required`.
+ */
+// eslint-disable-next-line no-restricted-syntax -- the server's approval rule is the fixed admin role, not a permission
+export const canApproveReportTypes = (user) => user?.role === 'admin';

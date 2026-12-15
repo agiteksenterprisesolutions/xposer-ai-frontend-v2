@@ -14,8 +14,14 @@
 // Only the questions are versioned: changing them saves a new version, and
 // reports already started keep the one they began with. The header shows the
 // current version, which opens the history.
+//
+// Approval (XPAI-104): making a type active is the approval, and only the
+// admin may (`canApprove`). Others save drafts, which wait for the admin. On a
+// live type, `liveLocked` (not the admin) leaves only the name and
+// description editable: the questions show read-only, the settings are
+// disabled, and the page sends only those two fields.
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Eye, History, Info, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock, Eye, History, Info, Lock, Send } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button';
@@ -30,7 +36,7 @@ import { findIssues, saveErrorFields } from './model';
 import { buildCatalog } from './catalog';
 import { reportTypesAPI } from '../../api';
 import { reportTypeStatus, toReportTypePayload } from '../../utils/reportTypes';
-import VersionHistory from './VersionHistory';
+import VersionHistory, { VersionForm } from './VersionHistory';
 import { describeError } from '../../utils/errors';
 
 // Labels: builder:steps.<id>.
@@ -64,6 +70,8 @@ const ReportTypeEditor = ({
   initialStep,
   onStepChange,
   typeId = null,
+  canApprove = true,
+  liveLocked = false,
   version = null,
 }) => {
   const draft = useReportTypeDraft(initialData);
@@ -308,12 +316,23 @@ const ReportTypeEditor = ({
               {t('editor.saveChanges')}
             </Button>
           )}
+          {!isNew && canApprove && reportTypeStatus(form) === 'draft' && (
+            <Button
+              onClick={() => save('active')}
+              isLoading={saving}
+              disabled={activationBlock.length > 0}
+              title={activationBlock[0]?.message}
+              startIcon={Send}
+            >
+              {t('editor.approvePublish')}
+            </Button>
+          )}
           {isNew && step === 'review' && (
             <>
-              <Button variant="secondary" onClick={() => save('draft')} disabled={saving}>
+              <Button variant={canApprove ? 'secondary' : 'primary'} onClick={() => save('draft')} disabled={saving}>
                 {t('editor.saveDraft')}
               </Button>
-              <Button
+              {canApprove && <Button
                 onClick={() => save('active')}
                 isLoading={saving}
                 disabled={activationBlock.length > 0}
@@ -322,7 +341,7 @@ const ReportTypeEditor = ({
                 data-tour="rtb-submit"
               >
                 {t('editor.publish')}
-              </Button>
+              </Button>}
             </>
           )}
           {step !== 'review' && (
@@ -338,7 +357,19 @@ const ReportTypeEditor = ({
         </div>
       </header>
 
-      {questionsChanged && (
+      {liveLocked && (
+        <p className="flex items-start gap-2 border-b border-line bg-warning-soft px-4 py-2 text-xs text-warning-fg sm:px-6" role="status">
+          <Lock className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{t('editor.liveLocked')}</span>
+        </p>
+      )}
+      {!liveLocked && !canApprove && (isNew || reportTypeStatus(form) === 'draft') && (
+        <p className="flex items-start gap-2 border-b border-line bg-info-soft px-4 py-2 text-xs text-info-fg sm:px-6" role="status">
+          <Clock className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{isNew ? t('editor.adminPublishes') : t('editor.awaitingApproval')}</span>
+        </p>
+      )}
+      {questionsChanged && !liveLocked && (
         <p className="flex items-start gap-2 border-b border-line bg-info-soft px-4 py-2 text-xs text-info-fg sm:px-6" role="status">
           <Info className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
@@ -348,13 +379,24 @@ const ReportTypeEditor = ({
       )}
 
       <div id="rtb-scroll" className={`flex min-h-0 flex-1 flex-col ${step === 'questions' ? '' : 'lg:overflow-y-auto lg:scrollbar-thin'}`}>
-        {step === 'questions' && (
+        {step === 'questions' && !liveLocked && (
           <QuestionsStep draft={draft} issues={visibleIssues} />
+        )}
+        {step === 'questions' && liveLocked && (
+          // The live form, read-only: only the admin may change it.
+          <div className="mx-auto w-full max-w-3xl px-4 py-7 sm:px-6">
+            {typeId && version != null ? (
+              <VersionForm typeId={typeId} version={version} />
+            ) : (
+              <p className="text-sm text-ink-muted">{t('editor.liveLocked')}</p>
+            )}
+          </div>
         )}
         {step === 'handling' && (
           <HandlingStep
             draft={draft}
             codeLocked={codeLocked}
+            settingsLocked={liveLocked}
             nameError={triedSave && !form.name?.trim() ? t('editor.nameRequired') : null}
             problems={problems}
             serverErrors={serverErrors}
@@ -370,6 +412,7 @@ const ReportTypeEditor = ({
             problems={problems}
             activationBlock={activationBlock}
             coreError={coreError}
+            canApprove={canApprove}
           />
         )}
       </div>
