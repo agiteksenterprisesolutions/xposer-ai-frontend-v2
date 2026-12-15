@@ -19,6 +19,7 @@
 // (invalidateOrgRoles()): the server applies the change on the next request,
 // but our cached copies do not know about it.
 import api from './axios';
+import { rememberCatalogLabels } from '../utils/permissions';
 
 const inline = { skipErrorToast: true };
 
@@ -41,6 +42,9 @@ export const orgRolesAPI = {
    */
   catalog: async () => {
     const response = await api.get('/org-roles/permissions');
+    // Each permission's `label` is the name the server's own messages use
+    // ("See all cases"); remember it so every screen says the same (XPAI-18).
+    rememberCatalogLabels(response.data);
     return response.data;
   },
 

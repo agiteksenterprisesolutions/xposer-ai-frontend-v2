@@ -1,15 +1,16 @@
 // src/api/orgEscalation.js
 //
 // The escalation policy: what happens when a report is about someone in the
-// directory. Reading needs org_hierarchy:read; saving needs
-// org_hierarchy:manage.
+// directory. Reading, previewing and saving all need org_hierarchy:manage
+// (14 Dec 2026: the preview shows who any case is about).
 //
-// The GET brings the settings (detect_named_people, exclude_direct_reports,
-// senior_level, senior_route, senior_tier) with everything the page's selects
+// The GET brings the settings (exclude_direct_reports, senior_level,
+// senior_route, senior_tier, and updated_at/updated_by) with everything the page's selects
 // need (available_levels, available_roles, tiers), `directory_size` and
 // `problems`. A PUT sends only what changed and answers in the same shape.
 // There are no rules any more: `rules`, `trigger_field`, `enabled` and
-// `match_named_people` are ignored by the server and never sent.
+// `match_named_people` are ignored by the server and never sent, and so is
+// `detect_named_people`: names in a report are always matched.
 import api from './axios';
 
 const inline = { skipErrorToast: true };

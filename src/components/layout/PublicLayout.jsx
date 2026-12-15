@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import React, { useState, useEffect } from "react"
 import { Navigate, Outlet, useParams, useLocation } from "react-router-dom"
-import Footer from "./Footer"
+import PortalFooter from "./PortalFooter"
 import Navbar from "./Navbar"
 import RouteAnnouncer from "./RouteAnnouncer"
 import AIChatWidget from "./AIChatWidget"
@@ -118,7 +118,7 @@ const PublicLayout = ({ requireOrg = false }) => {
         <Outlet />
       </main>
       {orgSlug && <AIChatWidget />}
-      {/* <Footer /> */}
+      <PortalFooter />
     </div>
   )
 }

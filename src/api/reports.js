@@ -349,11 +349,6 @@ export const reportsAPI = {
     return response.data;
   },
 
-  getStats: async () => {
-    const response = await api.get('/stats');
-    return response.data;
-  },
-
   exportReports: async (params = {}) => {
     const response = await api.get('/reports/export', { params, responseType: 'blob' });
     return response.data;

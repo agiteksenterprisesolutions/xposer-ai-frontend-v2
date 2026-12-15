@@ -341,9 +341,13 @@ const RoleEditorModal = ({ role = null, catalog, readOnly: viewOnly = false, onC
               ...(levelChanged ? { level_code: levelCode || null } : {}),
             });
 
-      toast.success(isCreate ? t('roleEditor.created', { name: name.trim() }) : t('roleEditor.saved', { name: name.trim() }));
-
-      // saved.warnings are shown on the roles page, which stays open after this closes.
+      // Warnings never block a save (XPAI-20). They are listed on the roles
+      // page, which stays open after this closes; the toast says to look.
+      if (saved?.warnings?.length) {
+        toast.warning(t('roleEditor.savedWithWarnings', { name: name.trim(), count: saved.warnings.length }));
+      } else {
+        toast.success(isCreate ? t('roleEditor.created', { name: name.trim() }) : t('roleEditor.saved', { name: name.trim() }));
+      }
       invalidateOrgRoles();
       // The change applies on the server's next request; our copy of the
       // signed-in user's permissions has to be told.

@@ -390,5 +390,47 @@
     "backHome": "Go to the home page",
     "rateLimitedTitle": "Please wait a minute",
     "rateLimitedBody": "Too many requests came from your connection. Wait a minute, then reload the page."
+  },
+  "accessibility": {
+    "seoTitle": "Accessibility statement",
+    "title": "Accessibility statement",
+    "intro": "This reporting portal is for everyone who needs to raise a concern, including people who use a keyboard instead of a mouse, a screen reader, screen magnification or voice control. This statement covers the portal's home page, the report form, tracking a report and the reporter's pages.",
+    "standard": {
+      "title": "The standard we aim for",
+      "body": "We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA, which include every requirement of WCAG 2.1 level AA."
+    },
+    "canDo": {
+      "title": "What you should be able to do",
+      "items": [
+        "Use every page and complete a report with a keyboard alone, with a visible focus indicator throughout.",
+        "Use a screen reader: fields, buttons and links have names, errors are announced, and pages have headings and landmarks.",
+        "Skip straight to the main content with the first link on each page.",
+        "Zoom in or use a small screen, with the content fitting the width of the window.",
+        "Read text with enough contrast in both the light and the dark theme.",
+        "Use the portal in English or Arabic, with Arabic laid out right to left."
+      ]
+    },
+    "testing": {
+      "title": "How we check it",
+      "body": "The pages are checked with automated tests (axe-core) and by working through them with a keyboard only. Testing with screen readers (NVDA and VoiceOver) and at 200% zoom is under way, and this statement will be updated with the results."
+    },
+    "limits": {
+      "title": "Known limitations",
+      "items": [
+        "Report forms, their questions and help text are written by the organization that runs this portal. If a question is unclear, answer in your own words or use another way to report.",
+        "Files you download, such as documents attached to a report, may not be accessible.",
+        "Reporting by voice needs speech. The written form is always available instead."
+      ]
+    },
+    "otherWays": {
+      "title": "Other ways to report",
+      "body": "If any part of this portal stops you from reporting, use another channel your organization offers. They are listed when you start a report, under \"Is this the right place?\". A concern raised another way counts just the same."
+    },
+    "feedback": {
+      "title": "Tell us about a problem",
+      "body": "If something on these pages is hard or impossible to use, email <lnk>{{email}}</lnk>. Say which page it was and what happened, and we will look into it.",
+      "privacy": "Please don't put details of your report, or anything that identifies you, in this message. It goes to the Xposer team, not to your organization, and it is not part of your report."
+    },
+    "reviewed": "This statement was last reviewed on {{date}}."
   }
 }

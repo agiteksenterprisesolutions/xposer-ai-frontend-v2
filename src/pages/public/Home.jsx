@@ -40,29 +40,6 @@ const Home = () => {
   const { sso } = useOrgPublic(orgSlug);
   const tourRef = useRef(null);
   const isDesktop = useIsDesktop();
-  // const [trustStats, setTrustStats] = useState([
-  //   { label: 'Reports', value: '—' },
-  //   { label: 'Resolved', value: '—' },
-  //   { label: 'Anonymous', value: '—' },
-  //   { label: 'Active Users', value: '—' },
-  // ]);
-
-  // useEffect(() => {
-  //   const fetchTrustStats = async () => {
-  //     try {
-  //       const data = await reportsAPI.getStats();
-  //       setTrustStats([
-  //         { label: 'Reports', value: data.total_reports ?? '—' },
-  //         { label: 'Resolved', value: data.resolved ?? '—' },
-  //         { label: 'Anonymous', value: data.anonymous ?? '—' },
-  //         { label: 'Active Users', value: data.active_users ?? '—' },
-  //       ]);
-  //     } catch (e) {
-  //       console.error('Error fetching trust indicators:', e);
-  //     }
-  //   };
-  //   fetchTrustStats();
-  // }, []);
 
   const dashboardLink = user
     ? getHomePath(user) || `/${user.organization_slug}`

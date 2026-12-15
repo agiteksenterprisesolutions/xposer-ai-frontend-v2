@@ -56,6 +56,33 @@ const RouteAnnouncer = () => {
     if (focusOwn) ownRef.current?.focus({ preventScroll: true });
   }, [focusOwn, needsOwn]);
 
+  // A page can show its own <h1> later without a route change (a step that
+  // comes after "Before you report", data that loads late), or drop it. Keep
+  // the hidden one only while the page has none, so there is one <h1>.
+  useEffect(() => {
+    const main = document.getElementById('main-content');
+    if (!main) return undefined;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const pageH1 = [...main.querySelectorAll('h1')].find((h) => h !== ownRef.current);
+      // Hand focus over if it sat on the hidden heading that is going away.
+      if (pageH1 && ownRef.current && document.activeElement === ownRef.current) {
+        if (!pageH1.hasAttribute('tabindex')) pageH1.setAttribute('tabindex', '-1');
+        pageH1.focus({ preventScroll: true });
+      }
+      setNeedsOwn(!pageH1);
+    };
+    const observer = new MutationObserver(() => {
+      if (!frame) frame = requestAnimationFrame(check);
+    });
+    observer.observe(main, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   // The title can arrive after the timer (data loaded later); keep it in step.
   useEffect(() => {
     const el = document.querySelector('title');

@@ -69,7 +69,7 @@ above, or only when the reporter chooses them:
 | What | Host | When | Owner |
 |---|---|---|---|
 | Voice channel | LiveKit Cloud, `wss://*.livekit.cloud` (from `VITE_LIVEKIT_URL`) | Only when the reporter starts a voice report | **Amman**: confirm the host and its region (story step 8). If allowed, add it to `connect-src` and `media-src`. If out of region, a decision for Shahab. |
-| Downloading an attachment | Presigned storage URLs (S3) returned by `GET /reports/{n}/attachments/{key}` | When someone opens an uploaded file (track page, staff case page) | Backend: serve downloads through the API, or confirm the bucket is in region and add its host to `connect-src`/`img-src`. Uploads already go through our API. |
+| Downloading an attachment | One-hour presigned links to Cloudflare R2, returned by `GET /reports/{n}/attachments/{key}` | Only when someone clicks an uploaded file (track page, staff case page); nothing loads from R2 on page load | **Decided (1 Dec 2026): keep the presigned links.** Add the R2 download host to `connect-src`, `img-src` and `media-src` when this policy is applied. The bucket's location is a data-residency question for XPAI-77. Uploads already go through our API. See `directory-models-kb-translations-runs.md` §6. |
 | Staff sign-in | `identitytoolkit.googleapis.com`, `securetoken.googleapis.com`, the Firebase auth domain | Only on `/login` and the other sign-in screens, never on intake pages | If the edge can tell routes apart, allow these on the sign-in routes only. Otherwise they must be in the policy for the whole app, and the intake pages are protected by the frontend instead. |
 | Checkout | the payment provider's hosts | Only on `/{slug}/checkout` | Same as above. |
 

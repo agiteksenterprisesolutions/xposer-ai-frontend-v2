@@ -199,7 +199,10 @@
     "intro": "Each change to the questions saves a new version. A report keeps the version it was started on, so its questions never change under it. Name, handling and deadlines aren't versioned.",
     "loadFailed": "Couldn't load the history.",
     "none": "No versions saved yet.",
-    "saved": "Saved {{date}}"
+    "saved": "Saved {{date}}",
+    "savedBy": "Saved {{date}} by {{name}}",
+    "savedBySystem": "Saved {{date}} by the system",
+    "savedByRemoved": "Saved {{date}} by a removed account"
   },
   "steps": {
     "questions": "Questions",
@@ -411,7 +414,7 @@
     "dataProtection": "Data protection",
     "sensitivity": "How sensitive the answer is",
     "notSensitiveHint": "Stored and shown like any other answer.",
-    "sensitiveHint": "Encrypted when stored. Hidden from staff who lack the View sensitive answers permission, and every time it is shown, the view is logged.",
+    "sensitiveHint": "Encrypted when stored. Hidden from staff who lack the “See sensitive answers unmasked” permission, and every time it is shown, the view is logged.",
     "answerLimits": "Answer limits",
     "limitsSet_one": "{{count}} set",
     "limitsSet_other": "{{count}} set",

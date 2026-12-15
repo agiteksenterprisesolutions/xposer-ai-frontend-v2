@@ -46,7 +46,7 @@
     "auto": "auto"
   },
   "masked": {
-    "hint": "Hidden: you need the View sensitive answers permission."
+    "hint": "Hidden: you need the “See sensitive answers unmasked” permission."
   },
   "notices": {
     "regulator": "Regulator:",
@@ -223,7 +223,7 @@
     "notAvailable": "N/A",
     "additionalDetails": "Additional details",
     "sensitiveLogged": "Some answers here are marked sensitive. Viewing this is logged.",
-    "sensitiveHidden": "Answers marked sensitive are hidden. You need the View sensitive answers permission to see them.",
+    "sensitiveHidden": "Answers marked sensitive are hidden. You need the “See sensitive answers unmasked” permission to see them.",
     "unnamedFile": "Unnamed file",
     "uploaded": "uploaded {{when}}",
     "download": "Download {{name}}",

@@ -2,7 +2,8 @@
 //
 // Keyboard focus for anything that opens on top of the page (WCAG 2.4.3,
 // 2.1.2): on open, focus moves into the dialog; Tab and Shift+Tab cycle
-// inside it; on close, focus returns to whatever opened it.
+// inside it; on close, focus returns to whatever opened it, or to the page's
+// <h1> when nothing did (a dialog that opens on arrival).
 //
 //   const ref = useRef(null);
 //   useDialogFocus(ref, isOpen);
@@ -82,8 +83,20 @@ export function useDialogFocus(ref, isOpen, { initialFocus = true } = {}) {
       const at = stack.lastIndexOf(root);
       if (at !== -1) stack.splice(at, 1);
       // Back to the control that opened it, if it is still on the page.
-      if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
+      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) {
         requestAnimationFrame(() => opener.focus({ preventScroll: true }));
+      } else if (!stack.length) {
+        // Opened on arrival, or its opener has gone: rather than drop focus on
+        // the page body (keyboard users would start again from the top), put
+        // it on the page's heading.
+        requestAnimationFrame(() => {
+          if (document.activeElement && document.activeElement !== document.body) return;
+          const main = document.getElementById('main-content');
+          const target = main?.querySelector('h1') || main;
+          if (!target) return;
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        });
       }
     };
   }, [isOpen, ref, initialFocus]);

@@ -191,5 +191,12 @@
     "in_progress": "قيد المراجعة",
     "resolved": "تم الحل",
     "closed": "مغلق"
+  },
+  "footer": {
+    "label": "معلومات الموقع",
+    "accessibility": "إمكانية الوصول",
+    "privacy": "الخصوصية",
+    "terms": "الشروط",
+    "copyright": "© {{year}} Xposer AI"
   }
 }

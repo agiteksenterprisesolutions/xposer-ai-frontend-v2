@@ -4,6 +4,7 @@ import Navbar from "./Navbar"
 import RouteAnnouncer from "./RouteAnnouncer"
 import Sidebar from "./Sidebar"
 import AIChatWidget from "./AIChatWidget"
+import PortalFooter from "./PortalFooter"
 
 const DashboardLayout = () => {
   const { t } = useTranslation("common");
@@ -22,6 +23,7 @@ const DashboardLayout = () => {
         </div>
       </main>
     </div>
+    <PortalFooter />
     <AIChatWidget />
   </div>
   );

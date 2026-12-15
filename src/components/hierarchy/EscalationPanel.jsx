@@ -3,7 +3,8 @@
 // The escalation policy: what happens when a report is about someone in the
 // directory. The backend works it out in order, and the page follows it:
 //   A. find who the report is about (the subject) — a name written in the
-//      report (if detect_named_people), "My line manager", or a handler;
+//      report (always matched since 14 Dec 2026), "My line manager", or a
+//      handler;
 //   B. keep them off the case — always — and their direct reports (if
 //      exclude_direct_reports); the reporter never;
 //   C. decide where it goes — a subject at or above `senior_level` goes to
@@ -35,6 +36,7 @@ import { reportsAPI } from '../../api/reports';
 import { normalizeListResponse } from '../../utils/pagination';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
 import { describeError } from '../../utils/errors';
+import { formatDate } from '../../utils/formatters';
 import { staffPath } from '../../utils/navigation';
 import { useAuthStore } from '../../store/authStore';
 
@@ -47,7 +49,6 @@ const ROUTES = [{ value: 'triage_queue' }, { value: 'role' }, { value: 'level' }
 const tierLabel = (tier) => CONFIDENTIALITY_TIERS.find((t) => t.value === tier)?.label || tier;
 
 const editableOf = (settings) => ({
-  detect_named_people: Boolean(settings?.detect_named_people),
   exclude_direct_reports: Boolean(settings?.exclude_direct_reports),
   senior_level: settings?.senior_level || null,
   senior_route: {
@@ -66,9 +67,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  */
 const changesOf = (saved, draft) => {
   const body = {};
-  ['detect_named_people', 'exclude_direct_reports'].forEach((key) => {
-    if (saved[key] !== draft[key]) body[key] = draft[key];
-  });
+  if (saved.exclude_direct_reports !== draft.exclude_direct_reports) body.exclude_direct_reports = draft.exclude_direct_reports;
   if (saved.senior_level !== draft.senior_level) body.senior_level = draft.senior_level;
   if (draft.senior_level) {
     if (!same(saved.senior_route, draft.senior_route)) {
@@ -562,6 +561,14 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
                   )}
                 </p>
               )}
+              {/* Who saved it last; both null until the first save. */}
+              {settings.updated_at && (
+                <p className="mt-1 text-xs text-ink-subtle">
+                  {settings.updated_by?.name
+                    ? t('escalation.lastChangedBy', { date: formatDate(settings.updated_at, 'MMM dd, yyyy HH:mm'), name: settings.updated_by.name })
+                    : t('escalation.lastChanged', { date: formatDate(settings.updated_at, 'MMM dd, yyyy HH:mm') })}
+                </p>
+              )}
             </div>
           </div>
 
@@ -594,13 +601,10 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
           {/* A. Finding who a report is about */}
           <section className="space-y-3 border-t border-line-subtle pt-5">
             <SectionTitle letter={t('escalation.letters.a')}>{t('escalation.a.title')}</SectionTitle>
-            <SwitchRow
-              label={t('escalation.a.detectLabel')}
-              help={t('escalation.a.detectHelp')}
-              checked={draft.detect_named_people}
-              onChange={(value) => set({ detect_named_people: value })}
-              disabled={readOnly}
-            />
+            {/* Names are always matched now (XPAI-27): no setting. */}
+            <Fixed>
+              {t('escalation.a.namesMatched')}
+            </Fixed>
           </section>
 
           {/* B. Keeping them off the case */}

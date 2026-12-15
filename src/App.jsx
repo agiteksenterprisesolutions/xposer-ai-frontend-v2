@@ -65,6 +65,7 @@ import TermsConditions from './pages/public/TermsConditions'
 import CookiePolicy from './pages/public/CookiePolicy'
 import Compliance from './pages/public/Compliance'
 import Security from './pages/public/Security'
+import Accessibility from './pages/public/Accessibility'
 import Help from './pages/public/HelpCenter'
 import HowToUse from './pages/public/HowToUse'
 import PublicLayout from './components/layout/PublicLayout'
@@ -120,6 +121,7 @@ function App() {
           <Route path='cookie-policy' element={<CookiePolicy />} />
           <Route path='compliance' element={<Compliance />} />
           <Route path='security' element={<Security />} />
+          <Route path='accessibility' element={<Accessibility />} />
           <Route path='help' element={<Help />} />
           <Route path='how-to-use' element={<HowToUse />} />
           <Route path="track-report" element={<TrackReport />} />
@@ -139,6 +141,7 @@ function App() {
           <Route path='cookie-policy' element={<CookiePolicy />} />
           <Route path='compliance' element={<Compliance />} />
           <Route path='security' element={<Security />} />
+          <Route path='accessibility' element={<Accessibility />} />
           <Route path='help' element={<Help />} />
           <Route path='how-to-use' element={<HowToUse />} />
           <Route path='pricing' element={<Pricing />} />

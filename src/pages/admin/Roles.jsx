@@ -63,17 +63,20 @@ import useSEO from '../../hooks/useSEO';
 
 const VALIDATE_DEBOUNCE_MS = 350;
 
-// Warnings that come back from a save that went through. The ones about cases
-// (assigned_cases_hidden, owner_cannot_handle) need someone to reassign cases
-// or pick another owner, so they stay on screen until dismissed.
-const CASE_WARNINGS = new Set(['assigned_cases_hidden']);
-const OWNER_WARNINGS = new Set(['owner_cannot_handle']);
+// Warnings that come back from a save that went through. They stay on screen
+// until dismissed, with a link to where they are fixed. Matched by pattern,
+// as the backend adds codes (XPAI-20, 15 Dec 2026: open cases of a tier the
+// role can no longer open; an owner role that can no longer assign, or open
+// its report type's tier): anything about cases links to the cases, anything
+// about a report type's owner links to the report types.
+const isCaseWarning = (code = '') => code.includes('cases');
+const isOwnerWarning = (code = '') => code.startsWith('owner_') || code.includes('report_type');
 
 const SavedWarnings = ({ warnings, orgSlug, onDismiss }) => {
   const { t } = useTranslation('people');
   if (!warnings.length) return null;
-  const linkCases = warnings.some((w) => CASE_WARNINGS.has(w.code));
-  const linkTypes = warnings.some((w) => OWNER_WARNINGS.has(w.code));
+  const linkCases = warnings.some((w) => isCaseWarning(w.code));
+  const linkTypes = warnings.some((w) => isOwnerWarning(w.code));
   return (
     <Alert variant="warning" title={t('roles.savedWarnings.title')} dismissible onDismiss={onDismiss}>
       <ul className="list-disc space-y-1 ps-4">

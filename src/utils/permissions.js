@@ -97,40 +97,41 @@ export const PERM = {
  */
 const PERMISSION_INFO_EN = {
   'report:create': 'Submit reports',
-  'report:read_own': 'Read reports they filed themselves',
-  'report:read_all': 'Read every report in the organization',
-  'report:read_assigned': 'Read reports assigned to them',
-  'report:read_subordinates': "Read their team's reports — everyone below them in the hierarchy",
-  'report:update_all': "Edit any report's details",
-  'report:manage': 'Change status and priority, and assign reports',
-  'report:read_confidential': 'See confidential cases',
-  'report:read_restricted': 'See restricted cases',
-  'report:read_sensitive': 'View sensitive answers',
-  'message:create': 'Send messages on reports',
-  'message:read_own': 'Read messages on their own reports',
-  'message:read_internal': 'Read and write internal notes',
-  'user:read_me': 'Read their own profile',
+  'report:read_own': 'See their own reports',
+  'report:read_all': 'See all cases',
+  'report:read_assigned': 'See cases assigned to them',
+  'report:read_subordinates': "See their team's cases",
+  'report:update_all': 'Edit any case',
+  'report:manage': 'Manage cases (status, assignment)',
+  'report:read_confidential': 'Open confidential cases',
+  'report:read_restricted': 'Open restricted cases',
+  'report:read_sensitive': 'See sensitive answers unmasked',
+  'report:exclude': 'Exclude people from a case',
+  'message:create': 'Send messages',
+  'message:read_own': 'Read messages on their cases',
+  'message:read_internal': 'Read internal notes',
+  'user:read_me': 'See their own account',
   'user:read_all': 'See every account in the organization',
   'user:create': 'Add users',
   'user:update': "Edit users and their sign-in method",
   'user:delete': 'Deactivate users',
   'user:manage_roles': 'Change which role a user has',
   'user:reset_password': "Reset other people's passwords",
-  'report_type:read': 'View report types',
-  'report_type:manage': 'Create and edit report types and voice questions',
-  'organization:read': 'View organization settings',
-  'org_hierarchy:read': 'View the reporting hierarchy',
+  'report_type:read': 'See report types',
+  'report_type:manage': 'Manage report types',
+  'organization:read': 'See organization details',
+  'org_hierarchy:read': 'See the reporting hierarchy',
   'org_hierarchy:manage': 'Edit hierarchy levels, the directory and the HR sync',
-  'agent:read': 'View AI agents, workflows, runs and the knowledge base',
-  'agent:manage': 'Configure AI agents, workflows and the knowledge base',
-  'agent:kb_read': 'Consult policy documents (used by AI agents)',
-  'agent:summary_read': "Read the AI summary on a report",
-  'voice_profile:read': 'View the voice profile',
+  'agent:read': 'See AI agent settings and runs',
+  'agent:manage': 'Configure AI agents',
+  'agent:kb_read': 'Read the policy knowledge base',
+  'agent:summary_read': 'Read AI evidence summaries',
+  'voice_profile:read': 'See the voice profile',
   'voice_profile:manage': 'Edit the voice profile',
-  'entity:read': 'View the legal entities',
+  'entity:read': 'See legal entities',
   'entity:manage': 'Add and edit legal entities',
   'role:manage': 'Create and edit roles — including their own',
-  'system:stats': 'View organization statistics and analytics',
+  'system:stats': 'See organization statistics',
 };
 
 /** A line under a permission whose label alone doesn't say what it changes. */
@@ -166,7 +167,7 @@ export const PERMISSION_INFO = translatedTable(PERMISSION_INFO_EN, 'perm');
 export const PERMISSION_HINTS = translatedTable(PERMISSION_HINTS_EN, 'permHint');
 
 /**
- * Ticks or unticks one permission. Ticking *See restricted cases* ticks *See
+ * Ticks or unticks one permission. Ticking *Open restricted cases* ticks *Open
  * confidential cases* too — the server refuses one without the other.
  */
 export const togglePermissionIn = (current, permission) => {
@@ -179,6 +180,20 @@ export const togglePermissionIn = (current, permission) => {
   return next;
 };
 
+// Permission code → the catalog's `label` (GET /org-roles/permissions). The
+// catalog is English, so it is used only when the interface is; other
+// languages read our translation of the same name.
+const catalogLabels = new Map();
+
+/** Remembers each permission's label from a permission catalog response. */
+export const rememberCatalogLabels = (catalog) => {
+  for (const group of catalog?.groups || []) {
+    for (const entry of group.permissions || []) {
+      if (entry?.permission && entry.label) catalogLabels.set(entry.permission, entry.label);
+    }
+  }
+};
+
 /**
  * The words people see for a permission — "Submit reports", never
  * "report:create". Codes stay internal; one the table doesn't know yet is
@@ -186,12 +201,16 @@ export const togglePermissionIn = (current, permission) => {
  */
 export const permissionLabel = (permission) => {
   if (!permission) return '';
+  // In English, the catalog's own name, so the form and the server's
+  // messages match even after the backend renames a permission.
+  const fromCatalog = catalogLabels.get(permission);
+  if (fromCatalog && (i18n.resolvedLanguage || i18n.language || 'en').startsWith('en')) return fromCatalog;
   if (PERMISSION_INFO[permission]) return PERMISSION_INFO[permission];
   const text = permission.replace(/[:_]/g, ' ').trim();
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-/** Several permissions in a sentence: “Read every report” or “Read reports assigned to them”. */
+/** Several permissions in a sentence: “See all cases” or “See cases assigned to them”. */
 export const permissionLabels = (permissions = [], joiner) => {
   const sep = joiner ?? i18n.t('permJoin.or', { ns: 'people' });
   return permissions

@@ -187,5 +187,12 @@
     "in_progress": "Under review",
     "resolved": "Resolved",
     "closed": "Closed"
+  },
+  "footer": {
+    "label": "Site information",
+    "accessibility": "Accessibility",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "copyright": "© {{year}} Xposer AI"
   }
 }

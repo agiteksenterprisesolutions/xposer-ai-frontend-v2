@@ -4,6 +4,7 @@
 // read-only view of any one. Each report is filed against one of these, so an
 // edited type never changes the questions of a report already started.
 // GET /report-types/{id}/versions needs report_type:manage, as does the editor.
+// Each entry carries its number, when it was saved and who saved it.
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight, History } from 'lucide-react';
@@ -76,6 +77,17 @@ const VersionHistory = ({ isOpen, onClose, typeId, currentVersion }) => {
   const [open, setOpen] = useState(null); // a version number
   const { t } = useTranslation('builder');
 
+  // Who saved it (XPAI-93): `created_by_name` is the person, "System" for a
+  // version the platform saved, or empty once that account is removed.
+  // Older responses have no field at all: show the date only.
+  const savedLine = (v) => {
+    const date = formatDateTime(v.created_at);
+    if (!('created_by_name' in v) || v.created_by_name == null) return t('versions.saved', { date });
+    if (v.created_by_name === '') return t('versions.savedByRemoved', { date });
+    if (v.created_by_name === 'System') return t('versions.savedBySystem', { date });
+    return t('versions.savedBy', { date, name: v.created_by_name });
+  };
+
   useEffect(() => {
     if (!isOpen) return undefined;
     let live = true;
@@ -138,7 +150,7 @@ const VersionHistory = ({ isOpen, onClose, typeId, currentVersion }) => {
                         {v.version === currentVersion && <span className="ms-2 text-xs font-normal text-ink-muted">{t('versions.current')}</span>}
                       </span>
                       {v.created_at && (
-                        <span className="block text-xs text-ink-muted">{t('versions.saved', { date: formatDateTime(v.created_at) })}</span>
+                        <span className="block text-xs text-ink-muted">{savedLine(v)}</span>
                       )}
                     </span>
                     <ChevronRight className="h-4 w-4 text-ink-subtle" aria-hidden="true" />

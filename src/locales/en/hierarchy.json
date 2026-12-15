@@ -395,6 +395,8 @@
     },
     "emptyDirectory": "Nobody is in the directory yet, so no report can be matched to a person.",
     "intro": "When a report is about someone in your directory, they never see it, and it goes to someone independent of them.",
+    "lastChanged": "Last changed on {{date}}",
+    "lastChangedBy": "Last changed on {{date}} by {{name}}",
     "directorySize_one": "{{count}} person in the directory.",
     "directorySize_other": "{{count}} people in the directory.",
     "letters": {
@@ -405,8 +407,7 @@
     },
     "a": {
       "title": "Finding who a report is about",
-      "detectLabel": "Look for names in what reporters write",
-      "detectHelp": "When a reporter writes the full name of someone in the directory, the report is treated as being about that person. When this is off, people are identified only when a reporter picks “My line manager” or a handler adds them."
+      "namesMatched": "When a reporter writes the full name of someone in the directory, or picks “My line manager”, the report is treated as being about that person."
     },
     "b": {
       "title": "Keeping them off the case",

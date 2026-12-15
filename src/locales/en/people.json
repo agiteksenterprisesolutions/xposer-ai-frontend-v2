@@ -2,23 +2,24 @@
   "perm": {
     "report": {
       "create": "Submit reports",
-      "read_own": "Read reports they filed themselves",
-      "read_all": "Read every report in the organization",
-      "read_assigned": "Read reports assigned to them",
-      "read_subordinates": "Read their team's reports — everyone below them in the hierarchy",
-      "update_all": "Edit any report's details",
-      "manage": "Change status and priority, and assign reports",
-      "read_confidential": "See confidential cases",
-      "read_restricted": "See restricted cases",
-      "read_sensitive": "View sensitive answers"
+      "read_own": "See their own reports",
+      "read_all": "See all cases",
+      "read_assigned": "See cases assigned to them",
+      "read_subordinates": "See their team's cases",
+      "update_all": "Edit any case",
+      "manage": "Manage cases (status, assignment)",
+      "read_confidential": "Open confidential cases",
+      "read_restricted": "Open restricted cases",
+      "read_sensitive": "See sensitive answers unmasked",
+      "exclude": "Exclude people from a case"
     },
     "message": {
-      "create": "Send messages on reports",
-      "read_own": "Read messages on their own reports",
-      "read_internal": "Read and write internal notes"
+      "create": "Send messages",
+      "read_own": "Read messages on their cases",
+      "read_internal": "Read internal notes"
     },
     "user": {
-      "read_me": "Read their own profile",
+      "read_me": "See their own account",
       "read_all": "See every account in the organization",
       "create": "Add users",
       "update": "Edit users and their sign-in method",
@@ -27,35 +28,35 @@
       "reset_password": "Reset other people's passwords"
     },
     "report_type": {
-      "read": "View report types",
-      "manage": "Create and edit report types and voice questions"
+      "read": "See report types",
+      "manage": "Manage report types"
     },
     "organization": {
-      "read": "View organization settings"
+      "read": "See organization details"
     },
     "org_hierarchy": {
-      "read": "View the reporting hierarchy",
+      "read": "See the reporting hierarchy",
       "manage": "Edit hierarchy levels, the directory and the HR sync"
     },
     "agent": {
-      "read": "View AI agents, workflows, runs and the knowledge base",
-      "manage": "Configure AI agents, workflows and the knowledge base",
-      "kb_read": "Consult policy documents (used by AI agents)",
-      "summary_read": "Read the AI summary on a report"
+      "read": "See AI agent settings and runs",
+      "manage": "Configure AI agents",
+      "kb_read": "Read the policy knowledge base",
+      "summary_read": "Read AI evidence summaries"
     },
     "voice_profile": {
-      "read": "View the voice profile",
+      "read": "See the voice profile",
       "manage": "Edit the voice profile"
     },
     "entity": {
-      "read": "View the legal entities",
+      "read": "See legal entities",
       "manage": "Add and edit legal entities"
     },
     "role": {
       "manage": "Create and edit roles — including their own"
     },
     "system": {
-      "stats": "View organization statistics and analytics"
+      "stats": "See organization statistics"
     }
   },
   "permHint": {
@@ -135,6 +136,8 @@
     "codeReserved": "\"{{code}}\" is reserved.",
     "created": "Role \"{{name}}\" created.",
     "saved": "Role \"{{name}}\" saved.",
+    "savedWithWarnings_one": "Role \"{{name}}\" saved, with a warning: see the roles page.",
+    "savedWithWarnings_other": "Role \"{{name}}\" saved, with {{count}} warnings: see the roles page.",
     "adminNotViewable": "Admin accounts can only be seen by admins.",
     "rolesThatExist": "Roles that exist: {{roles}}.",
     "newTitle": "New role",
