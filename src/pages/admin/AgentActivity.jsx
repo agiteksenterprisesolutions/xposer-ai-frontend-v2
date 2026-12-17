@@ -46,9 +46,15 @@ const formatRunTime = (value) => {
   return date.toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 };
 
-/** The agents that acted, known ones in run order first. */
+/**
+ * The agents that acted, known ones in run order first. `agents` names every
+ * agent of the pipeline, with null for those that never ran in this run's
+ * workflow, so those are left out (XPAI-40).
+ */
 const agentsOf = (run) => {
-  const keys = Object.keys(run.agents || {});
+  const keys = Object.entries(run.agents || {})
+    .filter(([, value]) => value !== null && value !== undefined && value !== '')
+    .map(([key]) => key);
   return [...AGENT_TYPES.filter((k) => keys.includes(k)), ...keys.filter((k) => !AGENT_TYPES.includes(k))];
 };
 
@@ -359,7 +365,8 @@ const AgentActivity = () => {
                       <span className="flex" title={agents.map((a) => AGENT_LABELS[a] || a).join(isRtl() ? ' ← ' : ' → ')}>
                         {agents.map((agent, index) => (
                           <span key={agent} className={`rounded-full ring-2 ring-surface ${index ? '-ms-1.5' : ''}`}>
-                            <AgentMark type={agent} size="sm" />
+                            {/* A step a person handles reports "MANUAL ACTION REQUIRED". */}
+                            <AgentMark type={agent} size="sm" manual={/manual action/i.test(String(run.agents?.[agent] ?? ''))} />
                           </span>
                         ))}
                         {agents.length === 0 && <span className="text-xs text-ink-subtle">—</span>}

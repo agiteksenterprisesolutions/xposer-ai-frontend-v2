@@ -7,34 +7,29 @@ import {
   EyeOff,
   Layout,
   ClipboardList,
-  ChevronRight,
   Edit,
   ToggleLeft,
   ToggleRight,
   Search,
   Download,
   Upload,
-  CheckCircle,
-  AlertTriangle,
   ArrowDownUp,
   ChevronDown,
   FileSpreadsheet,
   Package,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { intlLocale, isRtl } from "../../utils/locale";
 import { REPORT_TYPE_STATUSES, reportTypeStatus } from "../../utils/reportTypes";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Card from "../../components/ui/Card";
 import Table, { TableLoading } from "../../components/ui/Table";
 import Skeleton from '../../components/ui/Skeleton';
 import Button from "../../components/ui/Button";
 import Badge from "../../components/ui/Badge";
 import Input from "../../components/ui/Input";
-import Modal from "../../components/ui/Modal";
 import Dropdown from "../../components/ui/Dropdown";
-import Alert from "../../components/ui/Alert";
 import Pagination from "../../components/ui/Pagination";
 import { reportTypesAPI } from "../../api";
 import { useAuthStore } from "../../store/authStore";
@@ -49,6 +44,7 @@ import TableSortControl from '../../components/ui/TableSortControl';
 import { useTableSort, byText, byDate } from '../../hooks/useTableSort';
 import { formatDate, parseServerDate } from '../../utils/formatters';
 import SectorPackInstall from '../../components/reportTypes/SectorPackInstall';
+import ImportReportTypesModal from '../../components/reportTypes/ImportReportTypesModal';
 
 const STATUS_BADGE = { active: 'success', draft: 'default', inactive: 'warning' };
 const STATUS_STYLE = {
@@ -111,9 +107,8 @@ const ReportTypes = () => {
   const [totalTypes, setTotalTypes] = useState(0);
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [importing, setImporting] = useState(false);
   const [installingPack, setInstallingPack] = useState(false);
-  const [importResult, setImportResult] = useState(null);
+  const [importFile, setImportFile] = useState(null);
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const tourRef = useRef(null);
@@ -260,36 +255,12 @@ const ReportTypes = () => {
     }
   };
 
-  const handleImportFile = async (event) => {
+  // The picked file opens the import dialog, which checks it first (XPAI-38).
+  const handleImportFile = (event) => {
     const file = event.target.files?.[0];
     // Reset the input so picking the same file twice still fires onChange.
     event.target.value = "";
-    if (!file) return;
-
-    setImporting(true);
-    try {
-      const result = await reportTypesAPI.importReportTypes(file);
-      setImportResult(result);
-      if (result.imported > 0) {
-        toast.success(
-          result.message ||
-          t('list.toast.imported', { count: result.imported })
-        );
-        fetchTypes();
-      } else {
-        toast.warn(result.message || t('list.toast.noneCreated'));
-      }
-    } catch (error) {
-      // A rejected import still carries the per-row problems worth showing.
-      if (error.importResult) {
-        setImportResult(error.importResult);
-        toast.error(error.importResult.message || t('list.import.nothingImported'));
-      } else {
-        console.error("Error importing report types:", error);
-      }
-    } finally {
-      setImporting(false);
-    }
+    if (file) setImportFile(file);
   };
 
   const matchingTypes = searchTerm.trim()
@@ -414,9 +385,8 @@ const ReportTypes = () => {
                 className="hidden"
                 onChange={handleImportFile}
               />
-              {/* Import creates; it never updates. It matches on name, so
-                  re-importing an edited export fails once per existing type —
-                  the label says so rather than inviting "re-import to update". */}
+              {/* Import matches on code: a new code creates a type, a known
+                  one updates it (XPAI-94). */}
               <Dropdown
                 align="right"
                 width="lg"
@@ -425,7 +395,7 @@ const ReportTypes = () => {
                     variant="outline"
                     startIcon={ArrowDownUp}
                     endIcon={ChevronDown}
-                    isLoading={downloadingTemplate || exporting || importing}
+                    isLoading={downloadingTemplate || exporting}
                     aria-haspopup="menu"
                     data-tour="types-transfer"
                   >
@@ -660,139 +630,14 @@ const ReportTypes = () => {
         onInstalled={() => fetchTypes()}
       />
 
-      <Modal
-        isOpen={Boolean(importResult)}
-        onClose={() => setImportResult(null)}
-        title={t('list.import.title')}
-        size="large"
-        footer={
-          <Button variant="secondary" onClick={() => setImportResult(null)}>
-            {t('common:actions.close')}
-          </Button>
-        }
-      >
-        <div className="space-y-5">
-          {importResult?.message && (
-            <p className="text-sm text-ink">{importResult.message}</p>
-          )}
-
-          <div className="flex items-center gap-2 text-sm text-ink">
-            {importResult?.imported > 0 ? (
-              <CheckCircle className="h-4 w-4 text-success-solid" />
-            ) : (
-              <AlertTriangle className="h-4 w-4 text-warning-solid" />
-            )}
-            <span>{t('list.import.count', { count: importResult?.imported || 0 })}</span>
-          </div>
-
-          {importResult?.created?.length > 0 && (
-            <ul className="space-y-1 text-sm text-ink-secondary">
-              {importResult.created.map((item, index) => (
-                <li key={item.id ?? index} className="flex items-center gap-2">
-                  <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" />
-                  <span className="capitalize">{item.name}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {/* Import is all-or-nothing: one bad row means no type was created. */}
-          {importResult?.problems?.length > 0 && !(importResult?.imported > 0) && (
-            <Alert variant="error" title={t('list.import.nothingImported')}>
-              {t('list.import.allOrNothing')}
-            </Alert>
-          )}
-
-          {importResult?.warnings?.length > 0 && (
-            <Alert variant="warning" title={t('list.import.warnings', { count: importResult.warnings.length })}>
-              <ul className="list-disc space-y-1 ps-4">
-                {importResult.warnings.map((warning, index) => (
-                  <li key={index}>
-                    {typeof warning === "string" ? warning : warning?.message || JSON.stringify(warning)}
-                  </li>
-                ))}
-              </ul>
-            </Alert>
-          )}
-
-          {importResult?.problems?.length > 0 && (() => {
-            const errorsOf = (problem) =>
-              typeof problem === "string"
-                ? [problem]
-                : Array.isArray(problem?.errors)
-                  ? problem.errors.map((err) => (typeof err === "string" ? err : err?.message || JSON.stringify(err)))
-                  : [problem?.message || JSON.stringify(problem)];
-            // row: null is a problem with the whole file, not one row.
-            const fileProblems = importResult.problems.filter((p) => typeof p === "string" || p?.row == null);
-            const rowProblems = importResult.problems.filter((p) => typeof p !== "string" && p?.row != null);
-            // Import matches on name and never updates, so a re-import of a
-            // corrected file fails once per existing type.
-            const alreadyExists = importResult.problems.some((p) => errorsOf(p).some((e) => /already exists/i.test(e)));
-            // Default Owner / Alternate Owner naming a role the organization
-            // doesn't have. The usual fix is to create that role.
-            const unknownOwner = importResult.problems.some((p) =>
-              errorsOf(p).some((e) => /is not a role in this organization|cannot own cases/i.test(e)),
-            );
-            return (
-              <div className="space-y-4">
-                {fileProblems.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <AlertTriangle className="h-4 w-4 text-warning-solid" />
-                      {t('list.import.wholeFile', { count: fileProblems.length })}
-                    </p>
-                    <ul className="list-disc space-y-1 ps-5 text-sm text-ink-secondary marker:text-ink-subtle">
-                      {fileProblems.flatMap((problem, index) =>
-                        errorsOf(problem).map((err, errIndex) => <li key={`${index}-${errIndex}`}>{err}</li>),
-                      )}
-                    </ul>
-                    {alreadyExists && (
-                      <p className="text-xs text-ink-muted">{t('list.import.alreadyExistsHint')}</p>
-                    )}
-                  </div>
-                )}
-                {rowProblems.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <AlertTriangle className="h-4 w-4 text-warning-solid" />
-                      {t('list.import.inRows', { count: rowProblems.length })}
-                    </p>
-                    <ul className="space-y-3 text-sm text-ink-secondary">
-                      {rowProblems.map((problem, index) => (
-                        <li key={index} className="space-y-1">
-                          <p className="font-semibold text-ink">{t('list.import.row', { row: problem.row })}</p>
-                          <ul className="list-disc space-y-1 ps-4 marker:text-ink-subtle">
-                            {errorsOf(problem).map((err, errIndex) => (
-                              <li key={errIndex}>{err}</li>
-                            ))}
-                          </ul>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {unknownOwner && (
-                  <p className="text-xs text-ink-muted">
-                    {can(ACCESS.roles) ? (
-                      <Trans
-                        t={t}
-                        i18nKey="list.import.unknownOwnerLink"
-                        components={{
-                          roleLink: (
-                            <Link to={`/${user?.organization_slug}/staff/roles`} className="font-medium text-link hover:underline" />
-                          ),
-                        }}
-                      />
-                    ) : (
-                      t('list.import.unknownOwnerAsk')
-                    )}
-                  </p>
-                )}
-              </div>
-            );
-          })()}
-        </div>
-      </Modal>
+      {importFile && (
+        <ImportReportTypesModal
+          initialFile={importFile}
+          onClose={() => setImportFile(null)}
+          onImported={() => fetchTypes()}
+          rolesPath={can(ACCESS.roles) ? `/${user?.organization_slug}/staff/roles` : null}
+        />
+      )}
     </div>
   );
 };

@@ -30,6 +30,7 @@ import useSEO from '../../hooks/useSEO';
 import { noTypeLabel, useReportTypeNames } from '../../hooks/useReportTypeNames';
 import { useTranslation } from 'react-i18next';
 import { isRtl } from '../../utils/locale';
+import WaitingForPersonCard from '../../components/agents/WaitingForPersonCard';
 
 // Tour placements are written for left-to-right; Arabic mirrors the sidebar.
 const side = (placement) =>
@@ -323,6 +324,8 @@ const AdminDashboard = () => {
           </Card>
         ))}
       </div>
+
+      <WaitingForPersonCard />
 
       {/* The filter bar stays open: hiding it behind a toggle made it easy to
           forget the page was still scoped to a narrowed period. */}

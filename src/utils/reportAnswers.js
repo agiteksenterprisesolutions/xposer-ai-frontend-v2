@@ -5,6 +5,7 @@
 // (reportTypesAPI.formForReport), so an option renamed or removed later still
 // reads as what the reporter chose.
 import i18n from '../i18n';
+import { parseISO } from 'date-fns';
 import { formatDate, formatDateTime } from './formatters';
 import { formatCurrencyAnswer, isCurrencyAnswer, labelForValue } from './reportTypes';
 
@@ -28,7 +29,14 @@ export const formatAnswer = (value, question) => {
   if (typeof value === 'object') return JSON.stringify(value);
 
   const str = String(label(value));
-  if (ISO_DATE.test(str.trim())) return str.includes('T') ? formatDateTime(str) : formatDate(str);
+  if (ISO_DATE.test(str.trim())) {
+    if (!str.includes('T')) return formatDate(str);
+    // A date & time answer with no offset is the wall-clock time the reporter
+    // entered ("2026-12-01T10:00"), not UTC: show it as written (XPAI-97).
+    // parseISO reads an offset-less string as local time.
+    if (!/(Z|[+-]\d{2}:\d{2})$/.test(str.trim())) return formatDate(parseISO(str.trim()), 'MMM dd, yyyy HH:mm');
+    return formatDateTime(str);
+  }
   return str;
 };
 

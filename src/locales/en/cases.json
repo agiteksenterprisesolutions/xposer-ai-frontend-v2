@@ -71,7 +71,7 @@
     "descriptionType": "Set by the report type when this case was filed. Times are in your time zone.",
     "note": {
       "acknowledge": "Met by the first message to the reporter, or by marking it below.",
-      "triage": "Met the first time someone moves the case out of Pending, including assigning it by hand."
+      "triage": "Met the first time a person changes its status or assigns it by hand."
     },
     "feedback": "Feedback to the reporter",
     "feedbackNote": "For information. No reminders are sent for it yet.",
@@ -147,23 +147,9 @@
   },
   "escalationPreview": {
     "title": "Escalation route",
-    "description": "Who this report would go to, based on the people it names and your reporting hierarchy. Nothing is changed.",
-    "departmentPlaceholder": "Department (optional)",
-    "department": "Department",
-    "checkAgain": "Check again",
-    "check": "Check routing",
-    "scans_one": "Scans {{count}} answer from this report for names in the directory.",
-    "scans_other": "Scans {{count}} answers from this report for names in the directory.",
-    "named": "Named in the report",
-    "escalatesTo": "Escalates to",
-    "routedToRole": "Routed to the {{role}} role.",
-    "manualTitle": "Needs manual triage",
-    "manualBody": "This person was identified, but no one above them on file can take the case. A person needs to decide where this report goes.",
-    "reviewHierarchy": "Review the hierarchy →",
-    "noneTitle": "No one in the directory is named",
-    "noneBody": "This does not mean no one is implicated — only that no name in the report matches someone on file. Matching is exact on purpose, so a misspelled name or a person missing from the directory reads the same. A person needs to decide the routing.",
-    "checkDirectory": "Check the directory →",
-    "noAnswers": "This report has no written answers to check."
+    "description": "Where routing sends this case under your escalation policy: who it is about, who is kept off it, and who was passed over on the way up. Nothing is changed.",
+    "refresh": "Check the route again",
+    "reviewHierarchy": "Review the hierarchy →"
   },
   "escalationRecord": {
     "title": "Escalation",

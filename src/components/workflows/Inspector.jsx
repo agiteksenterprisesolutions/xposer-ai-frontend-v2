@@ -101,7 +101,7 @@ const Shell = ({ title, eyebrow, onClose, children, footer }) => {
 
 // ─── A step ──────────────────────────────────────────────────────────────
 
-const GotoSelect = ({ value, onChange, targets, disabled, allowContinue, label }) => {
+const GotoSelect = ({ value, onChange, targets, disabled, allowContinue, label, selfId }) => {
   const { t } = useTranslation('admin');
   return (
   <select
@@ -115,7 +115,9 @@ const GotoSelect = ({ value, onChange, targets, disabled, allowContinue, label }
     <option value={END}>{t('workflow.inspector.endWorkflow')}</option>
     {targets.map((target) => (
       <option key={target._id} value={target.key}>
-        {t('workflow.inspector.goTo', { name: target.name || target.key })}
+        {target._id === selfId
+          ? t('workflow.inspector.repeatStep', { name: target.name || target.key })
+          : t('workflow.inspector.goTo', { name: target.name || target.key })}
       </option>
     ))}
     {value && ![NEXT, END].includes(value) && !targets.some((target) => target.key === value) && (
@@ -145,7 +147,9 @@ export const StageInspector = ({
   const role = !isAgent ? roles.find((r) => r.code === stage.executor_ref) : null;
   const isSummarizer = agent?.kind === 'summarizer';
   const ports = stagePorts(stage, agent);
-  const targets = stages.filter((s) => s._id !== stage._id && s.key);
+  // The step itself is a target too: "run this step again" is a loop the
+  // workflow's visit budget stops (XPAI-40).
+  const targets = stages.filter((s) => s.key);
   const executorFound = isAgent ? Boolean(agent) : Boolean(role);
 
   // Until the step has a name of its own, it borrows the executor's.
@@ -326,6 +330,7 @@ export const StageInspector = ({
                   value={port.goto === NEXT ? '' : port.goto || ''}
                   onChange={(goto) => onChange({ transitions: setBranch(stage, port.decision, goto).transitions })}
                   targets={targets}
+                  selfId={stage._id}
                   disabled={readOnly}
                   allowContinue
                   label={t('workflow.inspector.whereDecisionGoes', { decision: port.decision })}
@@ -364,6 +369,7 @@ export const StageInspector = ({
                   value={transition.goto}
                   onChange={(goto) => setTransition(i, { goto })}
                   targets={targets}
+                  selfId={stage._id}
                   disabled={readOnly}
                   label={t('workflow.inspector.whereOutcomeGoes')}
                 />

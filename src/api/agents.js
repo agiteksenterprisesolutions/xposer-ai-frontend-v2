@@ -1,6 +1,7 @@
 import axios from 'axios';
 import api from './axios';
 import { useAuthStore } from '../store/authStore';
+import { blobDownload } from '../utils/download';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -119,6 +120,18 @@ export const agentKbAPI = {
     return response.data;
   },
 
+  /**
+   * The file exactly as uploaded, under its original name: `{ blob, filename }`.
+   * Open to anyone who can see the list (XPAI-43).
+   */
+  downloadDocument: async (documentId, fallbackName = 'document') => {
+    const response = await api.get(`/agent-kb/documents/${documentId}/download`, {
+      responseType: 'blob',
+      skipErrorToast: true,
+    });
+    return blobDownload(response, fallbackName);
+  },
+
   /** Removes the document, its stored file and every vector from it. */
   deleteDocument: async (documentId) => {
     const response = await api.delete(`/agent-kb/documents/${documentId}`);
@@ -133,8 +146,8 @@ export const agentKbAPI = {
  */
 export const agentRunsAPI = {
   /** Run summaries, newest first. `limit` is 1–200 and defaults to 50. */
-  listRuns: async (limit = 50) => {
-    const response = await api.get('/agent-runs/', { params: { limit } });
+  listRuns: async (limit = 50, { quiet = false } = {}) => {
+    const response = await api.get('/agent-runs/', { params: { limit }, ...(quiet ? { skipErrorToast: true } : {}) });
     return response.data;
   },
 

@@ -169,9 +169,9 @@ const CaseDetailSkeleton = ({ showDigest, showEscalation, showActions, onBack })
             </Card.Header>
             <Card.Content>
               <div className="flex flex-col gap-2">
-                <Skeleton className="h-9 w-full rounded-lg" />
-                <Skeleton.Button className="w-full" />
-                <Skeleton.Text size="xs" className="w-48" />
+                <Skeleton.Badge className="w-24" />
+                <Skeleton.Text className="w-full" />
+                <Skeleton.Text className="w-2/3" />
               </div>
             </Card.Content>
           </Card>
@@ -936,8 +936,8 @@ const CaseDetail = () => {
             <EscalationRecord report={report} canReadHierarchy={can(PERM.hierarchyRead)} />
           )}
 
-          {/* Who the people named in this report escalate to — POST
-              /org-hierarchy/resolve is admin only. */}
+          {/* Where routing sends this case: POST /org-escalation/preview,
+              the same decision routing made (XPAI-29). */}
           {can(PERM.hierarchyManage) && (
             <EscalationPreview
               report={report}

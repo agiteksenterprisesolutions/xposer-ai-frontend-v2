@@ -13,19 +13,36 @@ const FULL_LIST_PAGE_SIZE = 100;
 // The import endpoint answers with { detail: { message, imported, problems: [...] } }
 // on success and on validation failure alike, so both paths get flattened here into
 // one predictable shape the page can render.
+/** One problem per entry, whichever shape the server sent. */
+const flattenProblems = (problems) =>
+  problems.flatMap((p) => {
+    if (typeof p === 'string') return [{ message: p }];
+    // Older shape: { row, errors: [text] }
+    if (Array.isArray(p?.errors)) {
+      return p.errors.map((e) => ({ row: p.row ?? null, message: typeof e === 'string' ? e : e?.message || JSON.stringify(e) }));
+    }
+    return [{ ...p, message: p?.message || JSON.stringify(p) }];
+  });
+
 const normalizeImportResult = (data) => {
   const detail = data?.detail ?? data ?? {};
   if (typeof detail === 'string') {
-    return { message: detail, imported: 0, problems: [], warnings: [], created: [] };
+    return { message: detail, imported: 0, problems: [], warnings: [], created: [], updated: [] };
   }
+  const list = (value) => (Array.isArray(value) ? value : []);
   return {
     message: detail.message || '',
     imported: detail.imported ?? detail.created_count ?? 0,
-    problems: Array.isArray(detail.problems) ? detail.problems : [],
-    // e.g. header.unknown_column for the Arabic columns an older workbook
-    // still carries. The import succeeded; these are only advisories.
-    warnings: Array.isArray(detail.warnings) ? detail.warnings : [],
-    created: Array.isArray(detail.created) ? detail.created : [],
+    // `issues` (XPAI-38) is one entry per problem with sheet, row, column,
+    // value, code and message; `problems` is the older list.
+    problems: flattenProblems(list(detail.issues).length ? detail.issues : list(detail.problems)),
+    // e.g. header.unknown_column. These never stop an import.
+    warnings: flattenProblems(list(detail.warnings)),
+    created: list(detail.created),
+    updated: list(detail.updated),
+    // A dry run's counts.
+    willCreate: detail.will_create ?? null,
+    willUpdate: detail.will_update ?? null,
   };
 };
 
@@ -330,23 +347,23 @@ export const reportTypesAPI = {
     }
   },
 
-  // Bulk import report types from a filled-in Excel template
-  importReportTypes: async (file) => {
+  // Bulk import from a filled-in Excel template. `dryRun` checks the file and
+  // writes nothing. Matching is on code: a known code updates that type.
+  // Resolves to the normalised result; a refused file rejects with
+  // `error.importResult` set to the same shape.
+  importReportTypes: async (file, { dryRun = false } = {}) => {
     try {
       const formData = new FormData();
       formData.append('file', file);
       const response = await api.post('/report-types/import', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+        params: { dry_run: dryRun },
+        headers: { 'Content-Type': 'multipart/form-data' },
+        skipErrorToast: true,
       });
       return normalizeImportResult(response.data);
     } catch (error) {
       const result = normalizeImportResult(error.response?.data);
-      if (result.message || result.problems.length > 0) {
-        // Structured feedback — the page shows it in the import results modal.
-        error.importResult = result;
-      } else {
-        toast.error('Failed to import report types');
-      }
+      if (result.message || result.problems.length > 0) error.importResult = result;
       throw error;
     }
   },

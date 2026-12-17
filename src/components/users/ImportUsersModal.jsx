@@ -39,6 +39,8 @@ const PROBLEM_HINTS = {
   'row.ambiguous_sign_in_method': '“SSO” could be Google or Microsoft. Say which.',
   'row.sign_in_method_without_login': 'This row creates no login, so a sign-in method doesn’t apply. Clear it, or set Create Login.',
   'row.email_exists': 'Someone already has this email.',
+  'row.bad_create_login': 'Use Yes to create a login, or No for a directory entry only. Blank means Yes.',
+  'header.unknown_column': 'Nothing in this column is imported. Rename it to a template column if it should be.',
   'row.undeliverable_domain': 'Fine for a test import; a real person needs a real address.',
   // The pre-flight check doesn't catch two emails that derive the same
   // username (a.khan@eng… and a.khan@fin…), so the write fails with no row.
@@ -62,7 +64,8 @@ const countsText = (t, result) =>
     .map(([key, value]) => `${t(`importUsers.counts.${key}`, { defaultValue: humanize(key) })}: ${value}`)
     .join(' · ');
 
-const ProblemTable = ({ problems, tone = 'error' }) => {
+/** Problems or warnings pinned to sheet, row and column. Also used by the report type import. */
+export const ProblemTable = ({ problems, tone = 'error' }) => {
   const { t } = useTranslation('people');
   return (
   <div className={`max-h-72 overflow-auto rounded-lg border ${tone === 'warning' ? 'border-warning-line' : 'border-line'}`}>
@@ -88,6 +91,8 @@ const ProblemTable = ({ problems, tone = 'error' }) => {
                 <span className="ms-1 font-mono text-ink-muted" dir="auto">“{String(problem.value)}”</span>
               )}
               {hintFor(t, problem.code) && <span className="block text-ink-subtle">{hintFor(t, problem.code)}</span>}
+              {/* The backend's code, for anyone reporting the problem (XPAI-22 AC3). */}
+              {problem.code && <code className="mt-0.5 block font-mono text-[11px] text-ink-subtle" dir="ltr">{problem.code}</code>}
             </td>
           </tr>
         ))}
@@ -124,7 +129,7 @@ const InferredManagers = ({ items }) => {
 };
 
 /** Non-blocking: amber, apart from the red problems that stop an import. */
-const Warnings = ({ warnings }) => {
+export const Warnings = ({ warnings }) => {
   const { t } = useTranslation('people');
   return warnings?.length > 0 ? (
     <div className="space-y-2">
@@ -280,11 +285,15 @@ const ImportUsersModal = ({ onClose, onImported }) => {
                         {hintFor(t, problem.code) && (
                           <span className="block text-xs text-ink-muted">{hintFor(t, problem.code)}</span>
                         )}
+                        {problem.code && <code className="block font-mono text-[11px] text-ink-subtle" dir="ltr">{problem.code}</code>}
                       </li>
                     ))}
                   </ul>
                 )}
                 {rowProblems.length > 0 && <ProblemTable problems={rowProblems} />}
+                {/* Warnings never block; a refused file still lists them so the
+                    next check holds no surprises (unknown columns etc.). */}
+                <Warnings warnings={check.error.warnings} />
                 {rowProblems.some((p) => p.code === 'row.role_has_no_level' || p.code === 'row.unknown_role') && (
                   <Link to={staffPath(orgSlug, 'roles')} className="inline-block text-sm font-semibold text-link hover:underline">
                     {t('importUsers.openRoles')}

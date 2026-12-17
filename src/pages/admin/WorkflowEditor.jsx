@@ -521,7 +521,7 @@ const Builder = () => {
               ports: stagePorts(stage, agentsByCode.get(stage.executor_ref)).map((port) => ({
                 ...port,
                 isEnd: port.goto === END,
-                targetLabel: targetLabel(port.goto),
+                targetLabel: port.goto && port.goto === stage.key ? t('editor.target.self') : targetLabel(port.goto),
               })),
             },
             { deletable: !readOnly },

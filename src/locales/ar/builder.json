@@ -441,7 +441,8 @@
     "codeHint": "رمز الامتثال دائم بمجرد تعيينه.",
     "approvedByOn": "اعتمده <b>{{name}}</b> في {{date}}",
     "approvedBy": "اعتمده <b>{{name}}</b>",
-    "approvedOn": "اعتُمد في {{date}}"
+    "approvedOn": "اعتُمد في {{date}}",
+    "ownerNoHolders": "لا يحمل أي مستخدم نشط دور {{role}} حاليًا، لذا ستنتظر قضايا هذا النوع دون إسناد."
   },
   "inspector": {
     "answerN": "الإجابة {{n}}",

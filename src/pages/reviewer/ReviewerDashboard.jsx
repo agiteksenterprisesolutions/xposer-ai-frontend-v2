@@ -24,6 +24,7 @@ import useSEO from '../../hooks/useSEO';
 import { normalizeReportsResponse } from '../../utils/reports';
 import { useTranslation } from 'react-i18next';
 import { intlLocale, isRtl } from '../../utils/locale';
+import WaitingForPersonCard from '../../components/agents/WaitingForPersonCard';
 
 // Tour placements are written for left-to-right; Arabic mirrors the sidebar.
 const side = (placement) =>
@@ -207,6 +208,8 @@ const ReviewerDashboard = () => {
           </Card>
         ))}
       </div>
+
+      <WaitingForPersonCard />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Recent Reports Table */}

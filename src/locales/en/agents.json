@@ -102,7 +102,10 @@
     "reindexAll_one": "Re-index it",
     "reindexAll_other": "Re-index all {{count}}",
     "indexedAt": "Indexed {{when}}",
-    "notIndexedYet": "Not indexed yet"
+    "notIndexedYet": "Not indexed yet",
+    "download": "Download the original file",
+    "downloadNamed": "Download {{name}}",
+    "downloadFailed": "Couldn’t download {{name}}: {{reason}}"
   },
   "agentTypes": {
     "summarizer": "Summarizer",

@@ -9,7 +9,10 @@ import { Trans, useTranslation } from 'react-i18next';
 import { AlertCircle, AlertTriangle, Archive, Clock, FileText, Info, Lock, ShieldCheck, Users } from 'lucide-react';
 import { useOrgRoles } from '../../hooks/useOrgRoles';
 import { useOrgJurisdiction } from '../../hooks/useOrgJurisdiction';
-import { reportTypesAPI } from '../../api';
+import { reportTypesAPI, usersAPI } from '../../api';
+import { useCan } from '../../hooks/useCan';
+import { PERM } from '../../utils/permissions';
+import { normalizeListResponse } from '../../utils/pagination';
 import { parseServerDate } from '../../utils/formatters';
 import { intlLocale } from '../../utils/locale';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
@@ -75,7 +78,9 @@ const NumberRow = ({ id, label, value, onChange, unit, hint, error, min = 0, max
   </div>
 );
 
-const RoleSelect = ({ id, value, onChange, roles, nameFor, empty, error }) => (
+// Until the roles arrive a saved code has no name yet; show nothing rather than
+// a name guessed from the code ("Qa test role a", XPAI-32).
+const RoleSelect = ({ id, value, onChange, roles, nameFor, empty, error, loading = false }) => (
   <select
     id={id}
     value={value || ''}
@@ -89,9 +94,32 @@ const RoleSelect = ({ id, value, onChange, roles, nameFor, empty, error }) => (
         {role.name}
       </option>
     ))}
-    {value && !roles.some((role) => role.code === value) && <option value={value}>{nameFor(value)}</option>}
+    {value && !roles.some((role) => role.code === value) && <option value={value}>{loading ? '…' : nameFor(value)}</option>}
   </select>
 );
+
+/**
+ * How many active accounts hold `role`, or null while unknown. Asked only by
+ * someone who sees every account; for anyone else a short list would be their
+ * own view, not the truth. So the builder can say "nobody holds this role"
+ * when the owner is picked, not only after saving (XPAI-32).
+ */
+const useRoleHolderCount = (role) => {
+  const canSeeAll = useCan()(PERM.userReadAll);
+  const [counts, setCounts] = useState({});
+  useEffect(() => {
+    if (!role || !canSeeAll || role in counts) return undefined;
+    let cancelled = false;
+    usersAPI
+      .getAllUsers({ role, is_active: true, page: 1, page_size: 1 })
+      .then((data) => !cancelled && setCounts((prev) => ({ ...prev, [role]: normalizeListResponse(data).total })))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [role, canSeeAll, counts]);
+  return role && role in counts ? counts[role] : null;
+};
 
 const Switch = ({ checked, onChange, label }) => (
   <button
@@ -153,7 +181,8 @@ export const GovernanceProblems = ({ problems }) => {
 const HandlingStep = ({ draft, codeLocked, settingsLocked = false, nameError, problems = [], serverErrors = {}, onClearError }) => {
   const { form, setField: setDraftField } = draft;
   const { t } = useTranslation('builder');
-  const { roles, nameFor } = useOrgRoles({ source: 'owners' });
+  const { roles, nameFor, loading: rolesLoading } = useOrgRoles({ source: 'owners' });
+  const ownerHolders = useRoleHolderCount(form?.default_owner_role);
   const approvedAt = parseServerDate(form.approved_at);
   const tier = form.confidentiality_tier || 'standard';
   const retentionError = serverErrors.retention_years || retentionProblem(form.retention_years);
@@ -278,10 +307,17 @@ const HandlingStep = ({ draft, codeLocked, settingsLocked = false, nameError, pr
                 onChange={(role) => setField('default_owner_role', role)}
                 roles={roles}
                 nameFor={nameFor}
+                loading={rolesLoading}
                 empty={t('review.handling.ownerNone')}
                 error={serverErrors.default_owner_role}
               />
               <FieldNote error={serverErrors.default_owner_role}>{t('handling.ownerHint')}</FieldNote>
+              {ownerHolders === 0 && !rolesLoading && !serverErrors.default_owner_role && (
+                <p role="status" className="mt-1 flex items-start gap-1.5 text-xs text-warning-fg">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {t('handling.ownerNoHolders', { role: nameFor(form.default_owner_role) })}
+                </p>
+              )}
             </div>
             <div>
               <Label htmlFor="rt-alt-owner" hint={t('common:form.optional')}>
@@ -293,6 +329,7 @@ const HandlingStep = ({ draft, codeLocked, settingsLocked = false, nameError, pr
                 onChange={(role) => setField('alternate_owner_role', role)}
                 roles={roles}
                 nameFor={nameFor}
+                loading={rolesLoading}
                 empty={t('handling.notSet')}
                 error={serverErrors.alternate_owner_role}
               />

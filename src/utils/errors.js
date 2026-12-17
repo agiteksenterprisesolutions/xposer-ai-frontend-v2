@@ -53,6 +53,10 @@ export function normaliseError(body) {
       summary: d.message,
       problems: Array.isArray(d.problems) ? d.problems : [],
       warnings: Array.isArray(d.warnings) ? d.warnings : [],
+      // A single-field refusal, e.g. 409 { code: 'email_exists', field: 'email' }
+      // (XPAI-23/24), so a form can show it under that field.
+      ...(typeof d.code === 'string' ? { code: d.code } : {}),
+      ...(typeof d.field === 'string' ? { field: d.field } : {}),
     };
   }
 

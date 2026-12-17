@@ -73,7 +73,7 @@ const Field = ({ id, label, hint, error, children }) => (
       {hint && <span className="ms-1 font-normal text-ink-muted">{hint}</span>}
     </label>
     {children}
-    {error && <p className="text-xs text-danger-fg">{error}</p>}
+    {error && <p id={`${id}-error`} role="alert" className="text-xs text-danger-fg">{error}</p>}
   </div>
 );
 
@@ -181,6 +181,13 @@ const AddPersonModal = ({ isOpen, onClose, member = null, onAdded }) => {
       const described = describeError(err);
       const detail = err?.response?.data?.detail;
       if (detail?.code === 'role_has_no_level') setRoleWithoutLevel(detail.role_code || form.role);
+      // 409 email_exists / username_exists name the field to fix (XPAI-23/24):
+      // show the message under it, not at the top of the dialog.
+      if (described.field && ['email', 'username'].includes(described.field) && (described.field === 'email' || form.create_login)) {
+        setErrors({ [described.field]: described.summary });
+        document.getElementById(`ap-${described.field}`)?.focus();
+        return;
+      }
       if (detail?.code === 'entity_admin_needs_entity') {
         setServerError({ summary: t('addPerson.entityRoleRefused'), problems: [] });
         return;
@@ -383,7 +390,7 @@ const AddPersonModal = ({ isOpen, onClose, member = null, onAdded }) => {
             <div className="grid gap-4 sm:grid-cols-2">
               {!member.email && (
                 <Field id="ap-email" label={t('addPerson.email')} error={errors.email}>
-                  <input id="ap-email" type="email" dir="ltr" value={form.email} onChange={set('email')} className={`${inputClass} ${errors.email ? 'border-danger-line' : 'border-line-strong'}`} />
+                  <input id="ap-email" type="email" dir="ltr" value={form.email} onChange={set('email')} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'ap-email-error' : undefined} className={`${inputClass} ${errors.email ? 'border-danger-line' : 'border-line-strong'}`} />
                   <p className="text-xs text-ink-muted">{t('addPerson.memberNoEmail')}</p>
                 </Field>
               )}
@@ -398,7 +405,7 @@ const AddPersonModal = ({ isOpen, onClose, member = null, onAdded }) => {
             <input id="ap-name" value={form.full_name} onChange={set('full_name')} className={`${inputClass} ${errors.full_name ? 'border-danger-line' : 'border-line-strong'}`} />
           </Field>
           <Field id="ap-email" label={t('addPerson.email')} error={errors.email}>
-            <input id="ap-email" type="email" dir="ltr" value={form.email} onChange={set('email')} className={`${inputClass} ${errors.email ? 'border-danger-line' : 'border-line-strong'}`} />
+            <input id="ap-email" type="email" dir="ltr" value={form.email} onChange={set('email')} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'ap-email-error' : undefined} className={`${inputClass} ${errors.email ? 'border-danger-line' : 'border-line-strong'}`} />
           </Field>
           <Field id="ap-title" label={t('addPerson.jobTitle')} hint={t('addPerson.optional')}>
             <input id="ap-title" value={form.designation} onChange={set('designation')} className={`${inputClass} border-line-strong`} />
@@ -472,14 +479,16 @@ const AddPersonModal = ({ isOpen, onClose, member = null, onAdded }) => {
                 </div>
                 <p className="mt-1.5 text-xs text-ink-muted">{t(`addPerson.method.${method.key}.hint`)}</p>
               </fieldset>
-              <Field id="ap-username" label={t('addPerson.username')} hint={t('addPerson.optional')}>
+              <Field id="ap-username" label={t('addPerson.username')} hint={t('addPerson.optional')} error={errors.username}>
                 <input
                   id="ap-username"
                   value={form.username}
                   onChange={set('username')}
                   placeholder={String(form.email).split('@')[0] || t('addPerson.usernamePlaceholder')}
                   dir="ltr"
-                  className={`${inputClass} border-line-strong font-mono`}
+                  aria-invalid={Boolean(errors.username)}
+                  aria-describedby={errors.username ? 'ap-username-error' : undefined}
+                  className={`${inputClass} ${errors.username ? 'border-danger-line' : 'border-line-strong'} font-mono`}
                 />
               </Field>
               {username && (

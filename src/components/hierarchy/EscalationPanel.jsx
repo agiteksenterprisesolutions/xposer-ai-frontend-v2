@@ -39,6 +39,7 @@ import { describeError } from '../../utils/errors';
 import { formatDate } from '../../utils/formatters';
 import { staffPath } from '../../utils/navigation';
 import { useAuthStore } from '../../store/authStore';
+import SkippedManagers from '../reports/SkippedManagers';
 
 const fieldClass =
   'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors hover:border-line-strong focus:border-line-accent disabled:cursor-not-allowed disabled:opacity-60';
@@ -181,9 +182,13 @@ const destinationOf = (result, roleName) => {
   return i18n.t('hierarchy:escalation.dest.usualOwner');
 };
 
-const PreviewResult = ({ label, result, roleName }) => {
+/**
+ * One report's escalation decision. Also the case page's "Escalation route"
+ * card (XPAI-29), so both screens read the routing the same way.
+ */
+export const PreviewResult = ({ label, result, roleName, stepsOpen = false, note = true }) => {
   const { t } = useTranslation('hierarchy');
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(stepsOpen);
   const subjects = result.subjects || [];
   const exclusions = result.exclusions || [];
   const subjectName = (id) => subjects.find((s) => s.member_id === id)?.name || id;
@@ -191,12 +196,12 @@ const PreviewResult = ({ label, result, roleName }) => {
 
   return (
     <div className="rounded-xl border border-line bg-surface p-4">
-      <p className="text-xs font-medium text-ink-subtle">{label}</p>
-      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+      {label && <p className="mb-1.5 text-xs font-medium text-ink-subtle">{label}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <OutcomeBadge outcome={result.outcome} />
         {result.raise_tier_to && <span className="text-xs font-medium text-ink-secondary">{t('escalation.preview.tierTo', { tier: tierLabel(result.raise_tier_to) })}</span>}
       </div>
-      {result.reason && <p className="mt-2 text-sm text-ink">{result.reason}</p>}
+      {result.reason && <p className="mt-2 text-sm text-ink" dir="auto">{result.reason}</p>}
       {result.hint && <p className="mt-1 text-xs text-ink-muted">{result.hint}</p>}
       {result.escalate_on_subject === false && (
         <p className="mt-1 text-xs text-ink-muted">
@@ -244,8 +249,13 @@ const PreviewResult = ({ label, result, roleName }) => {
               ))}
         </dd>
         <dt className="text-ink-muted">{t('escalation.preview.goesTo')}</dt>
-        <dd className="font-medium text-ink">{destinationOf(result, roleName)}</dd>
+        <dd className="font-medium text-ink" dir="auto">{destinationOf(result, roleName)}</dd>
       </dl>
+      {result.skipped_managers?.length > 0 && (
+        <div className="mt-3">
+          <SkippedManagers skipped={result.skipped_managers} />
+        </div>
+      )}
 
       {steps.length > 0 && (
         <div className="mt-3 border-t border-line-subtle pt-3">
@@ -261,13 +271,13 @@ const PreviewResult = ({ label, result, roleName }) => {
           {open && (
             <ol className="mt-2 list-decimal space-y-1 ps-6 text-sm text-ink-secondary">
               {steps.map((step, i) => (
-                <li key={i}>{step}</li>
+                <li key={i} dir="auto">{step}</li>
               ))}
             </ol>
           )}
         </div>
       )}
-      <p className="mt-3 text-xs text-ink-subtle">{t('escalation.preview.nothingChanged')}</p>
+      {note && <p className="mt-3 text-xs text-ink-subtle">{t('escalation.preview.nothingChanged')}</p>}
     </div>
   );
 };

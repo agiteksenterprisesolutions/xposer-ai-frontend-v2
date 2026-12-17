@@ -313,10 +313,14 @@
         "ambiguous_sign_in_method": "“SSO” could be Google or Microsoft. Say which.",
         "sign_in_method_without_login": "This row creates no login, so a sign-in method doesn’t apply. Clear it, or set Create Login.",
         "email_exists": "Someone already has this email.",
-        "undeliverable_domain": "Fine for a test import; a real person needs a real address."
+        "undeliverable_domain": "Fine for a test import; a real person needs a real address.",
+        "bad_create_login": "Use Yes to create a login, or No for a directory entry only. Blank means Yes."
       },
       "import": {
         "failed": "If two rows share an email name before the @ (a.khan@eng… and a.khan@fin…), they get the same username — give one of them a Username."
+      },
+      "header": {
+        "unknown_column": "Nothing in this column is imported. Rename it to a template column if it should be."
       }
     },
     "where": "Where",

@@ -142,7 +142,10 @@
     "reindexAll_many": "أعد فهرسة الـ {{count}} كلها",
     "reindexAll_other": "أعد فهرسة الـ {{count}} كلها",
     "indexedAt": "فُهرس {{when}}",
-    "notIndexedYet": "لم يُفهرس بعد"
+    "notIndexedYet": "لم يُفهرس بعد",
+    "download": "تنزيل الملف الأصلي",
+    "downloadNamed": "تنزيل {{name}}",
+    "downloadFailed": "تعذّر تنزيل {{name}}: {{reason}}"
   },
   "agentTypes": {
     "summarizer": "المُلخِّص",

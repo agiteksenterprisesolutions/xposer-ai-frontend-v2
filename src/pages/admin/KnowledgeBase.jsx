@@ -21,6 +21,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Terminal,
+  Download,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Card from '../../components/ui/Card';
@@ -36,6 +37,7 @@ import ReconcileModal from '../../components/agents/ReconcileModal';
 import { staffPath } from '../../utils/navigation';
 import { errorSummary } from '../../utils/errors';
 import { agentKbAPI } from '../../api';
+import { saveBlob } from '../../utils/download';
 import { useAuthStore } from '../../store/authStore';
 import DashboardTour from '../../components/tour/DashboardTour';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
@@ -344,6 +346,20 @@ const KnowledgeBase = () => {
     });
     if (started) toast.success(t('kb.reindexStarted', { count: started }));
     fetchDocuments({ silent: true });
+  };
+
+  // ─── Download the original (XPAI-43) ─────────────────────────────────────
+  const [downloadingId, setDownloadingId] = useState(null);
+  const handleDownload = async (doc) => {
+    setDownloadingId(doc.id);
+    try {
+      const { blob, filename } = await agentKbAPI.downloadDocument(doc.id, doc.filename);
+      saveBlob(blob, filename);
+    } catch (error) {
+      toast.error(t('kb.downloadFailed', { name: doc.filename, reason: errorSummary(error) }));
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   const handleDelete = async () => {
@@ -794,8 +810,32 @@ const KnowledgeBase = () => {
                     </span>
                   </Table.Cell>
                   <Table.Cell className="text-end">
+                    <div className="flex justify-end gap-0.5">
+                      <Button
+                        variant="ghost"
+                        size="small"
+                        title={t('kb.download')}
+                        aria-label={t('kb.downloadNamed', { name: doc.filename })}
+                        isLoading={downloadingId === doc.id}
+                        onClick={() => handleDownload(doc)}
+                      >
+                        {downloadingId !== doc.id && <Download className="h-4 w-4" aria-hidden="true" />}
+                      </Button>
+                      {/* Any time, not only when the index is out of date: a
+                          fresh parse after the service changed, say. */}
+                      {canManage && !serviceError && !getKbStatus(doc.status).spinner && (
+                        <Button
+                          variant="ghost"
+                          size="small"
+                          title={t('kb.reindex')}
+                          aria-label={t('kb.reindexNamed', { name: doc.filename })}
+                          isLoading={reindexingIds.has(doc.id)}
+                          onClick={() => handleReindex(doc)}
+                        >
+                          {!reindexingIds.has(doc.id) && <RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                        </Button>
+                      )}
                     {canManage && (
-                      <div className="flex justify-end">
                         <Button
                           variant="ghost"
                           size="small"
@@ -805,8 +845,8 @@ const KnowledgeBase = () => {
                         >
                           <Trash2 className="h-4 w-4 text-danger-fg" />
                         </Button>
-                      </div>
                     )}
+                    </div>
                   </Table.Cell>
                 </Table.Row>
               ))

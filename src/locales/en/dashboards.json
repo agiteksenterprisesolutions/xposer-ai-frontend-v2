@@ -312,5 +312,13 @@
     "declined": "Declined to answer",
     "notAnswered": "Not answered",
     "version": "Collected under question set v{{version}}"
+  },
+  "waiting": {
+    "title_one": "Waiting for a person ({{count}})",
+    "title_other": "Waiting for a person ({{count}})",
+    "description": "These cases' workflows stopped at a step a person handles. Each carries on when someone in that role acts on the case.",
+    "openActivity": "Open AI activity →",
+    "seeAll_one": "See all {{count}} in AI activity →",
+    "seeAll_other": "See all {{count}} in AI activity →"
   }
 }

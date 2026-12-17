@@ -102,7 +102,9 @@ export const reportsAPI = {
     const requestData = { form_data: formData };
     if (password) requestData.password = password;
     if (organizationSlug) requestData.organization_slug = organizationSlug;
-    const response = await api.post(`/reports/${reportNumber}/step/${stepIndex}`, requestData);
+    // The form shows a refused step itself: per-field errors under each field
+    // (XPAI-97), anything else in its own banner.
+    const response = await api.post(`/reports/${reportNumber}/step/${stepIndex}`, requestData, { skipErrorToast: true });
     return response.data;
   },
 

@@ -381,7 +381,8 @@
     "codeHint": "A compliance code is permanent once set.",
     "approvedByOn": "Approved by <b>{{name}}</b> on {{date}}",
     "approvedBy": "Approved by <b>{{name}}</b>",
-    "approvedOn": "Approved on {{date}}"
+    "approvedOn": "Approved on {{date}}",
+    "ownerNoHolders": "Nobody active holds the {{role}} role yet, so cases of this type would wait unassigned."
   },
   "inspector": {
     "answerN": "Answer {{n}}",

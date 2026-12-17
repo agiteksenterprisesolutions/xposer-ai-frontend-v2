@@ -94,7 +94,14 @@ const formatBytes = (bytes, t) => {
 
 const MAX_FILE_SIZE_BYTES = ATTACHMENT_MAX_BYTES;
 const MAX_ATTACHMENTS = ATTACHMENT_MAX_FILES;
-const PHONE_DIGIT_LIMIT = 11;
+// E.164 allows 15 digits after the country code's "+" (+966 50 123 4567 is 12).
+const PHONE_DIGIT_LIMIT = 15;
+/** Digits with an optional leading "+": what a phone answer may hold (XPAI-97). */
+const cleanPhone = (raw) => {
+  const text = String(raw ?? "");
+  const plus = text.trimStart().startsWith("+") ? "+" : "";
+  return plus + text.replace(/\D/g, "").slice(0, PHONE_DIGIT_LIMIT);
+};
 const NUMBER_DIGIT_LIMIT = 14;
 const EMAIL_MAX_LENGTH = 50;
 const normalizeQuestionType = (type) =>
@@ -890,7 +897,28 @@ const MultiStepReportForm = ({
       toast.success(t("steps.saved", { step: currentStep + 1 }));
       return true;
     } catch (err) {
-      const message = err.response?.data?.detail || t("steps.saveFailed");
+      // The server checks every answer against its question (XPAI-97) and
+      // refuses a step with 400 { "<question name>": "<message>" }. Show each
+      // message under its field, like the form's own checks.
+      const detail = err?.response?.data?.detail;
+      const fieldErrors = detail && typeof detail === "object" && !Array.isArray(detail)
+        ? Object.fromEntries(Object.entries(detail).filter(([name, msg]) => visibleNames.has(name) && typeof msg === "string"))
+        : {};
+      if (Object.keys(fieldErrors).length > 0) {
+        setStepErrors((prev) => ({ ...prev, [currentStep]: { ...(prev[currentStep] || {}), ...fieldErrors } }));
+        toast.error(t("steps.fixErrors"));
+        requestAnimationFrame(() => {
+          const first = document.querySelector('main [aria-invalid="true"]');
+          first?.focus();
+          first?.scrollIntoView({ block: "center", behavior: "smooth" });
+        });
+        return false;
+      }
+      // Field errors for questions not on this step: say them in words, never as JSON.
+      const strayMessages = detail && typeof detail === "object" && !Array.isArray(detail) && !detail.message
+        ? Object.values(detail).filter((msg) => typeof msg === "string")
+        : [];
+      const message = strayMessages.join(" ") || describeError(err).summary || t("steps.saveFailed");
       setError(message);
       toast.error(message);
       return false;
@@ -1527,7 +1555,7 @@ const MultiStepReportForm = ({
                             nextValue = nextValue.slice(0, EMAIL_MAX_LENGTH);
                           }
                           if (isPhoneField) {
-                            nextValue = nextValue.replace(/\D/g, "").slice(0, PHONE_DIGIT_LIMIT);
+                            nextValue = cleanPhone(nextValue);
                           }
                           if (normalizedType === "number") {
                             if (nextValue.replace(/[^0-9]/g, "").length > NUMBER_DIGIT_LIMIT) return;
@@ -1558,15 +1586,15 @@ const MultiStepReportForm = ({
                             normalizedType === "date" ? resolveDateBound(normalizeValidation(question.validation).max_date) || localToday() :
                               undefined
                         }
-                        maxLength={isPhoneField ? PHONE_DIGIT_LIMIT : isEmailField ? EMAIL_MAX_LENGTH : normalizedType === "number" ? NUMBER_DIGIT_LIMIT : undefined}
+                        maxLength={isPhoneField ? PHONE_DIGIT_LIMIT + 1 : isEmailField ? EMAIL_MAX_LENGTH : normalizedType === "number" ? NUMBER_DIGIT_LIMIT : undefined}
                         inputMode={
                           isPhoneField
-                            ? "numeric"
+                            ? "tel"
                             : normalizedType === "number"
                               ? "decimal"
                               : undefined
                         }
-                        pattern={isPhoneField ? "[0-9]*" : undefined}
+                        dir={isPhoneField || isEmailField ? "ltr" : undefined}
                         error={fieldError}
                         className="outline-none focus:ring-1 placeholder:text-ink-subtle"
                       />

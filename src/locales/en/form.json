@@ -157,7 +157,7 @@
     "selectPlaceholder": "Select an option",
     "yes": "Yes",
     "no": "No",
-    "phoneTitle": "Enter the number with the country code and without the + sign (for example 971501234567)",
+    "phoneTitle": "Enter the number with its country code, for example +971501234567",
     "currency": "Currency",
     "amount": "Amount",
     "date": "Date",

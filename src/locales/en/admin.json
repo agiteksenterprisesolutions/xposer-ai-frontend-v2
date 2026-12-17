@@ -103,7 +103,8 @@
       "oneAtATime": "Only one workflow runs at a time.",
       "oneAtATimeOther": "Only one workflow runs at a time. Saving stands down \"{{name}}\".",
       "maxVisits": "Max visits per step",
-      "maxVisitsHint": "How many times one step may run for a single report. Bounds send-back loops."
+      "maxVisitsHint": "How many times one step may run for a single report. Bounds send-back loops.",
+      "repeatStep": "Run this step again ({{name}})"
     }
   },
   "canvas": {
@@ -183,7 +184,8 @@
     },
     "target": {
       "next": "next step",
-      "end": "End"
+      "end": "End",
+      "self": "this step again"
     },
     "problemsBeforeSaving_one": "{{count}} problem to fix before saving.",
     "problemsBeforeSaving_other": "{{count}} problems to fix before saving.",
