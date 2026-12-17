@@ -20,12 +20,12 @@
     },
     "user": {
       "read_me": "See their own account",
-      "read_all": "See every account in the organization",
-      "create": "Add users",
-      "update": "Edit users and their sign-in method",
+      "read_all": "See all users",
+      "create": "Create users",
+      "update": "Edit users",
       "delete": "Deactivate users",
-      "manage_roles": "Change which role a user has",
-      "reset_password": "Reset other people's passwords"
+      "manage_roles": "Assign roles to users",
+      "reset_password": "Reset users' passwords"
     },
     "report_type": {
       "read": "See report types",
@@ -36,7 +36,7 @@
     },
     "org_hierarchy": {
       "read": "See the reporting hierarchy",
-      "manage": "Edit hierarchy levels, the directory and the HR sync"
+      "manage": "Manage the reporting hierarchy"
     },
     "agent": {
       "read": "See AI agent settings and runs",
@@ -50,13 +50,25 @@
     },
     "entity": {
       "read": "See legal entities",
-      "manage": "Add and edit legal entities"
+      "manage": "Manage legal entities"
     },
     "role": {
-      "manage": "Create and edit roles — including their own"
+      "manage": "Manage roles"
     },
     "system": {
       "stats": "See organization statistics"
+    },
+    "portal": {
+      "manage": "Manage the reporter portal"
+    },
+    "routing": {
+      "manage": "Manage routing rules"
+    },
+    "sso": {
+      "manage": "Manage reporter sign-in"
+    },
+    "tenant": {
+      "manage": "Manage tenant settings"
     }
   },
   "permHint": {
@@ -573,6 +585,11 @@
     },
     "levelRow": "Level",
     "holders_one": "{{count}} person",
-    "holders_other": "{{count}} people"
+    "holders_other": "{{count}} people",
+    "adminOnly": {
+      "title": "Admin only",
+      "message": "Only the tenant admin has these. They can't be given to another role.",
+      "cell": "Only the tenant admin can have this"
+    }
   }
 }

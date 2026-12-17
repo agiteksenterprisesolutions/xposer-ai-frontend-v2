@@ -39,6 +39,9 @@ import BeforeYouReport from "../reports/BeforeYouReport";
 import { currentAckHash } from "../../store/reportAckStore";
 import { isAckOutdated, ackOutdatedMessage } from "../../api/reports";
 import { clearReportCredentials, readReportCredentials, saveReportCredentials } from "../../utils/reportSession";
+import PasswordChecklist from "../forms/PasswordChecklist";
+import { REPORT_PASSWORD_MAX, REPORT_PASSWORD_RULES, reportPasswordOk, weakPasswordMessage } from "../../utils/passwordPolicy";
+import { describeError } from "../../utils/errors";
 import {
   ATTACHMENT_ACCEPT,
   attachmentHint,
@@ -384,6 +387,8 @@ export default function AIChatWidget() {
   // Credential States
   const [useCustomPassword, setUseCustomPassword] = useState(false);
   const [password, setPassword] = useState("");
+  // The server's refusal of the chosen password (422 weak_password).
+  const [passwordError, setPasswordError] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [credentials, setCredentials] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -583,10 +588,8 @@ export default function AIChatWidget() {
       showToast(t("errors.staffAccount"), "error");
       return null;
     }
-    if (useCustomPassword && password.length < 6) {
-      showToast(t("errors.passwordTooShort"), "error");
-      return;
-    }
+    // The checklist keeps Create disabled until every rule is met (XPAI-124).
+    if (useCustomPassword && !reportPasswordOk(password)) return;
 
     if (!currentAckHash(orgSlug)) {
       showBeforeYouReport("password-setup");
@@ -618,11 +621,13 @@ export default function AIChatWidget() {
         showBeforeYouReport("password-setup", ackOutdatedMessage(error) || t("submit:beforeYouReport.outdated"));
         return;
       }
+      const weak = weakPasswordMessage(error);
+      if (weak) {
+        setPasswordError(weak);
+        return;
+      }
       console.error("Failed to initialize:", error);
-      showToast(
-        error.response?.data?.detail || t("errors.initFailed"),
-        "error",
-      );
+      showToast(describeError(error).summary || t("errors.initFailed"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -1742,9 +1747,15 @@ export default function AIChatWidget() {
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setPasswordError(null);
+                  }}
+                  maxLength={REPORT_PASSWORD_MAX}
                   placeholder={t("password.placeholder")}
                   aria-label={t("password.placeholder")}
+                  aria-describedby={passwordError ? "chat-password-rules chat-password-error" : "chat-password-rules"}
+                  aria-invalid={passwordError ? true : undefined}
                   autoComplete="new-password"
                   className="w-full bg-canvas border border-line rounded px-3 py-2 text-sm text-ink focus:border-line-accent outline-none"
                 />
@@ -1759,6 +1770,10 @@ export default function AIChatWidget() {
                 >
                   {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
+                <PasswordChecklist id="chat-password-rules" rules={REPORT_PASSWORD_RULES} value={password} className="mt-2" />
+                {passwordError && (
+                  <p id="chat-password-error" role="alert" className="mt-2 text-xs text-danger-fg">{passwordError}</p>
+                )}
               </motion.div>
             )}
           </div>
@@ -1774,7 +1789,7 @@ export default function AIChatWidget() {
 
       <Button
         onClick={handleInitialize}
-        disabled={isLoading || (useCustomPassword && password.length < 6)}
+        disabled={isLoading || (useCustomPassword && !reportPasswordOk(password))}
         icon={isLoading ? Loader2 : null}
         className="w-full mt-2"
       >

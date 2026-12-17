@@ -235,6 +235,7 @@ const RoleSummary = ({
   viewableNames = [],
   saved,
   draft,
+  count,
   total,
   people,
   agents,
@@ -290,7 +291,7 @@ const RoleSummary = ({
             </Stat>
           )}
           <Stat label={t('roleEditor.permissions')}>
-            {t('permPicker.selectedOf', { count: draft.size, total })}
+            {t('permPicker.selectedOf', { count, total })}
             {changed && (
               <span className="ms-1.5 text-xs font-medium text-accent-fg">
                 <bdi dir="ltr">
@@ -373,7 +374,7 @@ const RoleSummary = ({
 
 // ─── One cell of the grid ─────────────────────────────────────────────────
 
-const Cell = ({ role, permission, label, held, was, locked, fixed, error, selected, onToggle }) => {
+const Cell = ({ role, permission, label, held, was, locked, lockedTitle, fixed, error, selected, onToggle }) => {
   const { t } = useTranslation('people');
   const changed = held !== was;
   let mark = 'border-[1.5px] border-line-strong bg-surface';
@@ -394,11 +395,12 @@ const Cell = ({ role, permission, label, held, was, locked, fixed, error, select
         aria-checked={held}
         aria-label={t(note ? 'roles.cell.labelNote' : 'roles.cell.label', { role: role.name, permission: label, state, note })}
         title={
-          fixed
+          lockedTitle ||
+          (fixed
             ? t('roles.cell.fixed', { role: role.name })
             : locked
               ? t('permPicker.lockedTitle')
-              : note || undefined
+              : note || undefined)
         }
         disabled={fixed || locked}
         onClick={() => onToggle(role.code, permission)}
@@ -610,7 +612,15 @@ const Roles = () => {
     ? roles.filter((role) => !role.level_code && role.is_active !== false)
     : [];
   const entries = useMemo(() => catalogEntries(catalog), [catalog]);
-  const total = catalog?.total ?? entries.size;
+  // Admin-only permissions (XPAI-18): listed for the record, never assignable.
+  const adminOnly = useMemo(() => catalog?.admin_only?.permissions || [], [catalog]);
+  // Every code the catalog lists. Headers count only these, so each one adds
+  // up to its column's group counts (a role may hold codes the catalog omits).
+  const catalogCodes = useMemo(
+    () => new Set([...entries.keys(), ...adminOnly.map((entry) => entry.permission)]),
+    [entries, adminOnly],
+  );
+  const total = catalog?.total ?? catalogCodes.size;
 
   // Who holds each role, and which agents act as it — context for the summary.
   const rolesKey = roles.map((r) => r.code).join(',');
@@ -672,6 +682,7 @@ const Roles = () => {
 
   const savedSets = useMemo(() => Object.fromEntries(roles.map((r) => [r.code, new Set(r.permissions || [])])), [roles]);
   const heldBy = (code) => drafts[code] || savedSets[code] || new Set();
+  const countOf = (code) => [...heldBy(code)].filter((permission) => catalogCodes.has(permission)).length;
   const changedCodes = Object.keys(drafts).filter((code) => savedSets[code] && !sameSet(drafts[code], savedSets[code]));
 
   const selected = roles.find((r) => r.code === selectedCode) || roles.find((r) => !r.is_fixed) || roles[0] || null;
@@ -803,7 +814,12 @@ const Roles = () => {
 
   // ─── Rows ────────────────────────────────────────────────────────────
   const term = query.trim().toLowerCase();
-  const groups = (catalog?.groups || [])
+  const groups = [
+    ...(catalog?.groups || []),
+    ...(adminOnly.length
+      ? [{ key: '__admin_only', label: t('roles.adminOnly.title'), adminOnly: true, permissions: adminOnly }]
+      : []),
+  ]
     .map((group) => ({
       ...group,
       permissions: group.permissions.filter(
@@ -896,6 +912,7 @@ const Roles = () => {
           role={selected}
           saved={savedSets[selected.code] || new Set()}
           draft={heldBy(selected.code)}
+          count={countOf(selected.code)}
           total={total}
           people={canSeeHolders(selected.code) ? (selected.code in people ? people[selected.code] : null) : undefined}
           viewableNames={(selected.viewable_roles || []).map((code) => roles.find((r) => r.code === code)?.name || code)}
@@ -1014,7 +1031,7 @@ const Roles = () => {
                             </span>
                           )}
                           <span className="text-[11px] font-normal text-ink-subtle">
-                            {t('permPicker.selectedOf', { count: heldBy(role.code).size, total })}
+                            {t('permPicker.selectedOf', { count: countOf(role.code), total })}
                           </span>
                           {/* How many people hold it, where the viewer may see them. */}
                           {canSeeHolders(role.code) && typeof people[role.code] === 'number' && (
@@ -1047,11 +1064,17 @@ const Roles = () => {
                           className="flex w-full items-center gap-2 px-3 sm:px-4 py-2.5 text-start text-xs font-bold uppercase tracking-wider text-ink-secondary"
                         >
                           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? '' : '-rotate-90 rtl:rotate-90'}`} aria-hidden="true" />
+                          {group.adminOnly && <Lock className="h-3 w-3" aria-hidden="true" />}
                           {group.label}
                           <span className="font-medium normal-case tracking-normal text-ink-subtle">
                             {group.permissions.length}
                           </span>
                         </button>
+                        {group.adminOnly && open && (
+                          <p className="max-w-80 px-3 sm:px-4 pb-2.5 -mt-1 text-start text-xs font-normal text-ink-muted">
+                            {t('roles.adminOnly.message')}
+                          </p>
+                        )}
                       </th>
                       {roles.map((role) => {
                         const held = heldBy(role.code);
@@ -1074,7 +1097,10 @@ const Roles = () => {
                         return (
                           <tr key={entry.permission} className="border-b border-line-subtle last:border-b-0 hover:bg-hover/50">
                             <th scope="row" className="sticky start-0 z-10 bg-surface px-3 sm:px-4 py-3 text-start font-normal">
-                              <span className="block text-sm text-ink">{label}</span>
+                              <span className="flex items-center gap-1.5 text-sm text-ink">
+                                {group.adminOnly && <Lock className="h-3 w-3 shrink-0 text-ink-subtle" aria-hidden="true" />}
+                                {label}
+                              </span>
                               {PERMISSION_HINTS[entry.permission] && (
                                 <span className="mt-0.5 block max-w-80 text-xs text-ink-muted">{PERMISSION_HINTS[entry.permission]}</span>
                               )}
@@ -1093,7 +1119,8 @@ const Roles = () => {
                                 label={label}
                                 held={heldBy(role.code).has(entry.permission)}
                                 was={(savedSets[role.code] || new Set()).has(entry.permission)}
-                                locked={!canManage || !entry.granted}
+                                locked={!canManage || !entry.granted || group.adminOnly}
+                                lockedTitle={group.adminOnly ? t('roles.adminOnly.cell') : undefined}
                                 fixed={Boolean(role.is_fixed)}
                                 error={problemsByRole[role.code]?.errors.get(entry.permission)?.message}
                                 selected={selected?.code === role.code}

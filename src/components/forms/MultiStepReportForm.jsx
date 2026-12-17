@@ -480,11 +480,17 @@ const MultiStepReportForm = ({
         try {
           type = await reportTypesAPI.getReportType(reportTypeId, true, { quiet: true });
           // Only the form is versioned; the type's other settings stay live.
+          // A known version number wins: a form object handed in may be the
+          // type's live form (XPAI-93 AC8), not the one the draft started on.
+          const versionForm =
+            existingReportNumber && pinnedVersion != null
+              ? await reportTypesAPI.getVersion(reportTypeId, pinnedVersion).catch(() => null)
+              : null;
           const pinned = existingReportNumber
-            ? pinnedForm?.sections
-              ? pinnedForm
-              : pinnedVersion != null
-                ? await reportTypesAPI.getVersion(reportTypeId, pinnedVersion).catch(() => null)
+            ? versionForm?.sections
+              ? versionForm
+              : pinnedForm?.sections
+                ? pinnedForm
                 : null
             : null;
           if (pinned?.sections) type = { ...type, sections: pinned.sections };

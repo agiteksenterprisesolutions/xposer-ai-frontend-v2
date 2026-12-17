@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import React, { useState, useEffect } from "react"
 import { Navigate, Outlet, useParams, useLocation } from "react-router-dom"
+import PortalNotFound from "../public/PortalNotFound"
 import PortalFooter from "./PortalFooter"
 import Navbar from "./Navbar"
 import RouteAnnouncer from "./RouteAnnouncer"
@@ -92,9 +93,9 @@ const PublicLayout = ({ requireOrg = false }) => {
     );
   }
 
-  if (orgSlug && orgExists === false) {
-    return <Navigate to="/login" replace />;
-  }
+  // An unknown organization gets the same page as an unknown portal address
+  // (XPAI-226 AC4), not a sign-in form that hints at what exists.
+  const unknownOrganization = Boolean(orgSlug) && orgExists === false;
 
   if (requireOrg) {
     // No slug at all – there's nothing to show
@@ -115,9 +116,9 @@ const PublicLayout = ({ requireOrg = false }) => {
       <Navbar />
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <RouteAnnouncer />
-        <Outlet />
+        {unknownOrganization ? <PortalNotFound /> : <Outlet />}
       </main>
-      {orgSlug && <AIChatWidget />}
+      {orgSlug && !unknownOrganization && <AIChatWidget />}
       <PortalFooter />
     </div>
   )

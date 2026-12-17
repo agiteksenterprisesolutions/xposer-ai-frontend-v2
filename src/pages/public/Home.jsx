@@ -11,6 +11,7 @@ import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import { canSubmitAnonymousReport } from '../../utils/roles';
 import { getHomePath } from '../../utils/navigation';
 import usePortal from '../../hooks/usePortal';
+import PortalNotFound from '../../components/public/PortalNotFound';
 import PortalHeader from '../../components/public/PortalHeader';
 import { useOrgPublic } from '../../hooks/useOrgPublic';
 
@@ -94,20 +95,7 @@ const Home = () => {
 
   // Unknown, switched-off or expired addresses all answer the same 404.
   if (orgSlug && (portalState.status === 'not_found' || portalState.status === 'rate_limited')) {
-    const limited = portalState.status === 'rate_limited';
-    return (
-      <div className="min-h-[70vh] flex items-center justify-center px-6 pt-24">
-        <div className="max-w-md text-center">
-          <h1 className="text-2xl font-bold text-ink mb-3">
-            {limited ? t('portal.rateLimitedTitle') : t('portal.notFoundTitle')}
-          </h1>
-          <p className="text-ink-muted mb-6">{limited ? t('portal.rateLimitedBody') : t('portal.notFoundBody')}</p>
-          {!limited && (
-            <Link to="/" className="font-medium text-link hover:underline">{t('portal.backHome')}</Link>
-          )}
-        </div>
-      </div>
-    );
+    return <PortalNotFound rateLimited={portalState.status === 'rate_limited'} />;
   }
 
   return (

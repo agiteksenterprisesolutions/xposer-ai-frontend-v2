@@ -32,7 +32,7 @@
     "auto": "Auto-generate password",
     "autoHint": "Strongest security (recommended)",
     "custom": "Create my own",
-    "customHint": "Minimum 6 characters",
+    "customHint": "Choose a strong password you'll remember. It must meet every rule below.",
     "placeholder": "Enter password",
     "show": "Show password",
     "hide": "Hide password",
@@ -124,7 +124,6 @@
   },
   "errors": {
     "staffAccount": "You are signed in to a staff account. Log out to file a report.",
-    "passwordTooShort": "Password must be at least 6 characters",
     "initFailed": "Could not start the report. Please try again.",
     "invalidAccessToken": "Your session is no longer valid. Please log in again.",
     "invalidCredentials": "Invalid report credentials.",

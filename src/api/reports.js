@@ -60,7 +60,8 @@ const startReport = async ({ customPassword = null, organizationSlug = null } = 
     return response.data;
   } catch (error) {
     if (isAckOutdated(error)) useReportAckStore.getState().clear();
-    else if (ackHash) apiErrorToast(describeError(error).summary);
+    // A weak chosen password (XPAI-124) is shown under the password field.
+    else if (ackHash && error?.response?.data?.detail?.code !== 'weak_password') apiErrorToast(describeError(error).summary);
     throw error;
   }
 };
@@ -131,11 +132,11 @@ export const reportsAPI = {
     return response.data;
   },
 
-  getProgress: async (reportNumber, password = null, organizationSlug = null) => {
+  getProgress: async (reportNumber, password = null, organizationSlug = null, { quiet = false } = {}) => {
     const params = new URLSearchParams();
     if (password) params.append('password', password);
     if (organizationSlug) params.append('organization_slug', organizationSlug);
-    const response = await api.get(`/reports/${reportNumber}/progress?${params.toString()}`);
+    const response = await api.get(`/reports/${reportNumber}/progress?${params.toString()}`, { skipErrorToast: quiet });
     return response.data;
   },
 

@@ -35,6 +35,8 @@ import DashboardTour from '../../components/tour/DashboardTour';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import { downloadCredentialsFile } from '../../utils/credentials';
 import { saveReportCredentials } from '../../utils/reportSession';
+import PasswordChecklist from '../../components/forms/PasswordChecklist';
+import { REPORT_PASSWORD_MAX, REPORT_PASSWORD_RULES, reportPasswordOk, weakPasswordMessage } from '../../utils/passwordPolicy';
 
 // The two stages this page owns are separate screens with nothing in common,
 // so each is toured (and dismissed) on its own. The multi-step form stage is
@@ -97,6 +99,8 @@ const SubmitAnonymous = () => {
   const [credentials, setCredentials] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState('');
+  // The server's refusal of the chosen password (422 weak_password), shown under the field.
+  const [passwordError, setPasswordError] = useState(null);
   const [useCustomPassword, setUseCustomPassword] = useState(false);
   const tourRef = useRef(null);
   const isDesktop = useIsDesktop();
@@ -141,10 +145,8 @@ const SubmitAnonymous = () => {
       toast.error(t('anonymous.toast.staffSignedIn'));
       return null
     }
-    if (useCustomPassword && password.length < 6) {
-      toast.error(t('anonymous.toast.passwordTooShort'));
-      return;
-    }
+    // The checklist keeps Start disabled until every rule is met (XPAI-124).
+    if (useCustomPassword && !reportPasswordOk(password)) return;
 
     // Every report starts from the "Before you report" page.
     if (!currentAckHash(effectiveOrgSlug)) {
@@ -176,6 +178,11 @@ const SubmitAnonymous = () => {
       if (isAckOutdated(error)) {
         setAckNotice(ackOutdatedMessage(error) || t('beforeYouReport.outdated'));
         setStage('before');
+        return;
+      }
+      const weak = weakPasswordMessage(error);
+      if (weak) {
+        setPasswordError(weak);
         return;
       }
       console.error('Failed to initialize:', error);
@@ -359,6 +366,7 @@ const SubmitAnonymous = () => {
               onChange={() => {
                 setUseCustomPassword(false);
                 setPassword('');
+                setPasswordError(null);
               }}
               title={t('anonymous.init.autoTitle')}
               description={t('anonymous.init.autoDesc')}
@@ -377,14 +385,13 @@ const SubmitAnonymous = () => {
                     label={t('anonymous.init.passwordLabel')}
                     type={showPassword ? 'text' : 'password'}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    maxLength={50}
-                    helperText={
-                      password.length > 0 && password.length < 6
-                        ? t('anonymous.init.moreChars', { count: 6 - password.length })
-                        : t('anonymous.init.minChars')
-                    }
-                    error={undefined}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setPasswordError(null);
+                    }}
+                    maxLength={REPORT_PASSWORD_MAX}
+                    aria-describedby={passwordError ? 'anon-password-rules anon-password-error' : 'anon-password-rules'}
+                    aria-invalid={passwordError ? true : undefined}
                     endAdornment={
                       <button
                         type="button"
@@ -396,6 +403,10 @@ const SubmitAnonymous = () => {
                       </button>
                     }
                   />
+                  <PasswordChecklist id="anon-password-rules" rules={REPORT_PASSWORD_RULES} value={password} className="mt-2" />
+                  {passwordError && (
+                    <p id="anon-password-error" role="alert" className="mt-2 text-xs text-danger-fg">{passwordError}</p>
+                  )}
                 </div>
               )}
             </PasswordOption>
@@ -411,7 +422,7 @@ const SubmitAnonymous = () => {
             data-tour="anon-start"
             onClick={handleInitialize}
             isLoading={isLoading}
-            disabled={isLoading || (useCustomPassword && password.length < 6)}
+            disabled={isLoading || (useCustomPassword && !reportPasswordOk(password))}
             fullWidth
             size="large"
             variant="primary"

@@ -58,7 +58,6 @@
     },
     "toast": {
       "staffSignedIn": "You are signed in to a staff account. Log out to file an anonymous report.",
-      "passwordTooShort": "Password must be at least 6 characters",
       "credentialsCreated": "Credentials created! Now select a report type.",
       "initFailed": "Failed to start the report",
       "selectTypeFailed": "Failed to select report type",
@@ -95,11 +94,8 @@
       "autoTitle": "Auto-generate a secure password (recommended)",
       "autoDesc": "A strong random password will be generated for you",
       "customTitle": "Create your own password",
-      "customDesc": "Minimum 6 characters, maximum 50 characters",
+      "customDesc": "Choose a strong password you'll remember. It must meet every rule below.",
       "passwordLabel": "Password",
-      "moreChars_one": "{{count}} more character needed",
-      "moreChars_other": "{{count}} more characters needed",
-      "minChars": "Minimum 6 characters",
       "saveTitle": "Save your credentials!",
       "saveBody": "You'll get a report number and password. <strong>Save them immediately</strong>: you'll need them to continue and track your report. Nobody can recover them if you lose them, not even us.",
       "start": "Get secure credentials"

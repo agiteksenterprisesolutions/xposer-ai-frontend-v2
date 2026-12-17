@@ -69,7 +69,16 @@ const EditAnonymousDraft = () => {
       setError('');
       try {
         const data = await reportsAPI.trackReport({ report_number: reportNumber, password }, { quiet: true });
-        setReport(data);
+        // The draft keeps the form version it was started on (XPAI-93 AC8).
+        // Tracking may not say which; progress always answers on that version.
+        let version = data?.report_type_version ?? null;
+        if (version == null && data?.report_type_id) {
+          version = await reportsAPI
+            .getProgress(reportNumber, password, orgSlug || data.organization_slug || null, { quiet: true })
+            .then((progress) => progress?.report_type_version ?? progress?.report_type?.version ?? null)
+            .catch(() => null);
+        }
+        setReport(version != null ? { ...data, report_type_version: version } : data);
       } catch (err) {
         console.error('Failed to load draft:', err);
         setPassword('');

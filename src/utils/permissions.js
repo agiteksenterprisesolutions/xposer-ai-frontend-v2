@@ -111,17 +111,17 @@ const PERMISSION_INFO_EN = {
   'message:read_own': 'Read messages on their cases',
   'message:read_internal': 'Read internal notes',
   'user:read_me': 'See their own account',
-  'user:read_all': 'See every account in the organization',
-  'user:create': 'Add users',
-  'user:update': "Edit users and their sign-in method",
+  'user:read_all': 'See all users',
+  'user:create': 'Create users',
+  'user:update': 'Edit users',
   'user:delete': 'Deactivate users',
-  'user:manage_roles': 'Change which role a user has',
-  'user:reset_password': "Reset other people's passwords",
+  'user:manage_roles': 'Assign roles to users',
+  'user:reset_password': "Reset users' passwords",
   'report_type:read': 'See report types',
   'report_type:manage': 'Manage report types',
   'organization:read': 'See organization details',
   'org_hierarchy:read': 'See the reporting hierarchy',
-  'org_hierarchy:manage': 'Edit hierarchy levels, the directory and the HR sync',
+  'org_hierarchy:manage': 'Manage the reporting hierarchy',
   'agent:read': 'See AI agent settings and runs',
   'agent:manage': 'Configure AI agents',
   'agent:kb_read': 'Read the policy knowledge base',
@@ -129,9 +129,13 @@ const PERMISSION_INFO_EN = {
   'voice_profile:read': 'See the voice profile',
   'voice_profile:manage': 'Edit the voice profile',
   'entity:read': 'See legal entities',
-  'entity:manage': 'Add and edit legal entities',
-  'role:manage': 'Create and edit roles — including their own',
+  'entity:manage': 'Manage legal entities',
+  'role:manage': 'Manage roles',
   'system:stats': 'See organization statistics',
+  'portal:manage': 'Manage the reporter portal',
+  'routing:manage': 'Manage routing rules',
+  'sso:manage': 'Manage reporter sign-in',
+  'tenant:manage': 'Manage tenant settings',
 };
 
 /** A line under a permission whose label alone doesn't say what it changes. */
@@ -187,7 +191,9 @@ const catalogLabels = new Map();
 
 /** Remembers each permission's label from a permission catalog response. */
 export const rememberCatalogLabels = (catalog) => {
-  for (const group of catalog?.groups || []) {
+  // The admin-only block (XPAI-18) is listed outside `groups`.
+  const groups = [...(catalog?.groups || []), ...(catalog?.admin_only ? [catalog.admin_only] : [])];
+  for (const group of groups) {
     for (const entry of group.permissions || []) {
       if (entry?.permission && entry.label) catalogLabels.set(entry.permission, entry.label);
     }

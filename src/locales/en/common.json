@@ -122,14 +122,19 @@
       "upper": "An uppercase letter",
       "lower": "A lowercase letter",
       "number": "A number",
-      "symbol": "A symbol, like ! or #"
+      "symbol": "A symbol, like ! or #",
+      "lengthRange": "{{min}} to {{max}} characters",
+      "symbolFrom": "A symbol, one of:"
     },
     "errors": {
       "currentRequired": "Enter your current password",
       "policy": "The new password doesn't meet every rule below",
       "mismatch": "The passwords don’t match",
-      "sameAsCurrent": "Choose a password different from the current one"
-    }
+      "sameAsCurrent": "Choose a password different from the current one",
+      "weak": "Your password needs 8 to 128 characters, with at least one small letter, one capital letter, one number and one symbol."
+    },
+    "ruleMet": "done",
+    "ruleNotMet": "not yet"
   },
   "social": {
     "divider": "or continue with",
