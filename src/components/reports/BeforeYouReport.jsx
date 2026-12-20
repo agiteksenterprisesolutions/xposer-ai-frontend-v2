@@ -16,11 +16,20 @@
 //
 // `notice` is shown above the page, e.g. after a 409 ack_outdated ("the page
 // changed, please read it again"). `compact` fits the chat panel.
+//
+// The AI notice (XPAI-143) is written here from the page's `ai` facts:
+// features in use, where processing happens and whether reports train models
+// (a line is left out while its fact is null). The `ai` block is part of
+// content_hash. When `plain_form_available`, the reporter picks between
+// continuing with AI and the form without AI; the choice goes into the ack
+// store and from there onto POST /reports/init (ai_opt_out), and
+// onContinue(hash, { aiOptOut }) tells the host which way to go.
 import { useCallback, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   BookOpen,
+  Bot,
   ClipboardCheck,
   Info,
   Lock,
@@ -65,10 +74,13 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
     if (slug) load();
   }, [slug, load, notice]);
 
-  const handleContinue = () => {
+  const ai = page?.ai && typeof page.ai === 'object' ? page.ai : null;
+  const offerPlainForm = Boolean(ai?.plain_form_available);
+
+  const handleContinue = (aiOptOut = false) => {
     if (!ticked || !page?.content_hash) return;
-    acknowledge(page.content_hash, slug);
-    onContinue?.(page.content_hash);
+    acknowledge(page.content_hash, slug, { aiOptOut });
+    onContinue?.(page.content_hash, { aiOptOut });
   };
 
   const sectionGap = compact ? 'gap-4' : 'gap-6';
@@ -135,6 +147,8 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
             })}
           </ol>
 
+          {ai && <AiNotice ai={ai} compact={compact} />}
+
           <div className="flex flex-col gap-4 border-t border-line pt-4">
             <label htmlFor={checkboxId} className="flex cursor-pointer items-start gap-3 text-sm font-medium text-ink">
               <input
@@ -152,13 +166,50 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
                   {t('common:actions.back')}
                 </Button>
               )}
-              <Button onClick={handleContinue} disabled={!ticked} fullWidth={compact}>
-                {t('beforeYouReport.continue')}
+              {offerPlainForm && (
+                <Button variant="secondary" onClick={() => handleContinue(true)} disabled={!ticked} fullWidth={compact}>
+                  {t('beforeYouReport.ai.withoutAi')}
+                </Button>
+              )}
+              <Button onClick={() => handleContinue(false)} disabled={!ticked} fullWidth={compact}>
+                {offerPlainForm ? t(compact ? 'beforeYouReport.ai.withAssistant' : 'beforeYouReport.ai.withAi') : t('beforeYouReport.continue')}
               </Button>
             </div>
           </div>
         </>
       )}
+    </section>
+  );
+};
+
+/** The AI notice, from the page's facts; a null fact is left out. */
+const AiNotice = ({ ai, compact }) => {
+  const { t } = useTranslation('submit');
+  const features = Array.isArray(ai.features) ? ai.features : [];
+  const lines = [
+    ...features.map((f) => t(`beforeYouReport.ai.feature.${f}`, { defaultValue: '' })).filter(Boolean),
+    ai.processing_location ? t('beforeYouReport.ai.location', { location: ai.processing_location }) : null,
+    ai.trains_on_your_data === false ? t('beforeYouReport.ai.noTraining') : null,
+    ai.trains_on_your_data === true ? t('beforeYouReport.ai.training') : null,
+    ai.plain_form_available ? t('beforeYouReport.ai.plainForm') : null,
+  ].filter(Boolean);
+  if (!lines.length) return null;
+  return (
+    <section
+      aria-labelledby="byr-ai-title"
+      className={`flex gap-3 rounded-xl border border-info-line bg-info-soft ${compact ? 'p-3' : 'p-4'}`}
+    >
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface text-info-fg">
+        <Bot className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 id="byr-ai-title" className="font-semibold text-ink">{t('beforeYouReport.ai.title')}</h3>
+        <ul className="mt-2 flex list-disc flex-col gap-1.5 ps-5 text-sm text-ink-secondary leading-relaxed marker:text-ink-subtle">
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 };

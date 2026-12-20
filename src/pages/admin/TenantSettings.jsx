@@ -11,6 +11,9 @@
 // PACK_HISTORY.md §2): they're changed from a date in the pack history below,
 // never in the form. The platform only picks the first jurisdiction pack when
 // the tenant is created.
+//
+// The test link (XPAI-213) is on this page too: reports filed through it are
+// test cases, left out of every statistic.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock, Save } from 'lucide-react';
@@ -23,8 +26,10 @@ import { tenantSettingsAPI } from '../../api/entities';
 import { useRegionPacks } from '../../hooks/useRegionPacks';
 import { describeError } from '../../utils/errors';
 import useSEO from '../../hooks/useSEO';
-import { CURRENCIES, CURRENCY_PATTERN, Field, inputClass } from '../../components/entities/formParts';
+import { CURRENCIES, CURRENCY_PATTERN, Field, inputClass, packMinimumMessage } from '../../components/entities/formParts';
 import PackHistory from '../../components/entities/PackHistory';
+import TestLinkCard from '../../components/entities/TestLinkCard';
+import { useAuthStore } from '../../store/authStore';
 
 const FIELDS = ['default_language', 'default_currency', 'default_retention_years'];
 
@@ -43,6 +48,7 @@ const TenantSettings = () => {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const orgSlug = useAuthStore((s) => s.user?.organization_slug);
   const region = settings?.platform?.region || null;
   const { packs } = useRegionPacks(region, { enabled: Boolean(settings) });
 
@@ -97,6 +103,10 @@ const TenantSettings = () => {
       const field = problems?.[0]?.field?.split('.').pop();
       const code = err?.response?.data?.detail?.code || problems?.[0]?.code;
       if (code === 'use_pack_assignments') setServerError(t('history.errors.usePackHistory'));
+      // Retention below the jurisdiction pack's minimum (XPAI-203).
+      else if (code === 'below_pack_minimum') {
+        setErrors((e) => ({ ...e, default_retention_years: packMinimumMessage(t, err?.response?.data?.detail, summary) }));
+      }
       else if (field && FIELDS.includes(field)) setErrors((e) => ({ ...e, [field]: problems[0].message || summary }));
       else setServerError(summary);
     } finally {
@@ -199,6 +209,8 @@ const TenantSettings = () => {
               <PackHistory scope={null} canChange packs={packs} onChanged={() => tenantSettingsAPI.get().then(setSettings).catch(() => {})} />
             </Card.Content>
           </Card>
+
+          <TestLinkCard orgSlug={orgSlug} />
 
           <Card>
             <Card.Header>

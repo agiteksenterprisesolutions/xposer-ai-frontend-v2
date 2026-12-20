@@ -133,8 +133,8 @@ export const CAPABILITY_INFO = Object.fromEntries(
   [
     'message_reporter',
     'internal_note',
+    // Since XPAI-141 an agent may only suggest a priority; assigning was removed.
     'update_report',
-    'assign_report',
     // Filenames, sizes and types are part of the report and visible to any
     // agent that can read it; this gates downloading the file contents.
     'read_attachments',

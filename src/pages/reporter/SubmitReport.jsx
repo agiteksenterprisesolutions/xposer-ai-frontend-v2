@@ -18,7 +18,7 @@ import { normalizeListResponse } from '../../utils/pagination';
 import ReportTypePicker from '../../components/forms/ReportTypePicker';
 import { useDeflectionExits } from '../../hooks/useDeflectionExits';
 import BeforeYouReport from '../../components/reports/BeforeYouReport';
-import { currentAckHash } from '../../store/reportAckStore';
+import { currentAckHash, currentAiOptOut } from '../../store/reportAckStore';
 
 const SubmitReport = () => {
   const { t } = useTranslation('submit');
@@ -31,7 +31,9 @@ const SubmitReport = () => {
   const navigate = useNavigate();
   // 'beforeYouReport' (XPAI-114) → 'typeSelection' → 'multiStepForm'. Every
   // report starts by reading "Before you report".
-  const [stage, setStage] = useState('beforeYouReport');
+  // Arriving from the assistant with the form without AI chosen (XPAI-143):
+  // the page was just read, so go straight on.
+  const [stage, setStage] = useState(() => (currentAiOptOut(user?.organization_slug) ? 'typeSelection' : 'beforeYouReport'));
   // Set when the server refused a stale acknowledgement (409 ack_outdated).
   const [ackNotice, setAckNotice] = useState(null);
   const [reportTypes, setReportTypes] = useState([]);

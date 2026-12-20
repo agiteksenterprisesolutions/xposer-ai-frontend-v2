@@ -63,6 +63,14 @@ export const tenantSettingsAPI = {
   get: async () => (await api.get('/tenant-settings/', { skipErrorToast: true })).data,
   /** Send only what changes. */
   update: async (body) => (await api.put('/tenant-settings/', body, { skipErrorToast: true })).data,
+  /**
+   * The tenant's test link token (XPAI-213), made the first time it is asked
+   * for: { token, created_at }. The link is /<slug>?test=<token>; reports
+   * filed through it are test cases, left out of every statistic.
+   */
+  getTestLink: async () => (await api.get('/tenant-settings/test-link', { skipErrorToast: true })).data,
+  /** A new token; links with the old one stop working. Audited. */
+  rotateTestLink: async () => (await api.post('/tenant-settings/test-link/rotate', null, { skipErrorToast: true })).data,
 };
 
 /**

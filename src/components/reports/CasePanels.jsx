@@ -7,12 +7,13 @@
 //   DeadlinesCard  acknowledge / triage, and "Mark as acknowledged"
 //   RecordsCard    when the content is deleted, the legal hold, and the
 //                  jurisdiction pack the case was filed under
+//   TestCaseCard   a test case and why; "Mark as test case" (XPAI-213)
 //   DisposedCase   the read-only page once retention has destroyed the content
 //
 // Nothing here works out a deadline or a deletion date; the server sends both
 // and these display them.
 import { useState } from 'react';
-import { ArrowLeft, Archive, CalendarClock, CheckCircle2, Gavel, Info, Landmark, Mic } from 'lucide-react';
+import { ArrowLeft, Archive, CalendarClock, CheckCircle2, FlaskConical, Gavel, Info, Landmark, Mic } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
@@ -21,7 +22,8 @@ import Button from '../ui/Button';
 import { Textarea } from '../ui/Input';
 import { StatusBadge } from '../ui/Badge';
 import { reportsAPI } from '../../api';
-import { errorSummary } from '../../utils/errors';
+import { describeError, errorSummary } from '../../utils/errors';
+import { parseServerDate } from '../../utils/formatters';
 import { SLA_CLOCKS, SlaBadge, TierBadge, formatWhen, slaClock } from './CaseGovernance';
 
 // ─── Notices above the case ──────────────────────────────────────────────
@@ -339,6 +341,157 @@ export const RecordsCard = ({ report, canHold, onUpdated }) => {
                 onClick={() => {
                   setAsking(false);
                   setReason('');
+                }}
+                disabled={busy}
+              >
+                {t('common:actions.cancel')}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Card.Content>
+    </Card>
+  );
+};
+
+// ─── Test cases (XPAI-213) ───────────────────────────────────────────────
+
+const TEST_REASON_MIN = 3;
+const TEST_REASON_MAX = 500;
+const TEST_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** Still inside the 24 hours after submission in which a case may be marked. */
+const inTestWindow = (report, now = Date.now()) => {
+  const submitted = parseServerDate(report?.submitted_at);
+  return Boolean(submitted) && now - submitted.getTime() < TEST_WINDOW_MS;
+};
+
+/**
+ * Props:
+ *   report          – the case
+ *   canMark         – tenant:manage (POST /reports/{id}/mark-test)
+ *   onUpdated()     – after marking; the page re-reads the case
+ *
+ * A test case says how it became one (the test link, or an admin's mark with
+ * who, when and why). Marking needs a reason, is allowed only within 24 hours
+ * of submission and can't be undone, so the form says so before it's sent.
+ */
+export const TestCaseCard = ({ report, canMark, onUpdated }) => {
+  const { t } = useTranslation('cases');
+  const [asking, setAsking] = useState(false);
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const isTest = Boolean(report?.is_test);
+  const canOffer = canMark && !isTest && inTestWindow(report);
+  if (!isTest && !canOffer) return null;
+
+  const mark = async () => {
+    const why = reason.trim();
+    if (why.length < TEST_REASON_MIN) {
+      setError(t('testCase.reasonShort', { count: TEST_REASON_MIN }));
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await reportsAPI.markTest(report.id, why);
+      toast.success(t('testCase.marked'));
+      setAsking(false);
+      setReason('');
+      onUpdated?.();
+    } catch (err) {
+      const { code, summary } = describeError(err);
+      const known = ['test_window_closed', 'already_test'].includes(code) ? t(`testCase.errors.${code}`) : null;
+      setError(known || summary);
+      if (code === 'already_test') onUpdated?.();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const markedBy = typeof report.test_marked_by === 'object' ? report.test_marked_by?.name : null;
+  const markedAt = report.test_marked_at ? formatDay(report.test_marked_at) : null;
+  const rows = [];
+  if (isTest && report.test_source !== 'test_link') {
+    if (markedBy || markedAt) {
+      rows.push([
+        t('testCase.markedLabel'),
+        markedBy && markedAt ? t('records.byOn', { name: markedBy, date: markedAt }) : markedBy ? t('records.by', { name: markedBy }) : markedAt,
+      ]);
+    }
+    if (report.test_reason) rows.push([t('records.reason'), report.test_reason]);
+  }
+
+  return (
+    <Card>
+      <Card.Header>
+        <Card.Title className="flex items-center gap-2">
+          <FlaskConical className="h-4 w-4 text-accent-fg" aria-hidden="true" />
+          {t('testCase.title')}
+        </Card.Title>
+      </Card.Header>
+      <Card.Content className="space-y-3">
+        {isTest ? (
+          <>
+            <p className="text-sm font-medium text-ink">
+              {report.test_source === 'test_link' ? t('testCase.fromLink') : t('testCase.fromMark')}
+            </p>
+            <p className="text-xs text-ink-muted">{t('testCase.notCounted')}</p>
+            {rows.length > 0 && (
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-t border-line-subtle pt-3 text-xs">
+                {rows.map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-ink-muted">{label}</dt>
+                    <dd className="text-ink-secondary" dir="auto">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-ink-secondary">{t('testCase.offer')}</p>
+        )}
+        {canOffer && !asking && (
+          <Button variant="secondary" size="small" startIcon={FlaskConical} onClick={() => setAsking(true)} fullWidth>
+            {t('testCase.mark')}
+          </Button>
+        )}
+        {canOffer && asking && (
+          <form
+            className="space-y-2 border-t border-line-subtle pt-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              mark();
+            }}
+          >
+            <Textarea
+              label={t('testCase.reason')}
+              value={reason}
+              onChange={(event) => {
+                setReason(event.target.value.slice(0, TEST_REASON_MAX));
+                setError(null);
+              }}
+              maxLength={TEST_REASON_MAX}
+              rows={3}
+              required
+              error={error}
+              helperText={error ? undefined : t('testCase.finalHint')}
+              dir="auto"
+              autoFocus
+            />
+            <div className="flex gap-2">
+              <Button type="submit" size="small" startIcon={FlaskConical} isLoading={busy} className="flex-1">
+                {t('testCase.mark')}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="small"
+                onClick={() => {
+                  setAsking(false);
+                  setReason('');
+                  setError(null);
                 }}
                 disabled={busy}
               >

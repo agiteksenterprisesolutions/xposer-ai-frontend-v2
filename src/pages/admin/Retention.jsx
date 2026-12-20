@@ -1,21 +1,27 @@
 // src/pages/admin/Retention.jsx
 //
-// Retention review (XPAI-169; LEGAL_HOLD.md §2–3). Needs report:manage, and
-// both calls count or list only the cases the caller can open.
+// Retention review (XPAI-169, XPAI-203; LEGAL_HOLD.md §2–3,
+// RETENTION_REVIEW.md). Every call counts or lists only the cases the caller
+// can open. Nothing is ever deleted automatically: the hourly sweep only
+// flags expired cases, and a person decides.
 //
-//   Summary  GET /reports/retention/summary: closed, not yet disposed cases
-//            per entity: due (the next sweep disposes of them), held (kept
+//   Due      GET /reports/retention/due (retention:review): cases waiting for
+//            a decision: anonymise, delete or extend (RetentionDecisionModal).
+
+//   Summary  GET /reports/retention/summary (report:manage): closed, not yet
+//            disposed cases per entity: due (waiting for a decision), held (kept
 //            past their date by a legal hold), waiting (date not reached),
 //            kept forever (retention 0). Tenant-level cases (entity_code
 //            null) come last.
-//   Held     GET /reports/retention/held: the cases behind `held`, oldest
-//            retention date first, with who placed the hold and why. Lifting
-//            a hold (on the case page) drops the case from this list, and the
-//            next sweep disposes of it.
+//   Held     GET /reports/retention/held (report:manage): the cases behind
+//            `held`, oldest retention date first, with who placed the hold and
+//            why. Lifting a hold (on the case page) moves the case to Due on
+//            the next sweep.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Archive, Gavel } from 'lucide-react';
+import { Archive, ClipboardCheck, Gavel } from 'lucide-react';
+import { toast } from 'react-toastify';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Alert from '../../components/ui/Alert';
@@ -29,6 +35,9 @@ import { useAuthStore } from '../../store/authStore';
 import { casePath } from '../../utils/navigation';
 import { errorSummary } from '../../utils/errors';
 import { formatWhen } from '../../components/reports/CaseGovernance';
+import RetentionDecisionModal from '../../components/reports/RetentionDecisionModal';
+import { useCan } from '../../hooks/useCan';
+import { PERM } from '../../utils/permissions';
 
 const COUNTS = ['due', 'held', 'waiting', 'kept_forever'];
 const day = (value) => (value ? formatWhen(value, { time: false }) : '—');
@@ -38,13 +47,19 @@ const Retention = () => {
   useSEO({ title: t('retention.title'), noIndex: true });
   const orgSlug = useAuthStore((state) => state.user?.organization_slug);
 
+  const can = useCan();
+  const canManage = can(PERM.reportManage);
+  const canReview = can(PERM.retentionReview);
+  const tabs = [...(canReview ? ['due'] : []), ...(canManage ? ['summary', 'held'] : [])];
+  const homeTab = tabs[0] || 'summary';
+
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get('tab') === 'held' ? 'held' : 'summary';
+  const tab = tabs.includes(searchParams.get('tab')) ? searchParams.get('tab') : homeTab;
   const setTab = (value) =>
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (value === 'summary') next.delete('tab');
+        if (value === homeTab) next.delete('tab');
         else next.set('tab', value);
         return next;
       },
@@ -53,6 +68,8 @@ const Retention = () => {
 
   const [summary, setSummary] = useState(null);
   const [held, setHeld] = useState(null);
+  const [due, setDue] = useState(null);
+  const [deciding, setDeciding] = useState(null); // the due case being decided
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [entities, setEntities] = useState([]);
@@ -61,15 +78,21 @@ const Retention = () => {
     setLoading(true);
     setError(null);
     try {
-      const [s, h] = await Promise.all([reportsAPI.retentionSummary(), reportsAPI.retentionHeld()]);
+      const none = Promise.resolve(null);
+      const [s, h, d] = await Promise.all([
+        canManage ? reportsAPI.retentionSummary() : none,
+        canManage ? reportsAPI.retentionHeld() : none,
+        canReview ? reportsAPI.retentionDue() : none,
+      ]);
       setSummary(s);
       setHeld(h);
+      setDue(d);
     } catch (err) {
       setError(errorSummary(err));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [canManage, canReview]);
 
   useEffect(() => {
     load();
@@ -84,6 +107,14 @@ const Retention = () => {
     const names = new Map(entities.map((e) => [e.code, localized(e.name)]));
     return (code) => (code ? names.get(code) || code : t('retention.tenantLevel'));
   }, [entities, t]);
+
+  const decided = (item, action) => {
+    setDeciding(null);
+    setDue((list) => (list || []).filter((d) => d.id !== item.id));
+    toast.success(t(`retention.decide.done.${action}`, { number: item.report_number || item.id }));
+    // The counts move too.
+    if (canManage) reportsAPI.retentionSummary().then(setSummary).catch(() => {});
+  };
 
   const rows = summary?.entities || [];
   const totals = summary?.totals || {};
@@ -109,12 +140,95 @@ const Retention = () => {
 
       <Tabs value={tab} onChange={setTab}>
         <Tabs.List className="mb-5">
-          <Tabs.Trigger value="summary">{t('retention.tabs.summary')}</Tabs.Trigger>
-          <Tabs.Trigger value="held">
-            {t('retention.tabs.held')}
-            {held && ` (${held.length})`}
-          </Tabs.Trigger>
+          {canReview && (
+            <Tabs.Trigger value="due">
+              {t('retention.tabs.due')}
+              {due && ` (${due.length})`}
+            </Tabs.Trigger>
+          )}
+          {canManage && <Tabs.Trigger value="summary">{t('retention.tabs.summary')}</Tabs.Trigger>}
+          {canManage && (
+            <Tabs.Trigger value="held">
+              {t('retention.tabs.held')}
+              {held && ` (${held.length})`}
+            </Tabs.Trigger>
+          )}
         </Tabs.List>
+
+        {canReview && (
+          <Tabs.Content value="due">
+            <p className="mb-4 max-w-3xl text-sm text-ink-muted">{t('retention.dueIntro')}</p>
+            <Card padding="none">
+              <Table>
+                <Table.Header>
+                  <Table.Row hover={false}>
+                    <Table.Head>{t('retention.cols.case')}</Table.Head>
+                    <Table.Head>{t('retention.cols.entity')}</Table.Head>
+                    <Table.Head>{t('retention.cols.closed')}</Table.Head>
+                    <Table.Head>{t('retention.cols.retainUntil')}</Table.Head>
+                    <Table.Head>{t('retention.cols.rule')}</Table.Head>
+                    <Table.Head className="text-end">{t('retention.cols.decision')}</Table.Head>
+                  </Table.Row>
+                </Table.Header>
+                <Table.Body>
+                  {loading && !due ? (
+                    <TableLoading colSpan={6} rows={3} />
+                  ) : !due || due.length === 0 ? (
+                    <Table.Empty message={t('retention.noneDue')} description={t('retention.noneDueBody')} icon={ClipboardCheck} />
+                  ) : (
+                    due.map((item) => (
+                      <Table.Row key={item.id} hover={false}>
+                        <Table.Cell>
+                          <Link to={casePath(orgSlug, item.id)} className="font-mono text-sm font-semibold text-link hover:underline">
+                            {item.report_number || item.id}
+                          </Link>
+                        </Table.Cell>
+                        <Table.Cell>
+                          <span className="text-sm text-ink-secondary" dir="auto">{entityName(item.entity_code)}</span>
+                        </Table.Cell>
+                        <Table.Cell>
+                          <span className="whitespace-nowrap text-sm text-ink-secondary">{day(item.closed_at)}</span>
+                        </Table.Cell>
+                        <Table.Cell>
+                          <span className="block whitespace-nowrap text-sm text-ink-secondary">{day(item.retain_until)}</span>
+                          {item.days_past_retention > 0 && (
+                            <span className="block text-xs font-medium text-warning-fg">
+                              {t('retention.daysPast', { count: item.days_past_retention })}
+                            </span>
+                          )}
+                        </Table.Cell>
+                        <Table.Cell>
+                          {item.retention_years != null && (
+                            <span className="block text-sm text-ink-secondary">{t('retention.keptYears', { count: item.retention_years })}</span>
+                          )}
+                          {item.pack_code && (
+                            <span className="block text-xs text-ink-muted">
+                              <span className="font-mono" dir="ltr">{item.pack_code}</span>
+                              {item.pack_minimum_years != null && ` · ${t('retention.packMin', { count: item.pack_minimum_years })}`}
+                            </span>
+                          )}
+                          {item.previous_decisions?.length > 0 && (
+                            <PreviousDecisions t={t} decisions={item.previous_decisions} />
+                          )}
+                        </Table.Cell>
+                        <Table.Cell className="text-end">
+                          <Button
+                            size="small"
+                            onClick={() => setDeciding(item)}
+                            aria-label={t('retention.decideFor', { number: item.report_number || item.id })}
+                          >
+                            {t('retention.decideButton')}
+                          </Button>
+                        </Table.Cell>
+                      </Table.Row>
+                    ))
+                  )}
+                </Table.Body>
+              </Table>
+            </Card>
+            <RetentionDecisionModal item={deciding} onClose={() => setDeciding(null)} onDecided={decided} />
+          </Tabs.Content>
+        )}
 
         <Tabs.Content value="summary">
           <Card padding="none">
@@ -248,5 +362,28 @@ const Retention = () => {
     </div>
   );
 };
+
+/** Earlier extensions of a due case: who, when, until when and why. */
+const PreviousDecisions = ({ t, decisions }) => (
+  <details className="mt-1 text-xs">
+    <summary className="cursor-pointer text-link">{t('retention.previous', { count: decisions.length })}</summary>
+    <ul className="mt-1 space-y-1">
+      {decisions.map((d, i) => (
+        <li key={i} className="text-ink-muted">
+          {t('retention.previousLine', {
+            name: d.by?.name || t('retention.placedUnknown'),
+            date: day(d.at),
+            until: day(d.retain_until),
+          })}
+          {d.reason && (
+            <span className="block text-ink-secondary" dir="auto">
+              {d.reason}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </details>
+);
 
 export default Retention;

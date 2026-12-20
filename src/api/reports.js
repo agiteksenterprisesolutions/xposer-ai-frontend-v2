@@ -1,7 +1,7 @@
 import api from './axios';
 import i18n from '../i18n';
-import { currentAckHash, useReportAckStore } from '../store/reportAckStore';
-import { currentPortalPath } from '../store/portalStore';
+import { currentAckHash, currentAiOptOut, useReportAckStore } from '../store/reportAckStore';
+import { currentPortalPath, currentTestToken, isTestLinkRefused, usePortalStore } from '../store/portalStore';
 import { apiErrorToast } from '../utils/toastGuard';
 import { describeError, lockedMessage, reporterLockout } from '../utils/errors';
 
@@ -31,6 +31,11 @@ const STAFF_ONLY_REPORT_FIELDS = [
   'escalated_to_member_id',
   'escalated_reason',
   'coi_bypass_applied',
+  'is_test',
+  'test_source',
+  'test_marked_by',
+  'test_marked_at',
+  'test_reason',
 ];
 
 /** A report as a reporter may see it. */
@@ -48,17 +53,26 @@ const startReport = async ({ customPassword = null, organizationSlug = null } = 
   if (organizationSlug) requestData.organization_slug = organizationSlug;
   const ackHash = currentAckHash(organizationSlug);
   if (ackHash) requestData.ack_content_hash = ackHash;
+  // The reporter chose the form without AI (XPAI-143): final for this report.
+  if (currentAiOptOut(organizationSlug)) requestData.ai_opt_out = true;
   // The portal address the reporter came in through files the report under
   // that tenant and entity (XPAI-226). 403 portal_mismatch for a signed-in
   // reporter of another tenant; 404 for an unknown address.
   const portalPath = currentPortalPath(organizationSlug);
   if (portalPath) requestData.portal_path = portalPath;
+  // Came in through the tenant's test link: the report is a test case (XPAI-213).
+  const testToken = currentTestToken(organizationSlug);
+  if (testToken) requestData.test_token = testToken;
   try {
     // A stale acknowledgement is answered on the page itself, not by a toast.
     const response = await api.post('/reports/init', requestData, { skipErrorToast: Boolean(ackHash) });
     if (ackHash) useReportAckStore.getState().clear();
     return response.data;
   } catch (error) {
+    // A replaced or foreign test link: leave test mode, so the next try is
+    // neither refused again nor quietly filed as a real case without notice
+    // (the toast says why).
+    if (isTestLinkRefused(error)) usePortalStore.getState().clearTest();
     if (isAckOutdated(error)) useReportAckStore.getState().clear();
     // A weak chosen password (XPAI-124) is shown under the password field.
     else if (ackHash && error?.response?.data?.detail?.code !== 'weak_password') apiErrorToast(describeError(error).summary);
@@ -316,11 +330,94 @@ export const reportsAPI = {
   },
 
   /**
+   * Who is kept off a case (XPAI-153), report:exclude: { manual: [{ user_id,
+   * name, reason, excluded_by, excluded_at }], automatic: [{ user_id, name,
+   * reason: subject | possible_subject | direct_report, of_member_id }],
+   * possible_conflicts: [{ user_id, name, … }], oversight_gap }.
+   *
+   * exclude: reason 3–500, required. The person loses the case on their next
+   * request and is never told; an excluded assignee is replaced. Returns the
+   * same shape plus `reassigned`, `assigned_to`. 404 user_not_found, 400
+   * exclude_reporter, 409 already_excluded.
+   *
+   * lift: reason required (sent as the DELETE body). 404 not_excluded;
+   * `still_excluded: true` when the case is also about them.
+   */
+  getExclusions: async (id) => (await api.get(`/reports/${id}/exclusions`, { skipErrorToast: true })).data,
+  exclude: async (id, { userId, reason }) =>
+    (await api.post(`/reports/${id}/exclusions`, { user_id: userId, reason }, { skipErrorToast: true })).data,
+  liftExclusion: async (id, { userId, reason }) =>
+    (await api.delete(`/reports/${id}/exclusions/${encodeURIComponent(userId)}`, { data: { reason }, skipErrorToast: true })).data,
+
+  /**
+   * Linked cases (XPAI-167). list: message:read_internal; both directions,
+   * newest first: [{ id, type, direction: 'outgoing' | 'incoming', label,
+   * case: { id, report_number, title, status }, reason, source, created_by:
+   * { id, name }, created_at }]. A link to a case the caller can't open is
+   * left out entirely.
+   *
+   * add / remove: report:manage and access to both cases. `to` is the other
+   * case's id or report number; `type` related | duplicate_of |
+   * retaliation_of, read "this case is a duplicate of / retaliation for
+   * `to`". 422 self_link; 409 link_exists, already_duplicate,
+   * duplicate_of_duplicate, has_duplicates; 404 the other case. remove
+   * returns the remaining links.
+   */
+  listLinks: async (id) => {
+    const response = await api.get(`/reports/${id}/links`, { skipErrorToast: true });
+    return Array.isArray(response.data) ? response.data : response.data?.items || [];
+  },
+  addLink: async (id, { to, type, reason }) => {
+    const body = { to_report_id: to, type, ...(reason ? { reason } : {}) };
+    const response = await api.post(`/reports/${id}/links`, body, { skipErrorToast: true });
+    return response.data;
+  },
+  removeLink: async (id, linkId) => {
+    const response = await api.delete(`/reports/${id}/links/${encodeURIComponent(linkId)}`, { skipErrorToast: true });
+    return Array.isArray(response.data) ? response.data : response.data?.items || null;
+  },
+
+  /**
+   * Mark a case as a test case (XPAI-213): tenant:manage, within 24 hours of
+   * submission, final. `reason` 3–500 characters. 409 test_window_closed,
+   * already_test.
+   */
+  markTest: async (id, reason) => {
+    const response = await api.post(`/reports/${id}/mark-test`, { reason }, { skipErrorToast: true });
+    return response.data;
+  },
+
+  /**
+   * Closed cases due for a retention decision (XPAI-203), retention:review,
+   * oldest retention date first: [{ id, report_number, entity_code,
+   * closed_at, retain_until, days_past_retention, retention_years, pack_code,
+   * pack_minimum_years, flagged_at, previous_decisions: [{ action, reason,
+   * by: { id, name }, at, retain_until, previous_retain_until }] }].
+   *
    * Closed cases past their retention date kept only by a legal hold, oldest
    * date first (report:manage; only cases the caller can open): [{ id,
    * report_number, entity_code, closed_at, retain_until, days_past_retention,
    * hold_set_by {id, name} | null, hold_set_at, hold_reason }].
    */
+  retentionDue: async () => {
+    const response = await api.get('/reports/retention/due', { skipErrorToast: true });
+    return Array.isArray(response.data) ? response.data : response.data?.items || [];
+  },
+
+  /**
+   * A reviewer's decision on a case due for retention review (XPAI-203),
+   * retention:review: { action: delete | anonymise | extend, reason (3–2000),
+   * retain_until (ISO, future; extend only) }. 409 legal_hold,
+   * not_due_for_review, disposed, decision_changed; 422
+   * retain_until_required, retain_until_in_past; 503 disposal_failed
+   * (nothing changed).
+   */
+  retentionDecision: async (id, { action, reason, retainUntil }) => {
+    const body = { action, reason, ...(action === 'extend' ? { retain_until: retainUntil } : {}) };
+    const response = await api.post(`/reports/${id}/retention/decision`, body, { skipErrorToast: true });
+    return response.data;
+  },
+
   retentionHeld: async () => {
     const response = await api.get('/reports/retention/held', { skipErrorToast: true });
     return Array.isArray(response.data) ? response.data : [];

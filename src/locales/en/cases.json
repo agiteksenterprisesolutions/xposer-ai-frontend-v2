@@ -84,7 +84,7 @@
     "holdPlaced": "Legal hold placed.",
     "holdLifted": "Legal hold lifted.",
     "onHold": "Legal hold: content will not be deleted.",
-    "deletedOn": "Content will be deleted on {{date}}.",
+    "deletedOn": "Retention ends on {{date}}. The case then goes to a reviewer, who decides whether it is deleted.",
     "noRetention": "This report type sets no retention period, so the content is kept.",
     "noDate": "No deletion date is set yet.",
     "title": "Records",
@@ -326,7 +326,13 @@
     "emptyHint": "Try adjusting your filters.",
     "anonymous": "Anonymous",
     "flagFilter": "Filter by flag",
-    "flagPlaceholder": "Any flag"
+    "flagPlaceholder": "Any flag",
+    "testFilter": {
+      "label": "Test cases",
+      "any": "Real and test cases",
+      "true": "Test cases only",
+      "false": "Real cases only"
+    }
   },
   "myCases": {
     "col": {
@@ -395,18 +401,21 @@
   },
   "retention": {
     "title": "Retention",
-    "subtitle": "Closed cases are disposed of (their content destroyed) once their retention date passes, unless they're on legal hold. This shows where each entity's closed cases stand, and which cases a hold is keeping past their date.",
+    "subtitle": "When a closed case's retention date passes, it waits here for a reviewer to decide: anonymise it, delete it or keep it longer. Nothing is deleted automatically, and cases on legal hold are kept.",
     "loadError": "Couldn't load retention",
     "tabs": {
       "summary": "By entity",
-      "held": "Kept by a legal hold"
+      "held": "Kept by a legal hold",
+      "due": "Due for review"
     },
     "cols": {
       "entity": "Entity",
       "case": "Case",
       "closed": "Closed",
       "retainUntil": "Retention date",
-      "hold": "Hold placed by · reason"
+      "hold": "Hold placed by · reason",
+      "rule": "Retention rule",
+      "decision": "Decision"
     },
     "counts": {
       "due": "Due",
@@ -415,7 +424,7 @@
       "kept_forever": "Kept forever"
     },
     "meaning": {
-      "due": "past the retention date; the next sweep disposes of them.",
+      "due": "past the retention date, waiting for a reviewer's decision.",
       "held": "past the retention date, kept by a legal hold.",
       "waiting": "closed; the retention date hasn't come yet.",
       "kept_forever": "closed with no retention date (retention set to 0)."
@@ -425,14 +434,68 @@
     "asOf": "As of {{when}}. Only cases you can open are counted.",
     "noneClosed": "No closed cases to report",
     "noneClosedBody": "Cases appear here once they're closed.",
-    "heldIntro": "Closed cases whose retention date has passed and that are kept only because of a legal hold, oldest date first. Lifting a hold on the case page removes it from this list, and the next retention sweep disposes of the case.",
+    "heldIntro": "Closed cases whose retention date has passed and that are kept only because of a legal hold, oldest date first. Lifting a hold on the case page sends the case for review.",
     "noneHeld": "No case is being kept only by a legal hold",
     "noneHeldBody": "A held case appears here once it's closed and its retention date has passed.",
     "daysPast_one": "{{count}} day past",
     "daysPast_other": "{{count}} days past",
     "placedOn": "Placed {{date}}",
     "placedUnknown": "Not recorded",
-    "noReason": "No reason given"
+    "noReason": "No reason given",
+    "dueIntro": "Closed cases whose retention period has ended, oldest date first. Nothing happens to them until you decide. Each decision is recorded with your name and reason.",
+    "noneDue": "No case is waiting for a decision",
+    "noneDueBody": "Cases appear here once they're closed and their retention date has passed.",
+    "keptYears_one": "Kept {{count}} year after closure",
+    "keptYears_other": "Kept {{count}} years after closure",
+    "packMin_one": "pack minimum {{count}} year",
+    "packMin_other": "pack minimum {{count}} years",
+    "previous_one": "Extended once before",
+    "previous_other": "Extended {{count}} times before",
+    "previousLine": "{{name}} on {{date}}, until {{until}}",
+    "decideButton": "Decide",
+    "decideFor": "Decide on case {{number}}",
+    "decide": {
+      "title": "Retention decision for case {{number}}",
+      "intro": "This case's retention period has ended. Choose what happens to it.",
+      "what": "What should happen?",
+      "action": {
+        "anonymise": "Anonymise",
+        "delete": "Delete",
+        "extend": "Keep longer"
+      },
+      "actionHint": {
+        "anonymise": "Removes the content and identities: the reporter link, subjects, answers, attachments, messages and free text. The category, dates, outcome and deadline results stay and keep counting in reports.",
+        "delete": "Removes everything anonymising does, and the statistics too. Only an evidence record stays: the case number, entity, dates and who approved it.",
+        "extend": "Keeps the case until a date you choose. It comes back here on that date."
+      },
+      "until": "Keep until",
+      "reason": "Reason",
+      "reasonHint": "Required. Stored on the case and in the audit log with your name.",
+      "final": "This can't be undone.",
+      "confirm": {
+        "none": "Confirm",
+        "anonymise": "Anonymise case {{number}}",
+        "delete": "Delete case {{number}}",
+        "extend": "Keep case {{number}}"
+      },
+      "done": {
+        "anonymise": "Case {{number}} anonymised.",
+        "delete": "Case {{number}} deleted. Its evidence record is kept.",
+        "extend": "Case {{number}} kept longer."
+      },
+      "errors": {
+        "noAction": "Choose what should happen.",
+        "reasonShort": "Give a reason of at least {{count}} characters.",
+        "retain_until_required": "Choose the date to keep the case until.",
+        "retain_until_in_past": "Choose a date in the future.",
+        "legal_hold": "This case is on legal hold, so it is kept. Lift the hold on the case page first.",
+        "not_due_for_review": "This case isn't due for review any more (it may have been reopened).",
+        "disposed": "This case has already been disposed of.",
+        "decision_changed": "Someone else decided on this case while you were looking. Reload the list.",
+        "disposal_failed": "The case's files or messages couldn't be deleted, so nothing was changed. Try again later.",
+        "people_only": "Only a person can do this."
+      }
+    }
   },
   "tierChange": {
     "title": "Confidentiality",
@@ -468,6 +531,114 @@
     "routed": "Case routed.",
     "ackByMessage": "Acknowledged when {{name}} messaged the reporter.",
     "ackManual": "Marked as acknowledged.",
-    "other": "Case updated."
+    "other": "Case updated.",
+    "markedTest": "Marked as a test case."
+  },
+  "testCase": {
+    "badge": "TEST",
+    "badgeTitle": "A test case: left out of every statistic",
+    "title": "Test case",
+    "fromLink": "Filed through the organization's test link.",
+    "fromMark": "Marked as a test case by an admin.",
+    "notCounted": "Handled like a real case, but never counted in statistics or dashboards. This can't be undone.",
+    "offer": "A rehearsal filed through the normal portal? Mark it as a test case within 24 hours of submission, so it's left out of statistics.",
+    "mark": "Mark as test case",
+    "reason": "Why is this a test case?",
+    "finalHint": "Required, 3 to 500 characters. Marking is final: the case can't be made real again.",
+    "reasonShort": "Give a reason of at least {{count}} characters.",
+    "marked": "Marked as a test case.",
+    "markedLabel": "Marked",
+    "errors": {
+      "test_window_closed": "More than 24 hours have passed since submission, so this case stays real.",
+      "already_test": "This case is already a test case."
+    }
+  },
+  "links": {
+    "title": "Linked cases",
+    "none": "No linked cases.",
+    "add": "Link a case",
+    "save": "Link case",
+    "caseNumber": "Other case's number",
+    "type": "How are they linked?",
+    "typeOption": {
+      "related": "Related",
+      "duplicate_of": "This case is a duplicate of it",
+      "retaliation_of": "This case is a retaliation concern about it"
+    },
+    "typeHint": {
+      "related": "Both cases stay as they are.",
+      "duplicate_of": "Both cases stay open; this one is counted once in statistics.",
+      "retaliation_of": "This case reports retaliation over the other case."
+    },
+    "reason": "Reason (optional)",
+    "reasonHint_one": "{{count}} character left",
+    "reasonHint_other": "{{count}} characters left",
+    "label": {
+      "related": "Related",
+      "duplicate_of_out": "Duplicate of",
+      "duplicate_of_in": "Has duplicate",
+      "retaliation_of_out": "Retaliation for",
+      "retaliation_of_in": "Retaliation concern raised"
+    },
+    "byOn": "Linked by {{name}} on {{date}}",
+    "added": "Cases linked.",
+    "removed": "Link removed.",
+    "remove": "Remove the link to #{{number}}",
+    "removeTitle": "Remove this link?",
+    "removeBody": "The link to #{{number}} is removed from both cases. This is recorded on both timelines.",
+    "removeBodyDuplicate": "The link to #{{number}} is removed from both cases, and this case counts in statistics again. This is recorded on both timelines.",
+    "removeConfirm": "Remove link",
+    "errors": {
+      "noCase": "Enter the other case's number.",
+      "notFound": "No case with that number that you can open.",
+      "self_link": "A case can't be linked to itself.",
+      "link_exists": "These two cases are already linked. Remove that link first to change its type.",
+      "already_duplicate": "This case is already a duplicate of another case.",
+      "duplicate_of_duplicate": "That case is itself a duplicate. Link to the original case instead.",
+      "has_duplicates": "Other cases are duplicates of this one, so it can't become a duplicate itself."
+    }
+  },
+  "exclusions": {
+    "title": "Kept off this case",
+    "gapTitle": "Nobody with organization-wide access can open this case",
+    "gapBody": "Everyone who oversees all cases is excluded or not cleared for it. Check the exclusions, or ask an admin to give someone access.",
+    "conflicts": "Possible conflicts",
+    "conflictsHint": "Staff whose full name appears in the report. Nothing happens unless you exclude them.",
+    "manual": "Excluded by hand",
+    "noneManual": "Nobody has been excluded by hand.",
+    "automatic": "Kept off by routing",
+    "automaticHint": "Change these by confirming or dismissing the people the report is about.",
+    "autoReason": {
+      "subject": "The report is about them",
+      "possible_subject": "The report may be about them",
+      "direct_report": "Reports to someone the case is about"
+    },
+    "exclude": "Exclude",
+    "excludeName": "Exclude {{name}}",
+    "excludeSomeone": "Exclude someone",
+    "lift": "Lift",
+    "liftName": "Lift the exclusion of {{name}}",
+    "person": "Person to exclude",
+    "choose": "Choose a person",
+    "excludeReason": "Why are they excluded?",
+    "excludeHint": "Required. They lose the case straight away, everywhere, and are not told. If they hold the case, it is assigned again.",
+    "liftReason": "Why is the exclusion lifted?",
+    "liftHint": "Required. The case isn't given back to them automatically.",
+    "by": "By {{name}}",
+    "byOn": "By {{name}} on {{date}}",
+    "excluded": "Excluded from the case.",
+    "excludedReassigned": "Excluded. The case was assigned to someone else.",
+    "steppedAside": "You stepped aside from this case.",
+    "lifted": "Exclusion lifted.",
+    "stillExcluded": "Exclusion lifted, but they stay off the case because the report is about them.",
+    "errors": {
+      "noPerson": "Choose who to exclude.",
+      "reasonShort": "Give a reason of at least {{count}} characters.",
+      "user_not_found": "That person isn't in this organization.",
+      "exclude_reporter": "The person who filed the report can't be excluded.",
+      "already_excluded": "They're already excluded from this case.",
+      "not_excluded": "They weren't excluded by hand.",
+      "people_only": "Only a person can do this."
+    }
   }
 }

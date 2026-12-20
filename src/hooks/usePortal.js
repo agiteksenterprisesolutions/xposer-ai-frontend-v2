@@ -33,7 +33,9 @@ export function usePortal(tenant, entity = null) {
       .getPublicPortal(tenant, entity)
       .then((portal) => {
         if (cancelled) return;
-        enter(portal.organization?.slug || tenant, portal.entity?.slug || null);
+        // A tenant's test link: /<slug>?test=<token> (XPAI-213).
+        const testToken = new URLSearchParams(window.location.search).get('test');
+        enter(portal.organization?.slug || tenant, portal.entity?.slug || null, testToken);
         const lang = portal.default_language;
         if (lang && !visitorChoseLanguage() && LANGUAGES.some((l) => l.code === lang) && i18n.resolvedLanguage !== lang) {
           i18n.changeLanguage(lang);

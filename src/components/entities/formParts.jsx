@@ -12,6 +12,18 @@ export const inputClass =
 export const CURRENCIES = ['AED', 'SAR', 'USD', 'EUR', 'GBP', 'BHD', 'KWD', 'OMR', 'QAR'];
 export const CURRENCY_PATTERN = /^[A-Za-z]{3}$/;
 
+/**
+ * 422 below_pack_minimum (XPAI-203): retention under the jurisdiction pack's
+ * minimum. Worded here when the minimum comes back as a number, else the
+ * server's sentence (which names the pack).
+ */
+export const packMinimumMessage = (t, detail, fallback) => {
+  const min = Number(detail?.min_years ?? detail?.minimum ?? detail?.pack_minimum_years);
+  return Number.isFinite(min) && min > 0
+    ? t('errors.belowPackMinimum', { count: min, pack: detail?.pack_code || '' })
+    : fallback || t('errors.retention');
+};
+
 /** A labelled field with its hint or error, linked for screen readers. */
 export const Field = ({ label, htmlFor, hint, error, required, badge, children }) => {
   const id = useId();

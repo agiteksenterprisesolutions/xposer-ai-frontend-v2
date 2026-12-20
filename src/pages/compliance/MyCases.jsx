@@ -33,7 +33,7 @@ import {
   PRIORITY_RANK,
   STATUS_RANK,
 } from '../../hooks/useTableSort';
-import { SlaCell, TierBadge, slaUrgency } from '../../components/reports/CaseGovernance';
+import { SlaCell, TestBadge, TierBadge, slaUrgency } from '../../components/reports/CaseGovernance';
 
 // Column order here is the column order in the table. The trailing action
 // column is not sortable, so it keeps a plain header.
@@ -149,6 +149,7 @@ const MyCases = () => {
                     <div className="flex flex-col items-start gap-1">
                       <span dir="ltr">#{report.report_number}</span>
                       <TierBadge tier={report.confidentiality_tier} />
+                      <TestBadge report={report} />
                       {report.flags?.length > 0 && (
                         <div className="flex flex-wrap gap-1">
                           {report.flags.map((flag, i) => <FlagBadge key={`${flag.code}-${i}`} flag={flag} />)}

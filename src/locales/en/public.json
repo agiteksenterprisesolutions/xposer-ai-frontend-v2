@@ -432,5 +432,10 @@
       "privacy": "Please don't put details of your report, or anything that identifies you, in this message. It goes to the Xposer team, not to your organization, and it is not part of your report."
     },
     "reviewed": "This statement was last reviewed on {{date}}."
+  },
+  "testMode": {
+    "title": "Test mode.",
+    "body": "Reports you file from this page are test cases: they are handled like real ones but never counted in statistics.",
+    "leave": "Leave test mode"
   }
 }

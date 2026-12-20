@@ -30,7 +30,7 @@ import useSEO from '../../hooks/useSEO';
 import { casePath } from '../../utils/navigation';
 import { DEFAULT_PAGE_SIZE, normalizeListResponse } from '../../utils/pagination';
 import TableSortControl from '../../components/ui/TableSortControl';
-import { OwnerCell, SLA_CLOCKS, SLA_FILTERS, SlaBadge, SlaCell, TierBadge, ownerName, slaClock, slaUrgency } from '../../components/reports/CaseGovernance';
+import { OwnerCell, SLA_CLOCKS, SLA_FILTERS, SlaBadge, SlaCell, TestBadge, TierBadge, ownerName, slaClock, slaUrgency } from '../../components/reports/CaseGovernance';
 import { useOrgRoles } from '../../hooks/useOrgRoles';
 import { useOrgJurisdiction } from '../../hooks/useOrgJurisdiction';
 import FlagBadge, { flagLabel } from '../../components/reports/FlagBadge';
@@ -51,6 +51,10 @@ const ALL_REPORTS_TOUR_KEY = 'xposer_all_reports_tour_seen';
 // Labels: cases:list.filedBy.<value> and cases:list.filedByChip.<value>.
 const FILED_BY = [{ value: 'true' }, { value: 'false' }];
 
+// Test cases (XPAI-213): ?test=true (only test cases) or false (only real
+// ones), sent as is_test. Labels: cases:list.testFilter.<value>.
+const TEST_FILTER = ['true', 'false'];
+
 /**
  * A report on a phone: what it is, where it stands and when it came in. A
  * third line appears only when something needs attention: high or critical
@@ -67,7 +71,10 @@ const ReportSummary = ({ report, typeName }) => {
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-medium text-ink" dir="ltr">#{report.report_number}</span>
+        <span className="flex items-center gap-2">
+          <span className="font-medium text-ink" dir="ltr">#{report.report_number}</span>
+          <TestBadge report={report} />
+        </span>
         <StatusBadge status={report.status} />
       </div>
       <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -138,6 +145,7 @@ const AllReports = () => {
   const slaParam = searchParams.get('sla') || '';
   // Cases carrying one flag code (ROUTING_RULES.md §7).
   const flagParam = searchParams.get('flag') || '';
+  const testParam = TEST_FILTER.includes(searchParams.get('test')) ? searchParams.get('test') : '';
   // One person's cases, from the Users page after a role change strands them.
   const assigneeParam = searchParams.get('assigned_to') || '';
   const assigneeName = searchParams.get('assignee') || '';
@@ -242,6 +250,7 @@ const AllReports = () => {
         is_anonymous: filedBy ? filedBy.value === 'true' : undefined,
         sla: slaParam || undefined,
         flag: flagParam || undefined,
+        is_test: testParam ? testParam === 'true' : undefined,
         assigned_to: assigneeParam || undefined,
         // The deadlines column is ordered on this page only.
         sort_by: sortBy === 'sla' ? undefined : sortBy,
@@ -257,7 +266,7 @@ const AllReports = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, searchQuery, activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, assigneeParam, sortBy, sortOrder]);
+  }, [currentPage, searchQuery, activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, assigneeParam, sortBy, sortOrder]);
 
   useEffect(() => {
     fetchReports();
@@ -277,7 +286,7 @@ const AllReports = () => {
   // rarely a valid page of the new one.
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, assigneeParam, sortBy, sortOrder]);
+  }, [activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, assigneeParam, sortBy, sortOrder]);
 
   const statusTabs = ['all', 'pending', 'in_progress', 'resolved', 'closed'].map((id) => ({
     id,
@@ -322,8 +331,15 @@ const AllReports = () => {
         clear: () => updateFilters({ anonymous: '' }),
       });
     }
+    if (testParam) {
+      chips.push({
+        key: 'test',
+        label: t(`list.testFilter.${testParam}`),
+        clear: () => updateFilters({ test: '' }),
+      });
+    }
     return chips;
-  }, [activeTypeName, priorityParam, assigneeParam, assigneeName, filedBy, flagParam, flagOptions, updateFilters, t, i18n.resolvedLanguage]);
+  }, [activeTypeName, priorityParam, assigneeParam, assigneeName, filedBy, testParam, flagParam, flagOptions, updateFilters, t, i18n.resolvedLanguage]);
 
   const tourSteps = useMemo(() => {
     const steps = [];
@@ -427,6 +443,21 @@ const AllReports = () => {
               </option>
             ))}
           </select>
+          <select
+            aria-label={t('list.testFilter.label')}
+            value={testParam}
+            onChange={(e) => updateFilters({ test: e.target.value })}
+            className={`h-9 shrink-0 rounded-lg border bg-surface px-2.5 text-sm outline-none focus:border-line-accent ${
+              testParam ? 'border-line-accent text-accent-fg' : 'border-line-strong text-ink-secondary'
+            }`}
+          >
+            <option value="">{t('list.testFilter.any')}</option>
+            {TEST_FILTER.map((v) => (
+              <option key={v} value={v}>
+                {t(`list.testFilter.${v}`)}
+              </option>
+            ))}
+          </select>
           <TableSortControl {...sort} id="reports" className="shrink-0" data-tour="reports-sort" />
           {loading ? (
             <Skeleton.Text className="w-20" />
@@ -457,7 +488,7 @@ const AllReports = () => {
           ))}
           <button
             type="button"
-            onClick={() => updateFilters({ report_type_id: '', report_type: '', priority: '', anonymous: '', assigned_to: '', assignee: '' })}
+            onClick={() => updateFilters({ report_type_id: '', report_type: '', priority: '', anonymous: '', test: '', assigned_to: '', assignee: '' })}
             className="text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink"
           >
             {t('list.clearAll')}
@@ -529,6 +560,7 @@ const AllReports = () => {
                     <div className="flex flex-col items-start gap-1">
                       <span dir="ltr">#{report.report_number}</span>
                       <TierBadge tier={report.confidentiality_tier} />
+                      <TestBadge report={report} />
                       {report.is_anonymous && (
                         <span className="inline-flex items-center gap-1 text-xs font-normal text-ink-muted">
                           <EyeOff className="h-3 w-3" aria-hidden="true" />

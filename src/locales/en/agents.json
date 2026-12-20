@@ -134,12 +134,8 @@
       "description": "Leave notes only staff can see."
     },
     "update_report": {
-      "label": "Update the report",
-      "description": "Change status, priority and details."
-    },
-    "assign_report": {
-      "label": "Assign the report",
-      "description": "Hand the report to a member of staff."
+      "label": "Suggest a priority",
+      "description": "Propose a priority for the case. A person decides; the agent can never change the status, assignee or details."
     },
     "read_attachments": {
       "label": "Download evidence files",

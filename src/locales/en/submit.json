@@ -171,6 +171,20 @@
     "loadFailedTitle": "This page didn’t load",
     "loadFailedBody": "You need to read it before you report. Check your connection and try again.",
     "continue": "Continue",
-    "outdated": "This page was updated since you opened it. Please read it again and confirm."
+    "outdated": "This page was updated since you opened it. Please read it again and confirm.",
+    "ai": {
+      "title": "How AI is used here",
+      "feature": {
+        "intake_assistant": "An AI assistant can help you write your report, by chat or by voice.",
+        "triage": "AI helps the team sort and summarise reports. A person makes every decision about your report."
+      },
+      "location": "AI processing happens in {{location}}.",
+      "noTraining": "Your report is not used to train AI models.",
+      "training": "Your report may be used to improve AI models.",
+      "plainForm": "You can use the form without AI instead. Nothing in your report is then sent to an AI model, and you can't switch AI back on for that report.",
+      "withAi": "Continue with AI support",
+      "withAssistant": "Continue with the AI assistant",
+      "withoutAi": "Use the form without AI"
+    }
   }
 }

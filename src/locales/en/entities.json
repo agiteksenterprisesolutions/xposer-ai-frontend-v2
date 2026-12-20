@@ -76,7 +76,9 @@
     "pack": "Choose a jurisdiction pack.",
     "packUnknown": "That pack isn’t active.",
     "packRegion": "That pack is from another region. Choose a pack from your region.",
-    "regulatorAllowed": "Choose from the regulators in your region: {{codes}}."
+    "regulatorAllowed": "Choose from the regulators in your region: {{codes}}.",
+    "belowPackMinimum_one": "The jurisdiction pack requires cases to be kept at least {{count}} year after closure. Enter {{count}} or more, or 0 to keep them forever.",
+    "belowPackMinimum_other": "The jurisdiction pack requires cases to be kept at least {{count}} years after closure. Enter {{count}} or more, or 0 to keep them forever."
   },
   "toast": {
     "added": "Entity added.",
@@ -190,5 +192,18 @@
       "loadFailed": "The pack history couldn’t be loaded.",
       "usePackHistory": "Packs are changed from a date in the pack history, not here."
     }
+  },
+  "testLink": {
+    "title": "Test link",
+    "intro": "Reports filed through this link are test cases: routed, assigned and emailed like real ones (emails say [TEST]), but left out of every statistic and dashboard. Use it to rehearse; don't share it with reporters.",
+    "label": "Your test link",
+    "created": "Made on {{date}}.",
+    "copy": "Copy link",
+    "copied": "Test link copied.",
+    "copyFailed": "Couldn't copy. Select the link and copy it yourself.",
+    "replace": "Replace link",
+    "replaceTitle": "Replace the test link?",
+    "replaceBody": "A new link is made and the current one stops working straight away. Anyone still using it will be refused when they start a report.",
+    "replaced": "Test link replaced. The old one no longer works."
   }
 }

@@ -44,7 +44,7 @@ import { PERM } from '../../utils/permissions';
 import { staffPath } from '../../utils/navigation';
 import { describeError, errorSummary } from '../../utils/errors';
 import useSEO from '../../hooks/useSEO';
-import { CURRENCIES, CURRENCY_PATTERN, Field, RetentionText, inheritedText, inputClass } from '../../components/entities/formParts';
+import { packMinimumMessage, CURRENCIES, CURRENCY_PATTERN, Field, RetentionText, inheritedText, inputClass } from '../../components/entities/formParts';
 
 const IDENTIFIER = /^[a-z0-9_-]+$/;
 
@@ -331,6 +331,8 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
       const code = detail.code || problems?.[0]?.code;
       const field = problems?.[0]?.field?.split('.');
       if (code === 'use_pack_assignments') setServerError(t('history.errors.usePackHistory'));
+      // Retention below the jurisdiction pack's minimum (XPAI-203).
+      else if (code === 'below_pack_minimum') setErrors((e) => ({ ...e, retention_years: packMinimumMessage(t, detail, summary) }))
       else if (code === 'identifier_taken' || err?.response?.status === 409) setErrors((e) => ({ ...e, code: t('errors.identifierTaken') }));
       else if (code === 'name_ar_required' || (field?.[0] === 'name' && field?.[1] === 'ar')) setErrors((e) => ({ ...e, nameAr: t('errors.nameAr') }));
       else if (code === 'unknown_regulator') {

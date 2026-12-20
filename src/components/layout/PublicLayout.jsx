@@ -6,6 +6,7 @@ import PortalFooter from "./PortalFooter"
 import Navbar from "./Navbar"
 import RouteAnnouncer from "./RouteAnnouncer"
 import AIChatWidget from "./AIChatWidget"
+import TestModeBanner from "../public/TestModeBanner"
 import { useAuthStore } from "../../store/authStore"
 import { isOutsideOwnOrganization, toOwnOrganizationPath } from "../../utils/roles"
 
@@ -114,6 +115,7 @@ const PublicLayout = ({ requireOrg = false }) => {
     <div className="min-h-screen flex flex-col">
       <a href="#main-content" className="skip-link">{t("layout.skipToMain")}</a>
       <Navbar />
+      {orgSlug && !unknownOrganization && <TestModeBanner orgSlug={orgSlug} />}
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <RouteAnnouncer />
         {unknownOrganization ? <PortalNotFound /> : <Outlet />}

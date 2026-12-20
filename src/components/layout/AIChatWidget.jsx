@@ -36,12 +36,13 @@ import { useAuthStore } from "../../store/authStore";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { isStaffUser, isIdentifiedUser } from "../../utils/roles";
 import BeforeYouReport from "../reports/BeforeYouReport";
-import { currentAckHash } from "../../store/reportAckStore";
+import { currentAckHash, useReportAckStore } from "../../store/reportAckStore";
 import { isAckOutdated, ackOutdatedMessage } from "../../api/reports";
 import { clearReportCredentials, readReportCredentials, saveReportCredentials } from "../../utils/reportSession";
 import PasswordChecklist from "../forms/PasswordChecklist";
 import { REPORT_PASSWORD_MAX, REPORT_PASSWORD_RULES, reportPasswordOk, weakPasswordMessage } from "../../utils/passwordPolicy";
 import { describeError } from "../../utils/errors";
+import { reporterPath } from "../../utils/navigation";
 import {
   ATTACHMENT_ACCEPT,
   attachmentHint,
@@ -359,7 +360,16 @@ const getInitialAgentLanguage = () => {
 
 // --- Main Application ---
 
-export default function AIChatWidget() {
+/**
+ * The assistant, unless the report in progress was started with the form
+ * without AI (XPAI-143): then neither chat nor voice is offered.
+ */
+export default function AIChatWidgetGate() {
+  const plainForm = useReportAckStore((s) => s.plainForm);
+  return plainForm ? null : <AIChatWidget />;
+}
+
+function AIChatWidget() {
   const { isAuthenticated, token: authToken, user } = useAuthStore();
   const { t } = useTranslation("chat");
   const isRtlUi = i18n.dir() === "rtl";
@@ -2684,8 +2694,20 @@ export default function AIChatWidget() {
                         slug={orgSlug}
                         notice={byrNotice}
                         onBack={() => setStep(byrNext === "auth" ? "loggedin-submission" : entryStep)}
-                        onContinue={() => {
+                        onContinue={(hash, { aiOptOut } = {}) => {
                           setByrNotice(null);
+                          // The form without AI (XPAI-143): the assistant can't
+                          // take this report, so carry on in the plain form. The
+                          // acknowledgement and the choice travel with it.
+                          if (aiOptOut) {
+                            const slug = user?.organization_slug ?? orgSlug;
+                            leaveWidgetFor(
+                              byrNext === "auth"
+                                ? reporterPath(slug, "submit")
+                                : slug ? `/${slug}/submit-anonymous` : "/submit-anonymous"
+                            );
+                            return;
+                          }
                           if (byrNext === "auth") {
                             setStep("loggedin-submission");
                             handleAuthInitialize();

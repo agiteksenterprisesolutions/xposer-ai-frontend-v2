@@ -24,7 +24,7 @@ import ReportTypePicker, { DeflectionModal } from '../../components/forms/Report
 import { useDeflectionExits } from '../../hooks/useDeflectionExits';
 import { reportsAPI, isAckOutdated, ackOutdatedMessage } from '../../api/reports';
 import BeforeYouReport from '../../components/reports/BeforeYouReport';
-import { currentAckHash } from '../../store/reportAckStore';
+import { currentAckHash, currentAiOptOut } from '../../store/reportAckStore';
 import { toast } from 'react-toastify';
 import { useAuthStore } from '../../store/authStore';
 import { describeError } from '../../utils/errors';
@@ -85,7 +85,9 @@ const SubmitAnonymous = () => {
   const [deflectionClosed, setDeflectionClosed] = useState(false);
   const navigate = useNavigate();
   // 'before' ("Before you report", XPAI-114) → 'init' (credentials) → 'selectType' → 'form'
-  const [stage, setStage] = useState('before');
+  // Sent here from the assistant after choosing the form without AI on the
+  // page (XPAI-143): already read and acknowledged, so it isn't asked again.
+  const [stage, setStage] = useState(() => (currentAiOptOut(user?.organization_slug ?? orgSlug) ? 'init' : 'before'));
   // Set when the server refused a stale acknowledgement (409 ack_outdated).
   const [ackNotice, setAckNotice] = useState(null);
   // "Is this the right place?" comes first, over the "Before you report" page.

@@ -26,6 +26,11 @@ export const PERM = {
   reportReadSubordinates: 'report:read_subordinates',
   reportUpdateAll: 'report:update_all',
   reportManage: 'report:manage',
+  // Keep a named person off one case (XPAI-153); admin by default.
+  reportExclude: 'report:exclude',
+  // Decide what happens to closed cases whose retention has ended (XPAI-203):
+  // delete, anonymise or extend. Admin by default; grantable (e.g. a DPO).
+  retentionReview: 'retention:review',
   // Clearance for a case's confidentiality level, on top of access to it.
   reportReadConfidential: 'report:read_confidential',
   reportReadRestricted: 'report:read_restricted',
@@ -107,6 +112,7 @@ const PERMISSION_INFO_EN = {
   'report:read_restricted': 'Open restricted cases',
   'report:read_sensitive': 'See sensitive answers unmasked',
   'report:exclude': 'Exclude people from a case',
+  'retention:review': 'Review cases due for deletion',
   'message:create': 'Send messages',
   'message:read_own': 'Read messages on their cases',
   'message:read_internal': 'Read internal notes',
@@ -285,8 +291,9 @@ export const ACCESS = {
   jurisdiction: { staff: true },
   // Legal entities: entity:manage requires entity:read.
   entities: { all: [PERM.entityRead] },
-  // Retention review and legal holds (XPAI-169).
-  retention: { all: [PERM.reportManage] },
+  // Retention: the summary and legal holds need report:manage (XPAI-169);
+  // the cases due for a decision need retention:review (XPAI-203).
+  retention: { any: [PERM.reportManage, PERM.retentionReview] },
   entitiesManage: { all: [PERM.entityRead, PERM.entityManage] },
   // Portal addresses are tenant-admin only; branding and posters are also
   // open to an entity admin for their own entity (ENTITY_ADMIN.md §3).

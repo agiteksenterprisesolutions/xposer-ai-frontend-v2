@@ -6,7 +6,7 @@
 //
 // The backend computes each deadline's state on read (`sla_status`), so these
 // only display it — no clock arithmetic happens here.
-import { Check, Lock } from 'lucide-react';
+import { Check, FlaskConical, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { intlLocale } from '../../utils/locale';
@@ -38,6 +38,20 @@ export const TierBadge = ({ tier, size = 'small' }) => {
     );
   }
   return null;
+};
+
+// ─── Test cases (XPAI-213) ───────────────────────────────────────────────
+
+/** "TEST" on a test case: filed through the test link or marked by an admin. */
+export const TestBadge = ({ report, size = 'small' }) => {
+  const { t } = useTranslation('cases');
+  if (!report?.is_test) return null;
+  return (
+    <Badge variant="info" size={size} title={t('testCase.badgeTitle')}>
+      <FlaskConical className="h-2.5 w-2.5" aria-hidden="true" />
+      {t('testCase.badge')}
+    </Badge>
+  );
 };
 
 // ─── Deadlines ───────────────────────────────────────────────────────────

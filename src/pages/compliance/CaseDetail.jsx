@@ -35,6 +35,9 @@ import DigestPanel from '../../components/reports/DigestPanel';
 import EscalationPreview from '../../components/reports/EscalationPreview';
 import EscalationRecord, { hasEscalationRecord } from '../../components/reports/EscalationRecord';
 import { staffPath } from '../../utils/navigation';
+import LinkedCasesCard from '../../components/reports/LinkedCasesCard';
+import ExclusionsCard from '../../components/reports/ExclusionsCard';
+import { useAuthStore } from '../../store/authStore';
 import { getReportDescription, getReportTitle } from '../../utils/reports';
 import { toast } from 'react-toastify';
 import { formatFileSize, formatRelativeTime, formatDateTime } from "../../utils/formatters";
@@ -48,8 +51,8 @@ import CaseReporter from '../../components/reports/CaseReporter';
 import FlagBadge from '../../components/reports/FlagBadge';
 import RoutingReason, { hasRoutingReason } from '../../components/reports/RoutingReason';
 import { errorSummary } from '../../utils/errors';
-import { MaskedValue, TierBadge, isAutoAssigned, maskedKeys, slaClock } from '../../components/reports/CaseGovernance';
-import { CaseNotices, DeadlinesCard, DisposedCase, RecordsCard, isDisposed } from '../../components/reports/CasePanels';
+import { MaskedValue, TestBadge, TierBadge, isAutoAssigned, maskedKeys, slaClock } from '../../components/reports/CaseGovernance';
+import { CaseNotices, DeadlinesCard, DisposedCase, RecordsCard, TestCaseCard, isDisposed } from '../../components/reports/CasePanels';
 import CaseTierCard from '../../components/reports/CaseTier';
 import { HistoryEntry, HistoryIcon } from '../../components/reports/CaseHistory';
 
@@ -193,6 +196,9 @@ const CaseDetail = () => {
   const [messages, setMessages] = useState([]);
   // Case events (tier changes, routing, acknowledgement) for the timeline.
   const [history, setHistory] = useState([]);
+  // Bumped by changes that add a history item without touching the case
+  // itself (linking cases, XPAI-167), so the timeline is read again.
+  const [historyBump, setHistoryBump] = useState(0);
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(true);
   const [downloadingKey, setDownloadingKey] = useState(null);
@@ -208,6 +214,7 @@ const CaseDetail = () => {
   const assignDialogRef = useRef(null);
   useDialogFocus(assignDialogRef, showAssignModal);
   const can = useCan();
+  const currentUserId = useAuthStore((s) => s.user?.id);
   const canAssignReports = can(PERM.reportManage);
   const canUpdateStatus = can(PERM.reportManage);
   // Roles are organization-defined, so who can take a case comes from the
@@ -280,7 +287,7 @@ const CaseDetail = () => {
   // Case events for the timeline (XPAI-155), for whoever sees internal
   // notes. Reloaded when the case changes (a tier change, an assignment).
   const canSeeHistory = can(PERM.messageReadInternal);
-  const historyKey = report ? `${report.id}|${report.updated_at}|${report.confidentiality_tier}|${report.assigned_to}|${report.status}` : null;
+  const historyKey = report ? `${report.id}|${historyBump}|${report.updated_at}|${report.confidentiality_tier}|${report.assigned_to}|${report.status}` : null;
   useEffect(() => {
     if (!historyKey || !canSeeHistory) {
       setHistory([]);
@@ -526,6 +533,7 @@ const CaseDetail = () => {
             <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-ink">
               {t("disposed.caseNumber", { number: report.report_number })}
               <TierBadge tier={report.confidentiality_tier} size="medium" />
+              <TestBadge report={report} size="medium" />
             </h2>
             <p className="text-sm text-ink-muted">
               {typeName ? <span dir="auto">{typeName}</span> : <Skeleton.Text className="w-32" />}
@@ -920,6 +928,30 @@ const CaseDetail = () => {
             onUpdated={(updated) => (updated?.id ? setReport(updated) : fetchReport())}
           />
 
+          {/* Related cases, duplicates and retaliation concerns (XPAI-167). */}
+          {canSeeHistory && (
+            <LinkedCasesCard
+              report={report}
+              orgSlug={report?.organization_slug || orgSlug}
+              canManage={can(PERM.reportManage)}
+              onChanged={() => setHistoryBump((n) => n + 1)}
+            />
+          )}
+
+          {/* Who is kept off this case, and possible conflicts (XPAI-153). */}
+          {can(PERM.reportExclude) && (
+            <ExclusionsCard
+              report={report}
+              users={users}
+              currentUserId={currentUserId}
+              onChanged={() => {
+                setHistoryBump((n) => n + 1);
+                fetchReport();
+              }}
+              onLeft={() => navigate(staffPath(report?.organization_slug || orgSlug, 'reports'), { replace: true })}
+            />
+          )}
+
           {/* Why is this case here? Which routing rules matched (§7–8). */}
           {hasRoutingReason(report) && <RoutingReason report={report} />}
 
@@ -930,6 +962,9 @@ const CaseDetail = () => {
             canHold={can(PERM.reportManage)}
             onUpdated={(updated) => (updated?.id ? setReport(updated) : fetchReport())}
           />
+
+          {/* A test case, or "Mark as test case" for a tenant admin within 24 hours (XPAI-213). */}
+          <TestCaseCard report={report} canMark={can(PERM.tenantManage)} onUpdated={fetchReport} />
 
           {/* What escalation routing did to this case */}
           {hasEscalationRecord(report) && (

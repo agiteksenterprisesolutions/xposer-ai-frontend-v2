@@ -5,7 +5,7 @@
 // is an English sentence, so known event types are worded here from
 // `details`; an unknown type falls back to that summary.
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUp, CheckCircle2, GitBranch, Link2, Route, UserMinus, UserPlus } from 'lucide-react';
+import { ArrowDownUp, CheckCircle2, FlaskConical, GitBranch, Link2, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
 
 const tierLabel = (tier) => CONFIDENTIALITY_TIERS.find((option) => option.value === tier)?.label || tier;
@@ -19,7 +19,16 @@ const ICONS = {
   assigned: UserPlus,
   linked: Link2,
   unlinked: Link2,
+  case_linked: Link2,
+  case_unlinked: Link2,
+  excluded: UserX,
+  exclusion_removed: UserCheck,
+  case_marked_test: FlaskConical,
+  marked_test: FlaskConical,
 };
+
+// Events whose `details.reason` is shown under the sentence.
+const WITH_REASON = new Set(['tier_changed', 'case_marked_test', 'marked_test']);
 
 /** The sentence for one history item, in the interface language. */
 const useEventText = (item, nameFor) => {
@@ -45,6 +54,10 @@ const useEventText = (item, nameFor) => {
       return item.summary || t('history.routed');
     case 'acknowledged':
       return d.how === 'message' ? t('history.ackByMessage', { name: actor }) : t('history.ackManual');
+    // XPAI-213: final, so no "unmarked" event exists.
+    case 'case_marked_test':
+    case 'marked_test':
+      return t('history.markedTest');
     default:
       return item?.summary || t('history.other');
   }
@@ -78,7 +91,7 @@ export const HistoryEntry = ({ item, nameFor = (code) => code, when }) => {
       </div>
       <p className="mt-0.5 text-xs text-ink-muted">{when}</p>
       <p className="mt-2 text-sm text-ink-secondary">{text}</p>
-      {item?.type === 'tier_changed' && d.reason && (
+      {WITH_REASON.has(item?.type) && d.reason && (
         <p className="mt-1 text-sm text-ink-muted">
           {t('history.reason')}{' '}
           <span className="whitespace-pre-wrap wrap-break-word text-ink-secondary" dir="auto">{d.reason}</span>

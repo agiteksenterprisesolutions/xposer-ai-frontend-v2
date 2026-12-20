@@ -16,8 +16,20 @@ export const usePortalStore = create(
     (set) => ({
       tenant: null,
       entity: null,
-      /** Arrived at a portal address; `entity` null for the tenant's own page. */
-      enter: (tenant, entity = null) => set({ tenant, entity: entity || null }),
+      testToken: null,
+      /**
+       * Arrived at a portal address; `entity` null for the tenant's own page.
+       * `testToken` from a ?test= link; without one, a token kept from an
+       * earlier page of the same tenant stays.
+       */
+      enter: (tenant, entity = null, testToken = null) =>
+        set((s) => ({
+          tenant,
+          entity: entity || null,
+          testToken: testToken || (s.tenant === tenant ? s.testToken : null),
+        })),
+      /** Leave test mode (the reporter chose to, or the link was refused). */
+      clearTest: () => set({ testToken: null }),
     }),
     {
       name: 'xposer-portal',
@@ -38,3 +50,15 @@ export const currentPortalPath = (orgSlug = null) => {
   if (state.tenant && (!orgSlug || state.tenant === orgSlug)) return portalPathOf(state);
   return orgSlug || null;
 };
+
+/** The test link token for a report started under `orgSlug`, if any. */
+export const currentTestToken = (orgSlug = null) => {
+  const { tenant, testToken } = usePortalStore.getState();
+  if (!testToken || !tenant || (orgSlug && tenant !== orgSlug)) return null;
+  return testToken;
+};
+
+/** 422 invalid_test_link / test_link_mismatch from POST /reports/init. */
+export const isTestLinkRefused = (error) =>
+  error?.response?.status === 422 &&
+  ['invalid_test_link', 'test_link_mismatch'].includes(error?.response?.data?.detail?.code);
