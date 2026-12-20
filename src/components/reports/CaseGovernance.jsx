@@ -6,7 +6,7 @@
 //
 // The backend computes each deadline's state on read (`sla_status`), so these
 // only display it — no clock arithmetic happens here.
-import { Check, FlaskConical, Lock } from 'lucide-react';
+import { Check, FlaskConical, Lock, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { intlLocale } from '../../utils/locale';
@@ -50,6 +50,19 @@ export const TestBadge = ({ report, size = 'small' }) => {
     <Badge variant="info" size={size} title={t('testCase.badgeTitle')}>
       <FlaskConical className="h-2.5 w-2.5" aria-hidden="true" />
       {t('testCase.badge')}
+    </Badge>
+  );
+};
+
+// ─── Retaliation concern (XPAI-129) ──────────────────────────────────────
+
+export const RetaliationBadge = ({ report, size = 'small' }) => {
+  const { t } = useTranslation('cases');
+  if (!report?.retaliation?.flagged) return null;
+  return (
+    <Badge variant="danger" size={size} title={t('retaliation.badgeTitle')}>
+      <ShieldAlert className="h-2.5 w-2.5" aria-hidden="true" />
+      {t('retaliation.badge')}
     </Badge>
   );
 };

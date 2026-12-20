@@ -71,6 +71,17 @@ export const tenantSettingsAPI = {
   getTestLink: async () => (await api.get('/tenant-settings/test-link', { skipErrorToast: true })).data,
   /** A new token; links with the old one stop working. Audited. */
   rotateTestLink: async () => (await api.post('/tenant-settings/test-link/rotate', null, { skipErrorToast: true })).data,
+  /**
+   * Which AI is on (XPAI-142): { features, levels, tenant, entities }, each
+   * row with its own `switches`, its `pack` (disabled_features, set by the
+   * platform) and `effective` ({ feature: { enabled, off_at, off_reason } }).
+   */
+  getAi: async () => (await api.get('/tenant-settings/ai', { skipErrorToast: true })).data,
+  /** Organization level; off here is off for every entity. Send only what changes. Returns the grid. */
+  setAi: async (features) => (await api.put('/tenant-settings/ai', { features }, { skipErrorToast: true })).data,
+  /** One entity; switching on cannot override the organization or the pack. Returns the grid. */
+  setEntityAi: async (code, features) =>
+    (await api.put(`/tenant-settings/ai/entities/${encodeURIComponent(code)}`, { features }, { skipErrorToast: true })).data,
 };
 
 /**

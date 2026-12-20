@@ -11,7 +11,9 @@
       "read_confidential": "Open confidential cases",
       "read_restricted": "Open restricted cases",
       "read_sensitive": "See sensitive answers unmasked",
-      "exclude": "Exclude people from a case"
+      "exclude": "Exclude people from a case",
+      "transfer_entity": "Move a case to another entity",
+      "regulatory_decision": "Decide whether a case is reported to the regulator"
     },
     "message": {
       "create": "Send messages",

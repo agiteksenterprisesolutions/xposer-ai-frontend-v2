@@ -12,6 +12,10 @@
 //      `senior_tier`; anyone else goes up their own reporting line.
 // There is deliberately no "their own manager" route for senior people:
 // that's exactly who the case has to avoid.
+//   D. a retaliation concern (XPAI-129) goes to `retaliation_route`, set up
+//      the same way (e.g. an "Audit Committee Chair" role). Flagged cases are
+//      restricted and keep the reporter's whole management chain off them.
+//      Unset, or nobody on it able to take the case: it waits in triage.
 //
 // One GET brings the settings and every list the selects need. A save sends
 // only what changed (clearing the level sends null explicitly). The live
@@ -57,6 +61,16 @@ const editableOf = (settings) => ({
     target_ref: settings?.senior_route?.target_ref || null,
   },
   senior_tier: settings?.senior_tier || 'restricted',
+  retaliation_route: {
+    target: settings?.retaliation_route?.target || 'triage_queue',
+    target_ref: settings?.retaliation_route?.target_ref || null,
+  },
+});
+
+/** A route as sent: no target_ref for triage. */
+const routeBody = (route) => ({
+  target: route.target,
+  target_ref: route.target === 'triage_queue' ? null : route.target_ref,
 });
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -71,14 +85,10 @@ const changesOf = (saved, draft) => {
   if (saved.exclude_direct_reports !== draft.exclude_direct_reports) body.exclude_direct_reports = draft.exclude_direct_reports;
   if (saved.senior_level !== draft.senior_level) body.senior_level = draft.senior_level;
   if (draft.senior_level) {
-    if (!same(saved.senior_route, draft.senior_route)) {
-      body.senior_route = {
-        target: draft.senior_route.target,
-        target_ref: draft.senior_route.target === 'triage_queue' ? null : draft.senior_route.target_ref,
-      };
-    }
+    if (!same(saved.senior_route, draft.senior_route)) body.senior_route = routeBody(draft.senior_route);
     if (saved.senior_tier !== draft.senior_tier) body.senior_tier = draft.senior_tier;
   }
+  if (!same(saved.retaliation_route, draft.retaliation_route)) body.retaliation_route = routeBody(draft.retaliation_route);
   return body;
 };
 
@@ -147,6 +157,105 @@ const Select = forwardRef(({ id, label, help, children, after, ...props }, ref) 
   </div>
 ));
 Select.displayName = 'Select';
+
+/**
+ * Triage / a role / a level, and the role or level when one is picked. Used
+ * for the senior route and the retaliation route (same SeniorRoute shape).
+ */
+const RoutePicker = ({ name, legend, route, onChange, roles, levels, readOnly, missingRef, fieldError, warnings = [], roleRef, levelRef, levelHelp, groupRef }) => {
+  const { t } = useTranslation('hierarchy');
+  const roleByCode = new Map(roles.map((r) => [r.code, r]));
+  const levelByCode = new Map(levels.map((l) => [l.code, l]));
+  const legendId = `${name}-legend`;
+  const after = (chooseKey) => (
+    <>
+      {missingRef && <p className="mt-1.5 text-xs text-ink-muted">{t(chooseKey)}</p>}
+      <FieldError>{fieldError}</FieldError>
+      {warnings.map((w) => (
+        <Warning key={w}>{w}</Warning>
+      ))}
+    </>
+  );
+  return (
+    <fieldset className="space-y-2">
+      <legend id={legendId} className="mb-1 text-xs font-medium text-ink-secondary">{legend}</legend>
+      <div ref={groupRef} tabIndex={groupRef ? -1 : undefined} role="radiogroup" aria-labelledby={legendId} className="flex flex-wrap gap-2 outline-none">
+        {ROUTES.map((option) => {
+          const on = route.target === option.value;
+          return (
+            <label
+              key={option.value}
+              className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                on ? 'border-line-accent bg-accent-soft font-medium text-ink' : 'border-line text-ink-secondary hover:border-line-strong'
+              } ${readOnly ? 'cursor-not-allowed opacity-60' : ''}`}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={option.value}
+                checked={on}
+                disabled={readOnly}
+                onChange={() => onChange({ target: option.value, target_ref: null })}
+                className="accent-accent"
+              />
+              {t(`escalation.routes.${option.value}`)}
+            </label>
+          );
+        })}
+      </div>
+      {route.target === 'triage_queue' && <p className="text-[11px] text-ink-subtle">{t('escalation.routes.triage_queueHint')}</p>}
+
+      {route.target === 'role' && (
+        <div className="sm:max-w-sm">
+          <Select
+            id={`${name}-role`}
+            ref={roleRef}
+            label={t('member.role')}
+            value={route.target_ref || ''}
+            onChange={(e) => onChange({ target_ref: e.target.value || null })}
+            disabled={readOnly}
+            after={after('escalation.c.chooseRoleToSave')}
+          >
+            <option value="">{t('coverage.chooseRole')}</option>
+            {roles.map((role) => (
+              <option key={role.code} value={role.code}>
+                {role.name}
+              </option>
+            ))}
+            {route.target_ref && !roleByCode.has(route.target_ref) && (
+              <option value={route.target_ref}>{t('escalation.c.noLongerAvailable', { code: route.target_ref })}</option>
+            )}
+          </Select>
+        </div>
+      )}
+
+      {route.target === 'level' && (
+        <div className="sm:max-w-sm">
+          <Select
+            id={`${name}-level`}
+            ref={levelRef}
+            label={t('directory.cols.level')}
+            value={route.target_ref || ''}
+            onChange={(e) => onChange({ target_ref: e.target.value || null })}
+            disabled={readOnly}
+            help={levelHelp}
+            after={after('escalation.c.chooseLevelToSave')}
+          >
+            <option value="">{t('coverage.chooseLevel')}</option>
+            {levels.map((level) => (
+              <option key={level.code} value={level.code}>
+                {t('escalation.c.levelRank', { level: level.title, rank: level.rank })}
+              </option>
+            ))}
+            {route.target_ref && !levelByCode.has(route.target_ref) && (
+              <option value={route.target_ref}>{t('escalation.c.noLongerExists', { code: route.target_ref })}</option>
+            )}
+          </Select>
+        </div>
+      )}
+    </fieldset>
+  );
+};
 
 // ── Preview ───────────────────────────────────────────────────────────────────
 
@@ -343,6 +452,7 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
   const levelRef = useRef(null);
   const roleRef = useRef(null);
   const routeLevelRef = useRef(null);
+  const retRouteRef = useRef(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -456,14 +566,34 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
   // A role or level route needs its choice before it can be saved.
   const missingRef = Boolean(draft.senior_level) && route.target !== 'triage_queue' && !route.target_ref;
 
+  // Retaliation route (XPAI-129): flagged cases are always restricted.
+  const retRoute = draft.retaliation_route;
+  const retWarnings = [];
+  // Unset is the backend's own problem (no_retaliation_route), listed at the top.
+  if (retRoute.target === 'role' && retRoute.target_ref) {
+    const role = roleByCode.get(retRoute.target_ref);
+    if (role && role.can_handle_cases === false) retWarnings.push(t('escalation.warn.roleNoCases', { role: role.name }));
+    if (role && !(role.cleared_tiers || []).includes('restricted')) {
+      retWarnings.push(t('escalation.warn.retaliationNotCleared', { role: role.name }));
+    }
+  }
+  if (retRoute.target === 'level' && retRoute.target_ref) {
+    const level = levelByCode.get(retRoute.target_ref);
+    if (level && level.can_receive_escalations === false) {
+      retWarnings.push(t('escalation.warn.retaliationLevelNoEscalations', { level: level.title }));
+    }
+  }
+  const missingRetRef = retRoute.target !== 'triage_queue' && !retRoute.target_ref;
+
   const set = (changes) => {
     setDraft((prev) => ({ ...prev, ...changes }));
     setSaveError(null);
   };
   const setRoute = (changes) => set({ senior_route: { ...route, ...changes } });
+  const setRetRoute = (changes) => set({ retaliation_route: { ...retRoute, ...changes } });
 
   const save = async () => {
-    if (!dirty || missingRef) return;
+    if (!dirty || missingRef || missingRetRef) return;
     setSaving(true);
     setSaveError(null);
     setFieldErrors({});
@@ -482,7 +612,9 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
         setFieldErrors({ [route.target === 'level' && levelByCode.has(draft.senior_level) ? 'route_ref' : 'senior_level']: described.summary });
         load();
       } else if (code === 'unknown_role') {
-        setFieldErrors({ route_ref: described.summary });
+        // Whichever route changed to an unknown role.
+        const retChanged = !same(saved.retaliation_route, draft.retaliation_route) && retRoute.target === 'role';
+        setFieldErrors({ [retChanged ? 'ret_ref' : 'route_ref']: described.summary });
       } else {
         setSaveError(described);
       }
@@ -509,6 +641,12 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
         return readOnly ? null : (
           <button type="button" onClick={() => focus(levelRef)} className={linkClass}>
             {t('escalation.fix.setSeniorLevel')}
+          </button>
+        );
+      case 'no_retaliation_route':
+        return readOnly ? null : (
+          <button type="button" onClick={() => focus(retRouteRef)} className={linkClass}>
+            {t('escalation.fix.setRetaliationRoute')}
           </button>
         );
       case 'unknown_level':
@@ -696,108 +834,24 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
             </div>
 
             {draft.senior_level && (
-              <fieldset className="space-y-2">
-                <legend id="esc-route-legend" className="mb-1 text-xs font-medium text-ink-secondary">{t('escalation.c.seniorGoTo')}</legend>
-                <div role="radiogroup" aria-labelledby="esc-route-legend" className="flex flex-wrap gap-2">
-                  {ROUTES.map((option) => {
-                    const on = route.target === option.value;
-                    return (
-                      <label
-                        key={option.value}
-                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
-                          on ? 'border-line-accent bg-accent-soft font-medium text-ink' : 'border-line text-ink-secondary hover:border-line-strong'
-                        } ${readOnly ? 'cursor-not-allowed opacity-60' : ''}`}
-                      >
-                        <input
-                          type="radio"
-                          name="esc-route"
-                          value={option.value}
-                          checked={on}
-                          disabled={readOnly}
-                          onChange={() => {
-                            setRoute({ target: option.value, target_ref: null });
-                            setFieldErrors((prev) => ({ ...prev, route_ref: undefined }));
-                          }}
-                          className="accent-accent"
-                        />
-                        {t(`escalation.routes.${option.value}`)}
-                      </label>
-                    );
-                  })}
-                </div>
-                {route.target === 'triage_queue' && <p className="text-[11px] text-ink-subtle">{t('escalation.routes.triage_queueHint')}</p>}
-
-                {route.target === 'role' && (
-                  <div className="sm:max-w-sm">
-                    <Select
-                      id="esc-route-role"
-                      ref={roleRef}
-                      label={t('member.role')}
-                      value={route.target_ref || ''}
-                      onChange={(e) => {
-                        setRoute({ target_ref: e.target.value || null });
-                        setFieldErrors((prev) => ({ ...prev, route_ref: undefined }));
-                      }}
-                      disabled={readOnly}
-                      after={
-                        <>
-                          {missingRef && <p className="mt-1.5 text-xs text-ink-muted">{t('escalation.c.chooseRoleToSave')}</p>}
-                          <FieldError>{fieldErrors.route_ref}</FieldError>
-                          {routeWarnings.map((w) => (
-                            <Warning key={w}>{w}</Warning>
-                          ))}
-                        </>
-                      }
-                    >
-                      <option value="">{t('coverage.chooseRole')}</option>
-                      {roles.map((role) => (
-                        <option key={role.code} value={role.code}>
-                          {role.name}
-                        </option>
-                      ))}
-                      {route.target_ref && !roleByCode.has(route.target_ref) && (
-                        <option value={route.target_ref}>{t('escalation.c.noLongerAvailable', { code: route.target_ref })}</option>
-                      )}
-                    </Select>
-                  </div>
-                )}
-
-                {route.target === 'level' && (
-                  <div className="sm:max-w-sm">
-                    <Select
-                      id="esc-route-level"
-                      ref={routeLevelRef}
-                      label={t('directory.cols.level')}
-                      value={route.target_ref || ''}
-                      onChange={(e) => {
-                        setRoute({ target_ref: e.target.value || null });
-                        setFieldErrors((prev) => ({ ...prev, route_ref: undefined }));
-                      }}
-                      disabled={readOnly}
-                      help={t('escalation.c.levelHelp')}
-                      after={
-                        <>
-                          {missingRef && <p className="mt-1.5 text-xs text-ink-muted">{t('escalation.c.chooseLevelToSave')}</p>}
-                          <FieldError>{fieldErrors.route_ref}</FieldError>
-                          {routeWarnings.map((w) => (
-                            <Warning key={w}>{w}</Warning>
-                          ))}
-                        </>
-                      }
-                    >
-                      <option value="">{t('coverage.chooseLevel')}</option>
-                      {levels.map((level) => (
-                        <option key={level.code} value={level.code}>
-                          {t('escalation.c.levelRank', { level: level.title, rank: level.rank })}
-                        </option>
-                      ))}
-                      {route.target_ref && !levelByCode.has(route.target_ref) && (
-                        <option value={route.target_ref}>{t('escalation.c.noLongerExists', { code: route.target_ref })}</option>
-                      )}
-                    </Select>
-                  </div>
-                )}
-              </fieldset>
+              <RoutePicker
+                name="esc-route"
+                legend={t('escalation.c.seniorGoTo')}
+                route={route}
+                onChange={(changes) => {
+                  setRoute(changes);
+                  setFieldErrors((prev) => ({ ...prev, route_ref: undefined }));
+                }}
+                roles={roles}
+                levels={levels}
+                readOnly={readOnly}
+                missingRef={missingRef}
+                fieldError={fieldErrors.route_ref}
+                warnings={routeWarnings}
+                roleRef={roleRef}
+                levelRef={routeLevelRef}
+                levelHelp={t('escalation.c.levelHelp')}
+              />
             )}
 
             <p className="rounded-lg bg-subtle px-3 py-2.5 text-sm text-ink-secondary">
@@ -806,6 +860,28 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
             <p className="text-xs text-ink-muted">
               {t('escalation.c.perType')}
             </p>
+          </section>
+
+          {/* D. Retaliation concerns (XPAI-129) */}
+          <section className="space-y-3 border-t border-line-subtle pt-5">
+            <SectionTitle letter={t('escalation.letters.d')}>{t('escalation.r.title')}</SectionTitle>
+            <Fixed>{t('escalation.r.fixed')}</Fixed>
+            <RoutePicker
+              name="esc-ret-route"
+              legend={t('escalation.r.goTo')}
+              route={retRoute}
+              onChange={(changes) => {
+                setRetRoute(changes);
+                setFieldErrors((prev) => ({ ...prev, ret_ref: undefined }));
+              }}
+              roles={roles}
+              levels={levels}
+              readOnly={readOnly}
+              missingRef={missingRetRef}
+              fieldError={fieldErrors.ret_ref}
+              warnings={retWarnings}
+              groupRef={retRouteRef}
+            />
           </section>
 
           {readOnly && (
@@ -819,7 +895,7 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
       {/* D. Try it on a report — against the SAVED policy, so outside the form. */}
       <Card>
         <Card.Header>
-          <Card.Title>{t('escalation.d.title', { letter: t('escalation.letters.d') })}</Card.Title>
+          <Card.Title>{t('escalation.d.title', { letter: t('escalation.letters.e') })}</Card.Title>
           <Card.Description>
             {t('escalation.d.description')}
           </Card.Description>
@@ -870,7 +946,11 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
           )}
           <div className="flex flex-col gap-3 rounded-2xl bg-ink px-4 py-3 text-canvas shadow-xl sm:flex-row sm:items-center sm:ps-5">
             <p className="min-w-0 flex-1 text-sm">
-              {missingRef ? (route.target === 'role' ? t('escalation.bar.chooseRole') : t('escalation.bar.chooseLevel')) : t('escalation.bar.unsaved')}
+              {missingRef || missingRetRef
+                ? (missingRef ? route : retRoute).target === 'role'
+                  ? t('escalation.bar.chooseRole')
+                  : t('escalation.bar.chooseLevel')
+                : t('escalation.bar.unsaved')}
             </p>
             <div className="flex shrink-0 gap-2">
               <button
@@ -888,7 +968,7 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
               <button
                 type="button"
                 onClick={save}
-                disabled={saving || missingRef}
+                disabled={saving || missingRef || missingRetRef}
                 className="h-9 rounded-lg bg-canvas px-4 text-sm font-semibold text-ink transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 {saving ? t('common:status.saving') : t('levelEditor.save')}

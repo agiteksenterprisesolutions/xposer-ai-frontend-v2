@@ -16,6 +16,7 @@ import {
   Route,
   ShieldAlert,
   EyeOff,
+  Building2,
 } from "lucide-react";
 import Card from "../../components/ui/Card";
 import Skeleton from '../../components/ui/Skeleton';
@@ -32,11 +33,16 @@ import { parseServerDate } from "../../utils/formatters";
 import { intlLocale } from "../../utils/locale";
 import VoiceAnswers from '../../components/reports/VoiceAnswers';
 import DigestPanel from '../../components/reports/DigestPanel';
+import AiSkippedNotice from '../../components/reports/AiSkippedNotice';
+import { aiSkippedOf } from '../../utils/aiSwitches';
 import EscalationPreview from '../../components/reports/EscalationPreview';
 import EscalationRecord, { hasEscalationRecord } from '../../components/reports/EscalationRecord';
 import { staffPath } from '../../utils/navigation';
 import LinkedCasesCard from '../../components/reports/LinkedCasesCard';
 import ExclusionsCard from '../../components/reports/ExclusionsCard';
+import RetaliationCard from '../../components/reports/RetaliationCard';
+import TransferCaseModal from '../../components/reports/TransferCaseModal';
+import RegulatoryDecisionsCard from '../../components/reports/RegulatoryDecisionsCard';
 import { useAuthStore } from '../../store/authStore';
 import { getReportDescription, getReportTitle } from '../../utils/reports';
 import { toast } from 'react-toastify';
@@ -51,7 +57,7 @@ import CaseReporter from '../../components/reports/CaseReporter';
 import FlagBadge from '../../components/reports/FlagBadge';
 import RoutingReason, { hasRoutingReason } from '../../components/reports/RoutingReason';
 import { errorSummary } from '../../utils/errors';
-import { MaskedValue, TestBadge, TierBadge, isAutoAssigned, maskedKeys, slaClock } from '../../components/reports/CaseGovernance';
+import { MaskedValue, RetaliationBadge, TestBadge, TierBadge, isAutoAssigned, maskedKeys, slaClock } from '../../components/reports/CaseGovernance';
 import { CaseNotices, DeadlinesCard, DisposedCase, RecordsCard, TestCaseCard, isDisposed } from '../../components/reports/CasePanels';
 import CaseTierCard from '../../components/reports/CaseTier';
 import { HistoryEntry, HistoryIcon } from '../../components/reports/CaseHistory';
@@ -199,6 +205,7 @@ const CaseDetail = () => {
   // Bumped by changes that add a history item without touching the case
   // itself (linking cases, XPAI-167), so the timeline is read again.
   const [historyBump, setHistoryBump] = useState(0);
+  const [transferring, setTransferring] = useState(false); // XPAI-160
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(true);
   const [downloadingKey, setDownloadingKey] = useState(null);
@@ -534,6 +541,7 @@ const CaseDetail = () => {
               {t("disposed.caseNumber", { number: report.report_number })}
               <TierBadge tier={report.confidentiality_tier} size="medium" />
               <TestBadge report={report} size="medium" />
+              <RetaliationBadge report={report} size="medium" />
             </h2>
             <p className="text-sm text-ink-muted">
               {typeName ? <span dir="auto">{typeName}</span> : <Skeleton.Text className="w-32" />}
@@ -543,7 +551,13 @@ const CaseDetail = () => {
             </p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {/* Move the case to another entity (XPAI-160). */}
+          {can(PERM.reportTransferEntity) && (
+            <Button variant="secondary" startIcon={Building2} onClick={() => setTransferring(true)}>
+              {t("transfer.button")}
+            </Button>
+          )}
           {canAssignReports && (
             <Button
               variant="secondary"
@@ -655,7 +669,10 @@ const CaseDetail = () => {
               </Card.Title>
             </Card.Header>
             <Card.Content className="space-y-4">
-              {can(PERM.agentSummaryRead) && report.attachments?.length > 0 && (
+              {/* XPAI-142: AI switched off for this case; no summary will come. */}
+              <AiSkippedNotice skipped={aiSkippedOf(report)} />
+              {can(PERM.agentSummaryRead) && report.attachments?.length > 0 &&
+                !aiSkippedOf(report).some((s) => s.feature === 'triage') && (
                 <DigestPanel
                   embedded
                   reportId={report.id || id}
@@ -928,6 +945,17 @@ const CaseDetail = () => {
             onUpdated={(updated) => (updated?.id ? setReport(updated) : fetchReport())}
           />
 
+          {/* Retaliation concern: the flag, why, and set/clear (XPAI-129). */}
+          <RetaliationCard
+            report={report}
+            canChange={can(PERM.reportManage)}
+            onChanged={() => {
+              setHistoryBump((n) => n + 1);
+              fetchReport();
+            }}
+            onLeft={() => navigate(staffPath(report?.organization_slug || orgSlug, 'reports'), { replace: true })}
+          />
+
           {/* Related cases, duplicates and retaliation concerns (XPAI-167). */}
           {canSeeHistory && (
             <LinkedCasesCard
@@ -957,6 +985,13 @@ const CaseDetail = () => {
 
           <DeadlinesCard report={report} canAcknowledge={can(PERM.reportManage)} onUpdated={(updated) => updated?.id ? setReport(updated) : fetchReport()} />
 
+          {/* Report to the regulator or not, per trigger (XPAI-158). */}
+          <RegulatoryDecisionsCard
+            report={report}
+            canManage={can(PERM.reportManage)}
+            onChanged={() => setHistoryBump((n) => n + 1)}
+          />
+
           <RecordsCard
             report={report}
             canHold={can(PERM.reportManage)}
@@ -982,6 +1017,18 @@ const CaseDetail = () => {
 
         </div>
       </div>
+
+      <TransferCaseModal
+        report={report}
+        isOpen={transferring}
+        onClose={() => setTransferring(false)}
+        onTransferred={() => {
+          setTransferring(false);
+          toast.success(t("transfer.done"));
+          setHistoryBump((n) => n + 1);
+          fetchReport();
+        }}
+      />
 
       {/* Assignment Modal */}
       {showAssignModal && (

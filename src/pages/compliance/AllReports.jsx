@@ -30,7 +30,7 @@ import useSEO from '../../hooks/useSEO';
 import { casePath } from '../../utils/navigation';
 import { DEFAULT_PAGE_SIZE, normalizeListResponse } from '../../utils/pagination';
 import TableSortControl from '../../components/ui/TableSortControl';
-import { OwnerCell, SLA_CLOCKS, SLA_FILTERS, SlaBadge, SlaCell, TestBadge, TierBadge, ownerName, slaClock, slaUrgency } from '../../components/reports/CaseGovernance';
+import { OwnerCell, SLA_CLOCKS, SLA_FILTERS, SlaBadge, SlaCell, RetaliationBadge, TestBadge, TierBadge, ownerName, slaClock, slaUrgency } from '../../components/reports/CaseGovernance';
 import { useOrgRoles } from '../../hooks/useOrgRoles';
 import { useOrgJurisdiction } from '../../hooks/useOrgJurisdiction';
 import FlagBadge, { flagLabel } from '../../components/reports/FlagBadge';
@@ -55,6 +55,11 @@ const FILED_BY = [{ value: 'true' }, { value: 'false' }];
 // ones), sent as is_test. Labels: cases:list.testFilter.<value>.
 const TEST_FILTER = ['true', 'false'];
 
+// Regulatory decisions (XPAI-158): ?regulatory=pending (a decision still to
+// make) or overdue (past its decision deadline), sent as regulatory_decision.
+// Labels: cases:list.regulatoryFilter.<value>.
+const REGULATORY_FILTER = ['pending', 'overdue'];
+
 /**
  * A report on a phone: what it is, where it stands and when it came in. A
  * third line appears only when something needs attention: high or critical
@@ -74,6 +79,7 @@ const ReportSummary = ({ report, typeName }) => {
         <span className="flex items-center gap-2">
           <span className="font-medium text-ink" dir="ltr">#{report.report_number}</span>
           <TestBadge report={report} />
+          <RetaliationBadge report={report} />
         </span>
         <StatusBadge status={report.status} />
       </div>
@@ -146,6 +152,7 @@ const AllReports = () => {
   // Cases carrying one flag code (ROUTING_RULES.md §7).
   const flagParam = searchParams.get('flag') || '';
   const testParam = TEST_FILTER.includes(searchParams.get('test')) ? searchParams.get('test') : '';
+  const regulatoryParam = REGULATORY_FILTER.includes(searchParams.get('regulatory')) ? searchParams.get('regulatory') : '';
   // One person's cases, from the Users page after a role change strands them.
   const assigneeParam = searchParams.get('assigned_to') || '';
   const assigneeName = searchParams.get('assignee') || '';
@@ -251,6 +258,7 @@ const AllReports = () => {
         sla: slaParam || undefined,
         flag: flagParam || undefined,
         is_test: testParam ? testParam === 'true' : undefined,
+        regulatory_decision: regulatoryParam || undefined,
         assigned_to: assigneeParam || undefined,
         // The deadlines column is ordered on this page only.
         sort_by: sortBy === 'sla' ? undefined : sortBy,
@@ -266,7 +274,7 @@ const AllReports = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, searchQuery, activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, assigneeParam, sortBy, sortOrder]);
+  }, [currentPage, searchQuery, activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, regulatoryParam, assigneeParam, sortBy, sortOrder]);
 
   useEffect(() => {
     fetchReports();
@@ -286,7 +294,7 @@ const AllReports = () => {
   // rarely a valid page of the new one.
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, assigneeParam, sortBy, sortOrder]);
+  }, [activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, regulatoryParam, assigneeParam, sortBy, sortOrder]);
 
   const statusTabs = ['all', 'pending', 'in_progress', 'resolved', 'closed'].map((id) => ({
     id,
@@ -331,6 +339,13 @@ const AllReports = () => {
         clear: () => updateFilters({ anonymous: '' }),
       });
     }
+    if (regulatoryParam) {
+      chips.push({
+        key: 'regulatory',
+        label: t(`list.regulatoryFilter.${regulatoryParam}`),
+        clear: () => updateFilters({ regulatory: '' }),
+      });
+    }
     if (testParam) {
       chips.push({
         key: 'test',
@@ -339,7 +354,7 @@ const AllReports = () => {
       });
     }
     return chips;
-  }, [activeTypeName, priorityParam, assigneeParam, assigneeName, filedBy, testParam, flagParam, flagOptions, updateFilters, t, i18n.resolvedLanguage]);
+  }, [activeTypeName, priorityParam, assigneeParam, assigneeName, filedBy, testParam, regulatoryParam, flagParam, flagOptions, updateFilters, t, i18n.resolvedLanguage]);
 
   const tourSteps = useMemo(() => {
     const steps = [];
@@ -444,6 +459,21 @@ const AllReports = () => {
             ))}
           </select>
           <select
+            aria-label={t('list.regulatoryFilter.label')}
+            value={regulatoryParam}
+            onChange={(e) => updateFilters({ regulatory: e.target.value })}
+            className={`h-9 shrink-0 rounded-lg border bg-surface px-2.5 text-sm outline-none focus:border-line-accent ${
+              regulatoryParam ? 'border-line-accent text-accent-fg' : 'border-line-strong text-ink-secondary'
+            }`}
+          >
+            <option value="">{t('list.regulatoryFilter.any')}</option>
+            {REGULATORY_FILTER.map((v) => (
+              <option key={v} value={v}>
+                {t(`list.regulatoryFilter.${v}`)}
+              </option>
+            ))}
+          </select>
+          <select
             aria-label={t('list.testFilter.label')}
             value={testParam}
             onChange={(e) => updateFilters({ test: e.target.value })}
@@ -488,7 +518,7 @@ const AllReports = () => {
           ))}
           <button
             type="button"
-            onClick={() => updateFilters({ report_type_id: '', report_type: '', priority: '', anonymous: '', test: '', assigned_to: '', assignee: '' })}
+            onClick={() => updateFilters({ report_type_id: '', report_type: '', priority: '', anonymous: '', test: '', regulatory: '', assigned_to: '', assignee: '' })}
             className="text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink"
           >
             {t('list.clearAll')}
@@ -561,6 +591,7 @@ const AllReports = () => {
                       <span dir="ltr">#{report.report_number}</span>
                       <TierBadge tier={report.confidentiality_tier} />
                       <TestBadge report={report} />
+                      <RetaliationBadge report={report} />
                       {report.is_anonymous && (
                         <span className="inline-flex items-center gap-1 text-xs font-normal text-ink-muted">
                           <EyeOff className="h-3 w-3" aria-hidden="true" />

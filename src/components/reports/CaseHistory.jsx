@@ -5,8 +5,9 @@
 // is an English sentence, so known event types are worded here from
 // `details`; an unknown type falls back to that summary.
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUp, CheckCircle2, FlaskConical, GitBranch, Link2, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
+import { ArrowDownUp, Bot, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
+import { aiFeatureLabel, aiLevelLabel } from '../../utils/aiSwitches';
 
 const tierLabel = (tier) => CONFIDENTIALITY_TIERS.find((option) => option.value === tier)?.label || tier;
 const TIER_RANK = { standard: 0, confidential: 1, restricted: 2 };
@@ -21,10 +22,19 @@ const ICONS = {
   unlinked: Link2,
   case_linked: Link2,
   case_unlinked: Link2,
+  transferred: Building2,
+  case_transferred: Building2,
+  regulatory_decision_recorded: Landmark,
+  regulatory_flag_added: Landmark,
+  retaliation_flag_set: ShieldAlert,
+  retaliation_flag_cleared: ShieldAlert,
+  retaliation_flagged: ShieldAlert,
+  retaliation_cleared: ShieldAlert,
   excluded: UserX,
   exclusion_removed: UserCheck,
   case_marked_test: FlaskConical,
   marked_test: FlaskConical,
+  ai_step_skipped: Bot,
 };
 
 // Events whose `details.reason` is shown under the sentence.
@@ -58,6 +68,11 @@ const useEventText = (item, nameFor) => {
     case 'case_marked_test':
     case 'marked_test':
       return t('history.markedTest');
+    // XPAI-142: once per feature; `level` says which switch had it off.
+    case 'ai_step_skipped':
+      return d.level
+        ? t('history.aiSkipped', { feature: aiFeatureLabel(d.feature), reason: aiLevelLabel(d.level) })
+        : item.summary || t('history.aiSkippedNoReason', { feature: aiFeatureLabel(d.feature) });
     default:
       return item?.summary || t('history.other');
   }

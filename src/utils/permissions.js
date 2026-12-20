@@ -31,6 +31,11 @@ export const PERM = {
   // Decide what happens to closed cases whose retention has ended (XPAI-203):
   // delete, anonymise or extend. Admin by default; grantable (e.g. a DPO).
   retentionReview: 'retention:review',
+  // Move a filed case to another legal entity, or to/from tenant level
+  // (XPAI-160). Admin by default; grantable.
+  reportTransferEntity: 'report:transfer_entity',
+  // Record whether a case is reported to the regulator (XPAI-158).
+  reportRegulatoryDecision: 'report:regulatory_decision',
   // Clearance for a case's confidentiality level, on top of access to it.
   reportReadConfidential: 'report:read_confidential',
   reportReadRestricted: 'report:read_restricted',
@@ -113,6 +118,8 @@ const PERMISSION_INFO_EN = {
   'report:read_sensitive': 'See sensitive answers unmasked',
   'report:exclude': 'Exclude people from a case',
   'retention:review': 'Review cases due for deletion',
+  'report:transfer_entity': 'Move a case to another entity',
+  'report:regulatory_decision': 'Decide whether a case is reported to the regulator',
   'message:create': 'Send messages',
   'message:read_own': 'Read messages on their cases',
   'message:read_internal': 'Read internal notes',

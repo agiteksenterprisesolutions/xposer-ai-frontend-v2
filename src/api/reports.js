@@ -330,6 +330,68 @@ export const reportsAPI = {
   },
 
   /**
+   * Regulatory triggers on a case and the decision on each (XPAI-158). GET:
+   * staff who can open the case: { decisions: [{ code, label: {en, ar},
+   * regulator_name, source, due_at, status: pending | report | not_report,
+   * overdue, reason, external_reference, decided_by, decided_at, history }],
+   * pending, can_decide, available_triggers, options }.
+   *
+   * decide (report:regulatory_decision): { decision, reason 3–2000,
+   * external_reference? ≤200 }; a correction keeps the earlier one in
+   * history. 404 trigger_not_on_case; 409 decision_changed, disposed.
+   * addTrigger (report:manage): one of available_triggers. 422
+   * no_jurisdiction_pack, unknown_trigger; 409 already_flagged, disposed.
+   * Both return the same shape as GET. Nothing is ever sent to a regulator.
+   */
+  getRegulatoryDecisions: async (id) => (await api.get(`/reports/${id}/regulatory-decisions`, { skipErrorToast: true })).data,
+  decideRegulatory: async (id, code, { decision, reason, externalReference }) =>
+    (
+      await api.post(
+        `/reports/${id}/regulatory-decisions/${encodeURIComponent(code)}`,
+        { decision, reason, ...(externalReference ? { external_reference: externalReference } : {}) },
+        { skipErrorToast: true },
+      )
+    ).data,
+  addRegulatoryTrigger: async (id, code) =>
+    (await api.post(`/reports/${id}/regulatory-flags`, { code }, { skipErrorToast: true })).data,
+
+  /**
+   * Move a filed case to another entity, or to/from tenant level (XPAI-160),
+   * report:transfer_entity. `entityCode` null = tenant level.
+   *
+   * preview changes nothing and returns { from, to, jurisdiction: { before,
+   * after }, deadlines: [{ clock, met, before, after, changed }], retention:
+   * { before, after: { years, forever, retain_until } }, tier: { before,
+   * after, floor }, flags_added, regulatory_decisions_added, owner: { before,
+   * after, kept, outcome, routing_note } }. transfer (reason 3–500) returns
+   * the same with what happened. 422 unknown_entity; 409 same_entity,
+   * not_submitted, case_disposed; 403 people_only.
+   */
+  previewTransfer: async (id, entityCode) => {
+    const response = await api.post(`/reports/${id}/transfer/preview`, { entity_code: entityCode || null }, { skipErrorToast: true });
+    return response.data;
+  },
+  transfer: async (id, { entityCode, reason }) => {
+    const response = await api.post(`/reports/${id}/transfer`, { entity_code: entityCode || null, reason }, { skipErrorToast: true });
+    return response.data;
+  },
+
+  /**
+   * Flag or clear a retaliation concern (XPAI-129), report:manage: { flagged,
+   * reason (3–1000), earlier_reference? }. Flagging raises the case to
+   * restricted, keeps the reporter's whole management chain off it and
+   * routes it again. Returns a summary, not the case: { retaliation,
+   * confidentiality_tier, assigned, routing_outcome, caller_excluded } — the
+   * caller may be in that chain and lose the case with this call. 409
+   * already_flagged / not_flagged.
+   */
+  setRetaliation: async (id, { flagged, reason, earlierReference }) => {
+    const body = { flagged, reason, ...(flagged && earlierReference ? { earlier_reference: earlierReference } : {}) };
+    const response = await api.put(`/reports/${id}/retaliation`, body, { skipErrorToast: true });
+    return response.data;
+  },
+
+  /**
    * Who is kept off a case (XPAI-153), report:exclude: { manual: [{ user_id,
    * name, reason, excluded_by, excluded_at }], automatic: [{ user_id, name,
    * reason: subject | possible_subject | direct_report, of_member_id }],

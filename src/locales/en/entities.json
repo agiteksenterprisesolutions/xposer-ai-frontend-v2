@@ -205,5 +205,20 @@
     "replaceTitle": "Replace the test link?",
     "replaceBody": "A new link is made and the current one stops working straight away. Anyone still using it will be refused when they start a report.",
     "replaced": "Test link replaced. The old one no longer works."
+  },
+  "aiSwitches": {
+    "title": "AI features",
+    "intro": "Switch AI on or off for the organization and each entity. A feature is off for a case when any level has it off: the reporter's own choice, the organization, the jurisdiction pack or the entity. Switching an entity on can't override the organization or the pack. Every change is recorded in the audit log.",
+    "organization": "Organization",
+    "organizationHint": "Cases with no entity, and every entity",
+    "inactive": "Inactive",
+    "pack": "Pack {{code}} v{{version}}",
+    "switchLabel": "{{feature}} on here",
+    "saving": "Saving…",
+    "on": "On",
+    "off": "Off",
+    "packLocked": "The pack doesn't allow it",
+    "switchedOn": "{{feature}} switched on for {{where}}.",
+    "switchedOff": "{{feature}} switched off for {{where}}."
   }
 }

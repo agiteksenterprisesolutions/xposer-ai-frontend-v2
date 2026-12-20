@@ -332,6 +332,12 @@
       "any": "Real and test cases",
       "true": "Test cases only",
       "false": "Real cases only"
+    },
+    "regulatoryFilter": {
+      "label": "Regulatory decisions",
+      "any": "Any regulatory state",
+      "pending": "Decision pending",
+      "overdue": "Decision overdue"
     }
   },
   "myCases": {
@@ -532,7 +538,9 @@
     "ackByMessage": "Acknowledged when {{name}} messaged the reporter.",
     "ackManual": "Marked as acknowledged.",
     "other": "Case updated.",
-    "markedTest": "Marked as a test case."
+    "markedTest": "Marked as a test case.",
+    "aiSkipped": "{{feature}} skipped: {{reason}}.",
+    "aiSkippedNoReason": "{{feature}} skipped."
   },
   "testCase": {
     "badge": "TEST",
@@ -640,5 +648,161 @@
       "not_excluded": "They weren't excluded by hand.",
       "people_only": "Only a person can do this."
     }
+  },
+  "retaliation": {
+    "badge": "Retaliation concern",
+    "badgeTitle": "Flagged as a retaliation concern: restricted, and the reporter's management chain is kept off it",
+    "title": "Retaliation concern",
+    "isFlagged": "Flagged as a retaliation concern.",
+    "whatItDoes": "The case is restricted, the reporter's whole management chain is kept off it, and it goes to the retaliation route on the escalation policy.",
+    "notFlagged": "Not flagged as a retaliation concern.",
+    "source": "Flagged by",
+    "sources": {
+      "reporter_answer": "The reporter's answer",
+      "reporter": "The reporter's answer",
+      "category": "The report category",
+      "staff": "A staff member",
+      "manual": "A staff member"
+    },
+    "reporterAnswer": "Reporter's answer",
+    "answer": {
+      "yes": "Yes, concerned about retaliation",
+      "not_sure": "Not sure"
+    },
+    "flaggedLabel": "Flagged",
+    "earlierRef": "Earlier reference",
+    "set": "Flag as retaliation concern",
+    "clear": "Clear the flag",
+    "setReason": "Why is this a retaliation concern?",
+    "clearReason": "Why is the flag cleared?",
+    "reasonHint": "Required. Recorded in the audit log and on the timeline.",
+    "setWarning": "The case becomes restricted and the reporter's whole management chain loses access, straight away. If you are in that chain, you lose it too.",
+    "clearNote": "The management chain can see the case again. The tier stays restricted; lower it with the confidentiality tier if needed.",
+    "earlierRefOptional": "Earlier case reference (optional)",
+    "earlierRefHint": "A case number from this organization is linked as \"Retaliation for\".",
+    "flagged": "Flagged as a retaliation concern.",
+    "cleared": "Retaliation flag cleared.",
+    "callerExcluded": "Flagged. You're in the reporter's management chain, so you no longer have access to this case.",
+    "errors": {
+      "reasonShort": "Give a reason of at least {{count}} characters.",
+      "already_flagged": "This case is already flagged.",
+      "not_flagged": "This case isn't flagged.",
+      "people_only": "Only a person can do this."
+    }
+  },
+  "transfer": {
+    "button": "Transfer",
+    "title": "Transfer case {{number}}",
+    "intro": "Move this case to another entity, or to or from the organization level. It takes that entity's jurisdiction pack, calendar and retention. Deadlines already met stay; open ones are re-timed from when the case was filed.",
+    "now": "Now:",
+    "to": "Transfer to",
+    "choose": "Choose where to move it",
+    "tenantLevel": "Organization (no entity)",
+    "previewing": "Working out what would change…",
+    "whatChanges": "What would change",
+    "before": "Now",
+    "after": "After the transfer",
+    "changed": "(changes)",
+    "none": "None",
+    "met": "Met (unchanged)",
+    "forever": "Kept forever",
+    "years_one": "{{count}} year after closure",
+    "years_other": "{{count}} years after closure",
+    "unassigned": "Unassigned",
+    "rows": {
+      "what": "What",
+      "entity": "Entity",
+      "pack": "Jurisdiction pack",
+      "retention": "Retention",
+      "tier": "Confidentiality",
+      "owner": "Owner"
+    },
+    "outcome": {
+      "kept": "Same person",
+      "assigned": "Assigned again",
+      "triage": "Waits in triage",
+      "unassigned": "Unassigned",
+      "not_rerouted": "Not routed again (resolved or closed)"
+    },
+    "ownerKept": "The current owner keeps the case.",
+    "flagsAdded": "Flags added: {{flags}}",
+    "decisionsAdded": "Regulatory decisions added: {{codes}}",
+    "reason": "Reason for the transfer",
+    "reasonHint": "Required. Recorded in the audit log and on the timeline.",
+    "confirm": "Transfer case",
+    "done": "Case transferred.",
+    "errors": {
+      "reasonShort": "Give a reason of at least {{count}} characters.",
+      "unknown_entity": "That entity doesn't exist any more.",
+      "same_entity": "The case is already there.",
+      "not_submitted": "Only a submitted case can be transferred.",
+      "case_disposed": "This case has been disposed of and can't be transferred.",
+      "people_only": "Only a person can do this."
+    },
+    "clock": {
+      "acknowledge": "Acknowledge deadline",
+      "triage": "Triage deadline",
+      "feedback": "Feedback deadline"
+    },
+    "noDeadline": "No deadline"
+  },
+  "regulatory": {
+    "title": "Regulatory decisions",
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending",
+    "intro": "For each regulatory trigger, record whether your organization reports this case to the regulator. The platform never contacts a regulator itself.",
+    "overdue": "Overdue",
+    "status": {
+      "pending": "Decision pending",
+      "report": "Reported to the regulator",
+      "not_report": "Not reported"
+    },
+    "decideBy": "Decide by",
+    "source": "Added by",
+    "sources": {
+      "report_type": "The report type",
+      "rule": "A routing rule",
+      "manual": "A staff member"
+    },
+    "decided": "Decided",
+    "reference": "Regulator's reference",
+    "earlier_one": "{{count}} earlier decision",
+    "earlier_other": "{{count}} earlier decisions",
+    "decide": "Record decision",
+    "correct": "Correct decision",
+    "question": "Is this case reported to the regulator?",
+    "option": {
+      "report": "Yes, we report it (we make the filing ourselves)",
+      "not_report": "No, we don't report it"
+    },
+    "reason": "Reason",
+    "reasonHint": "Required. Recorded with your name and the time.",
+    "referenceOptional": "Regulator's reference (optional)",
+    "referenceHint": "For example the goAML number of your filing.",
+    "save": "Save decision",
+    "recorded": "Decision recorded.",
+    "addTrigger": "Add trigger",
+    "trigger": "Regulatory trigger",
+    "chooseTrigger": "Choose a trigger",
+    "addHint": "From the case's jurisdiction pack. It gets a pending decision, timed from now.",
+    "add": "Add",
+    "triggerAdded": "Trigger added. A decision is now pending.",
+    "errors": {
+      "noDecision": "Choose yes or no.",
+      "reasonShort": "Give a reason of at least {{count}} characters.",
+      "noTrigger": "Choose a trigger.",
+      "trigger_not_on_case": "That trigger isn't on this case any more.",
+      "decision_changed": "Someone else changed this decision at the same moment. It has been reloaded.",
+      "disposed": "This case has been disposed of.",
+      "no_jurisdiction_pack": "This case has no jurisdiction pack, so no trigger can be added.",
+      "unknown_trigger": "That trigger isn't in the case's jurisdiction pack.",
+      "already_flagged": "That trigger is already on the case.",
+      "people_only": "Only a person can do this."
+    }
+  },
+  "aiSkipped": {
+    "title": "AI didn't run on this case",
+    "item": "{{feature}}: {{reason}}",
+    "noReason": "switched off"
   }
 }

@@ -29,6 +29,7 @@ import useSEO from '../../hooks/useSEO';
 import { CURRENCIES, CURRENCY_PATTERN, Field, inputClass, packMinimumMessage } from '../../components/entities/formParts';
 import PackHistory from '../../components/entities/PackHistory';
 import TestLinkCard from '../../components/entities/TestLinkCard';
+import AiSwitchesCard from '../../components/entities/AiSwitchesCard';
 import { useAuthStore } from '../../store/authStore';
 
 const FIELDS = ['default_language', 'default_currency', 'default_retention_years'];
@@ -209,6 +210,8 @@ const TenantSettings = () => {
               <PackHistory scope={null} canChange packs={packs} onChanged={() => tenantSettingsAPI.get().then(setSettings).catch(() => {})} />
             </Card.Content>
           </Card>
+
+          <AiSwitchesCard />
 
           <TestLinkCard orgSlug={orgSlug} />
 

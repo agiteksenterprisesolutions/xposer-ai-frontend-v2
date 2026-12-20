@@ -199,5 +199,19 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "copyright": "© {{year}} Xposer AI"
+  },
+  "ai": {
+    "feature": {
+      "intake_assistant": "AI chat and voice assistant",
+      "triage": "AI triage after a report is filed"
+    },
+    "level": {
+      "reporter": "the reporter chose the form without AI",
+      "tenant": "switched off for the organization",
+      "jurisdiction_pack": "not allowed by the jurisdiction pack",
+      "entity": "switched off for this entity"
+    },
+    "disabled": "The AI assistant is switched off here. You can still file your report with the form.",
+    "disabledAt": "The AI assistant isn't available ({{reason}}). You can still file your report with the form."
   }
 }

@@ -383,7 +383,9 @@
       "roleNoCases": "{{role}} can't be assigned cases.",
       "roleNotCleared": "{{role}} can't open {{tier}} cases, which is the tier senior cases are raised to. Every senior case would end up in triage. Pick another role, or a lower tier.",
       "levelNoEscalations": "{{level}} is set not to receive escalations, so senior cases would end up in triage.",
-      "juniorLevel": "This sends cases about senior people to a more junior level."
+      "juniorLevel": "This sends cases about senior people to a more junior level.",
+      "retaliationNotCleared": "{{role}} can't open restricted cases, and retaliation concerns are always restricted. They would wait in triage. Pick another role, or clear this one for restricted cases.",
+      "retaliationLevelNoEscalations": "{{level}} is set not to receive escalations, so retaliation concerns would wait in triage."
     },
     "saved": "Saved.",
     "forbidden": "You don't have permission to change the escalation policy.",
@@ -391,7 +393,8 @@
       "setSeniorLevel": "Set a senior level",
       "level": "Fix the level",
       "role": "Fix the role",
-      "rolesPermissions": "Roles & permissions"
+      "rolesPermissions": "Roles & permissions",
+      "setRetaliationRoute": "Set the route"
     },
     "emptyDirectory": "Nobody is in the directory yet, so no report can be matched to a person.",
     "intro": "When a report is about someone in your directory, they never see it, and it goes to someone independent of them.",
@@ -403,7 +406,8 @@
       "a": "A",
       "b": "B",
       "c": "C",
-      "d": "D"
+      "d": "D",
+      "e": "E"
     },
     "a": {
       "title": "Finding who a report is about",
@@ -450,6 +454,11 @@
       "chooseLevel": "Choose a level for senior cases before saving.",
       "unsaved": "Unsaved changes to the escalation policy.",
       "discard": "Discard"
+    },
+    "r": {
+      "title": "Retaliation concerns",
+      "fixed": "A case flagged as a retaliation concern is raised to restricted, and the reporter's whole management chain is kept off it. It never goes to the usual owner or up the reporting line.",
+      "goTo": "Retaliation concerns go to"
     }
   },
   "chart": {

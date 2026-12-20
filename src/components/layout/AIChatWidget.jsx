@@ -42,6 +42,8 @@ import { clearReportCredentials, readReportCredentials, saveReportCredentials } 
 import PasswordChecklist from "../forms/PasswordChecklist";
 import { REPORT_PASSWORD_MAX, REPORT_PASSWORD_RULES, reportPasswordOk, weakPasswordMessage } from "../../utils/passwordPolicy";
 import { describeError } from "../../utils/errors";
+import { aiDisabledMessage, isAiDisabled } from "../../utils/aiSwitches";
+import { intakeAssistantOff, usePortalStore } from "../../store/portalStore";
 import { reporterPath } from "../../utils/navigation";
 import {
   ATTACHMENT_ACCEPT,
@@ -362,11 +364,15 @@ const getInitialAgentLanguage = () => {
 
 /**
  * The assistant, unless the report in progress was started with the form
- * without AI (XPAI-143): then neither chat nor voice is offered.
+ * without AI (XPAI-143), or the portal this tab came in through has the
+ * assistant switched off (XPAI-142): then neither chat nor voice is offered.
  */
 export default function AIChatWidgetGate() {
   const plainForm = useReportAckStore((s) => s.plainForm);
-  return plainForm ? null : <AIChatWidget />;
+  const { orgSlug: paramOrgSlug } = useParams();
+  const userOrg = useAuthStore((s) => s.user?.organization_slug);
+  const assistantOff = usePortalStore((s) => intakeAssistantOff(s, userOrg ?? paramOrgSlug ?? null));
+  return plainForm || assistantOff ? null : <AIChatWidget />;
 }
 
 function AIChatWidget() {
@@ -405,6 +411,8 @@ function AIChatWidget() {
   const [token, setToken] = useState(null);
   const [isLoadingToken, setIsLoadingToken] = useState(false);
   const [tokenError, setTokenError] = useState(null);
+  // The token was refused with 403 ai_disabled (XPAI-142): retrying won't help.
+  const [assistantRefused, setAssistantRefused] = useState(false);
   const roomRef = useRef(null);
   const [isConnected, setIsConnected] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -738,6 +746,7 @@ function AIChatWidget() {
   const getToken = useCallback(async (languageCode = language, voiceMode = voiceOutput) => {
     setIsLoadingToken(true);
     setTokenError(null);
+    setAssistantRefused(false);
 
     try {
       const freshCredentials = readReportCredentials();
@@ -820,7 +829,11 @@ function AIChatWidget() {
         data: error.response?.data,
       });
 
-      if (error.response?.status === 401) {
+      if (isAiDisabled(error)) {
+        // Switched off for this tenant, pack or entity (XPAI-142).
+        setTokenError(aiDisabledMessage(error));
+        setAssistantRefused(true);
+      } else if (error.response?.status === 401) {
         setTokenError(
           isAuthenticated
             ? t("errors.invalidAccessToken")
@@ -2126,10 +2139,30 @@ function AIChatWidget() {
               </>
             )}
 
-            {tokenError && (
+            {tokenError && !assistantRefused && (
               <p className="pt-1 text-center text-xs text-danger-fg">
                 {t("errors.tryAgainPickLanguage", { error: tokenError })}
               </p>
+            )}
+            {tokenError && assistantRefused && (
+              <div role="alert" className="space-y-2 pt-1 text-center">
+                <p className="text-xs text-danger-fg">{tokenError}</p>
+                <Button
+                  variant="outline"
+                  className="mx-auto"
+                  icon={FileText}
+                  onClick={() => {
+                    const slug = user?.organization_slug ?? orgSlug;
+                    leaveWidgetFor(
+                      isAuthenticated
+                        ? reporterPath(slug, "submit")
+                        : slug ? `/${slug}/submit-anonymous` : "/submit-anonymous"
+                    );
+                  }}
+                >
+                  {t("aiOff.useForm")}
+                </Button>
+              </div>
             )}
           </div>
         )}

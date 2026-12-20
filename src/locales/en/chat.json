@@ -154,5 +154,8 @@
   },
   "languagePills": {
     "auto": "Detect automatically"
+  },
+  "aiOff": {
+    "useForm": "Use the form instead"
   }
 }

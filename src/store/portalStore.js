@@ -17,16 +17,21 @@ export const usePortalStore = create(
       tenant: null,
       entity: null,
       testToken: null,
+      // The portal page's `ai` block (XPAI-142): { intake_assistant, triage }
+      // for this address. null when not known (older backend, not loaded).
+      ai: null,
       /**
        * Arrived at a portal address; `entity` null for the tenant's own page.
        * `testToken` from a ?test= link; without one, a token kept from an
        * earlier page of the same tenant stays.
        */
-      enter: (tenant, entity = null, testToken = null) =>
+      enter: (tenant, entity = null, testToken = null, ai = null) =>
         set((s) => ({
           tenant,
           entity: entity || null,
           testToken: testToken || (s.tenant === tenant ? s.testToken : null),
+          // A re-entry without one (after sign-in) keeps what the same page said.
+          ai: ai && typeof ai === 'object' ? ai : s.tenant === tenant && s.entity === (entity || null) ? s.ai : null,
         })),
       /** Leave test mode (the reporter chose to, or the link was refused). */
       clearTest: () => set({ testToken: null }),
@@ -62,3 +67,11 @@ export const currentTestToken = (orgSlug = null) => {
 export const isTestLinkRefused = (error) =>
   error?.response?.status === 422 &&
   ['invalid_test_link', 'test_link_mismatch'].includes(error?.response?.data?.detail?.code);
+
+/**
+ * False when the portal this tab came in through has the reporters' AI
+ * assistant switched off (XPAI-142), for `orgSlug` when given. Unknown means
+ * on: the backend still refuses the token with 403 `ai_disabled`.
+ */
+export const intakeAssistantOff = (state, orgSlug = null) =>
+  Boolean(state.tenant && (!orgSlug || state.tenant === orgSlug) && state.ai?.intake_assistant === false);
