@@ -1,4 +1,5 @@
 import api from './axios';
+import { withReportPassword } from './reportPassword';
 import i18n from '../i18n';
 import { currentAckHash, currentAiOptOut, useReportAckStore } from '../store/reportAckStore';
 import { currentPortalPath, currentTestToken, isTestLinkRefused, usePortalStore } from '../store/portalStore';
@@ -104,11 +105,9 @@ export const reportsAPI = {
   selectReportType: async (reportNumber, reportTypeId, password = null, organizationSlug = null, { quiet = false } = {}) => {
     const params = new URLSearchParams();
     params.append('report_type_id', reportTypeId);
-    if (password) params.append('password', password);
     if (organizationSlug) params.append('organization_slug', organizationSlug);
-    const response = await api.post(`/reports/${reportNumber}/select-type?${params.toString()}`, undefined, {
-      skipErrorToast: quiet,
-    });
+    const response = await api.post(`/reports/${reportNumber}/select-type?${params.toString()}`, undefined,
+      withReportPassword(password, { skipErrorToast: quiet }));
     return response.data;
   },
 
@@ -150,9 +149,9 @@ export const reportsAPI = {
 
   getProgress: async (reportNumber, password = null, organizationSlug = null, { quiet = false } = {}) => {
     const params = new URLSearchParams();
-    if (password) params.append('password', password);
     if (organizationSlug) params.append('organization_slug', organizationSlug);
-    const response = await api.get(`/reports/${reportNumber}/progress?${params.toString()}`, { skipErrorToast: quiet });
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const response = await api.get(`/reports/${reportNumber}/progress${query}`, withReportPassword(password, { skipErrorToast: quiet }));
     return response.data;
   },
 
@@ -171,14 +170,13 @@ export const reportsAPI = {
     files.forEach((file) => formData.append('files', file));
 
     const params = new URLSearchParams();
-    if (password) params.append('password', password);
     if (organizationSlug) params.append('organization_slug', organizationSlug);
     const query = params.toString() ? `?${params.toString()}` : '';
 
     const response = await api.post(
       `/reports/${reportNumber}/attachments${query}`,
       formData,
-      {
+      withReportPassword(password, {
         headers: { 'Content-Type': 'multipart/form-data' },
         onUploadProgress: onUploadProgress
           ? (e) => {
@@ -186,7 +184,7 @@ export const reportsAPI = {
             onUploadProgress(percent);
           }
           : undefined,
-      }
+      })
     );
     return response.data;
   },
@@ -196,10 +194,9 @@ export const reportsAPI = {
    */
   getAttachments: async (reportNumber, password = null, organizationSlug = null) => {
     const params = new URLSearchParams();
-    if (password) params.append('password', password);
     if (organizationSlug) params.append('organization_slug', organizationSlug);
     const query = params.toString() ? `?${params.toString()}` : '';
-    const response = await api.get(`/reports/${reportNumber}/attachments${query}`);
+    const response = await api.get(`/reports/${reportNumber}/attachments${query}`, withReportPassword(password));
     return response.data;
   },
 
@@ -211,13 +208,13 @@ export const reportsAPI = {
    */
   getAttachmentDownloadUrl: async (reportNumber, objectKey, password = null, organizationSlug = null) => {
     const params = new URLSearchParams();
-    if (password) params.append('password', password);
     if (organizationSlug) params.append('organization_slug', organizationSlug);
     const query = params.toString() ? `?${params.toString()}` : '';
     // Encode the key to safely include slashes in the URL path
     const encodedKey = encodeURIComponent(objectKey);
     const response = await api.get(
-      `/reports/${reportNumber}/attachments/${encodedKey}${query}`
+      `/reports/${reportNumber}/attachments/${encodedKey}${query}`,
+      withReportPassword(password)
     );
     return response.data;
   },
@@ -230,12 +227,12 @@ export const reportsAPI = {
    */
   deleteAttachment: async (reportNumber, objectKey, password = null, organizationSlug = null) => {
     const params = new URLSearchParams();
-    if (password) params.append('password', password);
     if (organizationSlug) params.append('organization_slug', organizationSlug);
     const query = params.toString() ? `?${params.toString()}` : '';
     const encodedKey = encodeURIComponent(objectKey);
     const response = await api.delete(
-      `/reports/${reportNumber}/attachments/${encodedKey}${query}`
+      `/reports/${reportNumber}/attachments/${encodedKey}${query}`,
+      withReportPassword(password)
     );
     return response.data;
   },
@@ -636,9 +633,7 @@ export const reportsAPI = {
 
   resumeReport: async (reportNumber, password) => {
     const trackResponse = await api.post('/reports/track', { report_number: reportNumber, password });
-    const progressResponse = await api.get(
-      `/reports/${reportNumber}/progress?password=${encodeURIComponent(password)}`
-    );
+    const progressResponse = await api.get(`/reports/${reportNumber}/progress`, withReportPassword(password));
     return { report: toReporterView(trackResponse.data), progress: progressResponse.data };
   },
 };

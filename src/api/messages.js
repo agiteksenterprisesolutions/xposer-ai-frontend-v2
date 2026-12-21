@@ -1,5 +1,6 @@
 // src/api/messages.js
 import api from './axios';
+import { withReportPassword } from './reportPassword';
 import { toast } from 'react-toastify';
 
 export const messagesAPI = {
@@ -30,9 +31,8 @@ export const messagesAPI = {
   getReportMessages: async (reportNumber, includeInternal = false, password = null, { quiet = false } = {}) => {
     const params = {};
     if (includeInternal) params.include_internal = includeInternal;
-    if (password) params.password = password;
 
-    const response = await api.get(`/messages/report/${reportNumber}`, { params, skipErrorToast: quiet });
+    const response = await api.get(`/messages/report/${reportNumber}`, withReportPassword(password, { params, skipErrorToast: quiet }));
     return response.data;
   },
 

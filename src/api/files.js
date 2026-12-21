@@ -1,5 +1,6 @@
 // src/api/files.js
 import api from './axios';
+import { withReportPassword } from './reportPassword';
 import { toast } from 'react-toastify';
 
 export const filesAPI = {
@@ -9,15 +10,14 @@ export const filesAPI = {
    */
   uploadReportAttachment: async (reportNumber, formData, password = null) => {
     try {
-      const params = password ? { password } : {};
       const response = await api.post(
         `/reports/${reportNumber}/attachments`,
         formData,
         {
           headers: {
-            'Content-Type': 'multipart/form-data'
+            'Content-Type': 'multipart/form-data',
+            ...withReportPassword(password).headers,
           },
-          params
         }
       );
       return response.data;
@@ -33,10 +33,9 @@ export const filesAPI = {
    */
   getReportAttachments: async (reportNumber, password = null) => {
     try {
-      const params = password ? { password } : {};
       const response = await api.get(
         `/reports/${reportNumber}/attachments`,
-        { params }
+        withReportPassword(password)
       );
       return response.data;
     } catch (error) {
@@ -51,11 +50,10 @@ export const filesAPI = {
    */
   getDownloadUrl: async (reportNumber, attachmentKey, password = null) => {
     try {
-      const params = password ? { password } : {};
       const encodedKey = encodeURIComponent(attachmentKey);
       const response = await api.get(
         `/reports/${reportNumber}/attachments/${encodedKey}`,
-        { params }
+        withReportPassword(password)
       );
       return response.data;
     } catch (error) {
@@ -70,11 +68,10 @@ export const filesAPI = {
    */
   deleteReportAttachment: async (reportNumber, attachmentKey, password = null) => {
     try {
-      const params = password ? { password } : {};
       const encodedKey = encodeURIComponent(attachmentKey);
       const response = await api.delete(
         `/reports/${reportNumber}/attachments/${encodedKey}`,
-        { params }
+        withReportPassword(password)
       );
       toast.success('File deleted successfully!');
       return response.data;
