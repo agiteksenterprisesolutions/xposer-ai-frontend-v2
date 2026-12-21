@@ -922,5 +922,69 @@
       "already_acknowledged": "Already acknowledged.",
       "message_failed": "The message couldn't be sent; the acknowledgement clock keeps running."
     }
+  },
+  "ops": {
+    "title": "Operations",
+    "intro": "Open cases right now (pending or in progress) that you can open. Every number opens the list of those cases.",
+    "refresh": "Refresh",
+    "filters": "Filters",
+    "filter": {
+      "entity": "Entity",
+      "allEntities": "All entities",
+      "category": "Category",
+      "allCategories": "All categories",
+      "from": "Filed from",
+      "to": "Filed to",
+      "mine": "Only my cases"
+    },
+    "loadFailed": "The dashboard couldn't be loaded",
+    "none": "No open cases.",
+    "barAria": "{{label}}: {{count}} cases. Open the list.",
+    "kpi": {
+      "open": "Open cases",
+      "dueSoon": "Due soon",
+      "breached": "Deadline missed"
+    },
+    "group": {
+      "sla_risk": "Deadline risk",
+      "age": "Age since filing",
+      "status": "Status",
+      "tier": "Confidentiality",
+      "category": "Category",
+      "entity": "Entity",
+      "channel": "How it arrived"
+    },
+    "noEntity": "No entity (organization level)",
+    "channel": {
+      "web_form": "Web form",
+      "ai_assistant": "AI assistant (chat or voice)",
+      "post": "Post (letter)",
+      "in_person": "In person",
+      "human_phone": "Phone (taken by staff)",
+      "partner_hotline": "Partner hotline"
+    },
+    "sla_risk": {
+      "breached": "Deadline missed",
+      "due_soon": "Due soon",
+      "on_track": "On track",
+      "no_deadline": "No open deadline"
+    },
+    "age": {
+      "0-7": "0–7 days",
+      "8-30": "8–30 days",
+      "31-90": "31–90 days",
+      "90+": "Over 90 days"
+    },
+    "chip": {
+      "open": "Open cases only",
+      "tier": "Confidentiality: {{value}}",
+      "channel": "Arrived by: {{value}}",
+      "sla_risk": "Deadline: {{value}}",
+      "age": "Age: {{value}}",
+      "entity": "Entity: {{value}}",
+      "dates": "Filed {{from}} to {{to}}"
+    },
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer"
   }
 }

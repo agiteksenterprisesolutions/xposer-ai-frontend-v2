@@ -29,6 +29,7 @@ import {
   Network,
   UserRound,
   Archive,
+  Gauge,
 } from 'lucide-react';
 import { ACCESS, userCan } from './permissions';
 import { SET_PASSWORD_PATH, mustChangePassword } from './passwordPolicy';
@@ -58,6 +59,8 @@ export const casePath = (orgSlug, reportId) => staffPath(orgSlug, `cases/${repor
 export const STAFF_NAV = [
   // Day-to-day case work
   { section: 'Overview', name: 'Dashboard', icon: Home, path: 'dashboard', access: ACCESS.caseReports },
+  // Open cases right now, by risk, age, tier, entity and channel (XPAI-175).
+  { section: 'Overview', name: 'Operations', icon: Gauge, path: 'operations', access: ACCESS.caseReports },
   { section: 'Overview', name: 'All Reports', icon: FileText, path: 'reports', access: ACCESS.caseReports },
   { section: 'Overview', name: 'Retention', icon: Archive, path: 'retention', access: ACCESS.retention },
   // What reporters fill in, by form or by voice

@@ -20,6 +20,7 @@ import Messages from './pages/reporter/Messages'
 
 // Staff pages — one area, each page gated on the permission it needs
 import StaffDashboard from './pages/staff/Dashboard'
+import Operations from './pages/staff/Operations'
 import AllReports from './pages/compliance/AllReports'
 import MyCases from './pages/compliance/MyCases'
 import Team from './pages/compliance/Team'
@@ -207,6 +208,7 @@ function App() {
         >
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={gate(ACCESS.caseReports, <StaffDashboard />)} />
+          <Route path="operations" element={gate(ACCESS.caseReports, <Operations />)} />
           <Route path="reports" element={gate(ACCESS.caseReports, <AllReports />)} />
           <Route path="cases/:id" element={gate(ACCESS.caseReports, <CaseDetail />)} />
           <Route path="my-cases" element={gate(ACCESS.caseReports, <MyCases />)} />

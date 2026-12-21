@@ -172,7 +172,8 @@
     "tenant-settings": "Organization defaults",
     "routing-rules": "Routing rules",
     "sso": "Reporter sign-in",
-    "retention": "Retention"
+    "retention": "Retention",
+    "operations": "Operations"
   },
   "tags": {
     "placeholder": "Type and press Enter",

@@ -546,6 +546,18 @@ export const reportsAPI = {
 
   // ============ Dashboard & Analytics ============
 
+  /**
+   * Open cases right now, grouped (XPAI-175): { total_open, query, by_status,
+   * by_tier, by_category, by_entity, by_channel, by_sla_risk, by_age }; each
+   * item { key, label, count, query } where `query` lists exactly its cases
+   * on GET /reports. Params: entity_code, report_type_id, start_date,
+   * end_date, mine.
+   */
+  getOperationalStats: async (params = {}) => {
+    const response = await api.get('/reports/stats/operational', { params, skipErrorToast: true });
+    return response.data;
+  },
+
   getDashboardStats: async () => {
     const response = await api.get('/reports/stats/dashboard');
     return response.data;

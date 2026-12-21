@@ -30,6 +30,7 @@ import { parseServerDate } from '../../utils/formatters';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import useSEO from '../../hooks/useSEO';
 import { casePath } from '../../utils/navigation';
+import { OPS_FILTERS, opsValueLabel } from '../../utils/operational';
 import CheckinsDueCard from '../../components/reports/CheckinsDueCard';
 import { useCan } from '../../hooks/useCan';
 import BulkActionModal from '../../components/reports/BulkActionModal';
@@ -186,6 +187,14 @@ const AllReports = () => {
   // One person's cases, from the Users page after a role change strands them.
   const assigneeParam = searchParams.get('assigned_to') || '';
   const assigneeName = searchParams.get('assignee') || '';
+  // From the operational dashboard (XPAI-175): open cases by tier, entity,
+  // channel, deadline risk, age or filing date. Sent to the API as they are.
+  const opsParams = useMemo(
+    () => Object.fromEntries(OPS_FILTERS.map((key) => [key, searchParams.get(key) || ''])),
+    [searchParams],
+  );
+  const opsKey = OPS_FILTERS.map((key) => opsParams[key]).join('|');
+  const entityName = searchParams.get('entity') || '';
   const { nameFor, roles: orgRoles } = useOrgRoles();
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('search') || '');
   // Search hits the server, so it is debounced rather than filtered locally.
@@ -294,6 +303,14 @@ const AllReports = () => {
         is_test: testParam ? testParam === 'true' : undefined,
         regulatory_decision: regulatoryParam || undefined,
         assigned_to: assigneeParam || undefined,
+        open: opsParams.open === 'true' ? true : undefined,
+        tier: opsParams.tier || undefined,
+        entity_code: opsParams.entity_code || undefined,
+        channel: opsParams.channel || undefined,
+        sla_risk: opsParams.sla_risk || undefined,
+        age: opsParams.age || undefined,
+        start_date: opsParams.start_date || undefined,
+        end_date: opsParams.end_date || undefined,
         // The deadlines column is ordered on this page only.
         sort_by: sortBy === 'sla' ? undefined : sortBy,
         order: sortOrder,
@@ -308,7 +325,7 @@ const AllReports = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, searchQuery, activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, regulatoryParam, assigneeParam, sortBy, sortOrder]);
+  }, [currentPage, searchQuery, activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, regulatoryParam, assigneeParam, opsParams, sortBy, sortOrder]);
 
   useEffect(() => {
     fetchReports();
@@ -357,7 +374,7 @@ const AllReports = () => {
   // rarely a valid page of the new one.
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, regulatoryParam, assigneeParam, sortBy, sortOrder]);
+  }, [activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, regulatoryParam, assigneeParam, opsKey, sortBy, sortOrder]);
 
   const statusTabs = ['all', 'pending', 'in_progress', 'resolved', 'closed'].map((id) => ({
     id,
@@ -409,6 +426,31 @@ const AllReports = () => {
         clear: () => updateFilters({ regulatory: '' }),
       });
     }
+    if (opsParams.open === 'true') {
+      chips.push({ key: 'open', label: t('ops.chip.open'), clear: () => updateFilters({ open: '' }) });
+    }
+    ['tier', 'channel', 'sla_risk', 'age'].forEach((field) => {
+      if (!opsParams[field]) return;
+      chips.push({
+        key: field,
+        label: t(`ops.chip.${field}`, { value: opsValueLabel(field, opsParams[field]) }),
+        clear: () => updateFilters({ [field]: '' }),
+      });
+    });
+    if (opsParams.entity_code) {
+      chips.push({
+        key: 'entity',
+        label: t('ops.chip.entity', { value: opsParams.entity_code === '__none__' ? opsValueLabel('entity_code', '__none__') : entityName || opsParams.entity_code }),
+        clear: () => updateFilters({ entity_code: '', entity: '' }),
+      });
+    }
+    if (opsParams.start_date || opsParams.end_date) {
+      chips.push({
+        key: 'dates',
+        label: t('ops.chip.dates', { from: opsParams.start_date || '…', to: opsParams.end_date || '…' }),
+        clear: () => updateFilters({ start_date: '', end_date: '' }),
+      });
+    }
     if (testParam) {
       chips.push({
         key: 'test',
@@ -417,7 +459,7 @@ const AllReports = () => {
       });
     }
     return chips;
-  }, [activeTypeName, priorityParam, assigneeParam, assigneeName, filedBy, testParam, regulatoryParam, flagParam, flagOptions, updateFilters, t, i18n.resolvedLanguage]);
+  }, [activeTypeName, priorityParam, assigneeParam, assigneeName, filedBy, testParam, regulatoryParam, flagParam, flagOptions, opsParams, entityName, updateFilters, t, i18n.resolvedLanguage]);
 
   const tourSteps = useMemo(() => {
     const steps = [];
@@ -584,7 +626,7 @@ const AllReports = () => {
           ))}
           <button
             type="button"
-            onClick={() => updateFilters({ report_type_id: '', report_type: '', priority: '', anonymous: '', test: '', regulatory: '', assigned_to: '', assignee: '' })}
+            onClick={() => updateFilters({ report_type_id: '', report_type: '', priority: '', anonymous: '', test: '', regulatory: '', assigned_to: '', assignee: '', ...Object.fromEntries(OPS_FILTERS.map((key) => [key, ''])), entity: '' })}
             className="text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink"
           >
             {t('list.clearAll')}
