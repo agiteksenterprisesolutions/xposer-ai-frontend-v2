@@ -540,7 +540,14 @@
     "other": "Case updated.",
     "markedTest": "Marked as a test case.",
     "aiSkipped": "{{feature}} skipped: {{reason}}.",
-    "aiSkippedNoReason": "{{feature}} skipped."
+    "aiSkippedNoReason": "{{feature}} skipped.",
+    "checkinsScheduled": "Check-ins with the reporter planned at {{list}} months after closing.",
+    "checkinsScheduledNoList": "Check-ins with the reporter planned.",
+    "checkinDue": "Check-in {{n}} is due; the owner was reminded.",
+    "checkinSent": "Check-in {{n}} sent to the reporter.",
+    "checkinReplied": "The reporter replied to check-in {{n}}.",
+    "checkinsStopped": "Check-ins with the reporter stopped.",
+    "checkinsCancelled": "Unsent check-ins cancelled (case reopened)."
   },
   "testCase": {
     "badge": "TEST",
@@ -804,5 +811,58 @@
     "title": "AI didn't run on this case",
     "item": "{{feature}}: {{reason}}",
     "noReason": "switched off"
+  },
+  "checkins": {
+    "title": "Check-ins with the reporter",
+    "planned": "When the case is closed, check-ins are planned at {{when}}.",
+    "noneSet": "No check-ins are set for this case's organization or entity.",
+    "item_one": "Check-in {{n}} · {{count}} month after closing",
+    "item_other": "Check-in {{n}} · {{count}} months after closing",
+    "status": {
+      "scheduled": "Scheduled",
+      "due": "Due",
+      "sent": "Sent",
+      "replied": "Reporter replied",
+      "skipped": "Skipped",
+      "cancelled": "Cancelled"
+    },
+    "send": "Send",
+    "sendNow": "Send to reporter",
+    "message": "Check-in message",
+    "messageHint": "Goes to the reporter's mailbox as a message from you. They can reply or ignore it.",
+    "messageRequired": "Write a message, or keep the default one.",
+    "sent": "Check-in sent to the reporter.",
+    "dueOn": "Due {{date}}",
+    "wasDue": "Was due {{date}}",
+    "remindedOn": "owner reminded {{date}}",
+    "sentOn": "sent {{date}}",
+    "sentByOn": "sent by {{name}} {{date}}",
+    "repliedOn": "reporter replied {{date}}",
+    "skippedOn": "skipped {{date}}",
+    "cancelledOn": "cancelled {{date}} (case reopened)",
+    "stop": "Stop check-ins",
+    "stopIntro": "Check-ins still open are skipped, and closing this case again plans none. Use this when, for example, the reporter asked not to be contacted.",
+    "reason": "Reason",
+    "reasonShort": "Give a reason of at least {{min}} characters.",
+    "stopConfirm": "Stop check-ins",
+    "stoppedToast": "Check-ins stopped.",
+    "stoppedTitle": "Check-ins stopped",
+    "stoppedBy": "Stopped by {{name}} on {{date}}.",
+    "errors": {
+      "checkin_not_found": "That check-in doesn't exist any more.",
+      "checkin_not_open": "This check-in was already sent, skipped or cancelled. The list has been updated.",
+      "disposed": "This case's records are disposed, so nothing can be sent.",
+      "message_failed": "The message couldn't be delivered. The check-in stays open; try again.",
+      "checkins_already_stopped": "Check-ins were already stopped. The list has been updated.",
+      "people_only": "Only people can do this, not AI agents."
+    },
+    "due": {
+      "title_one": "{{count}} check-in due",
+      "title_other": "{{count}} check-ins due",
+      "intro": "Check-ins with reporters that have fallen due on closed cases. Open the case to send one.",
+      "case": "Case #{{number}}",
+      "yours": "Your case"
+    },
+    "plannedFor": "Planned for {{date}}"
   }
 }

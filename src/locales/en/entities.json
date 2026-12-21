@@ -36,7 +36,8 @@
     "currency": "Currency",
     "jurisdiction_pack_code": "Jurisdiction pack",
     "calendar_pack_code": "Business calendar",
-    "retention_years": "Keep cases for (years)"
+    "retention_years": "Keep cases for (years)",
+    "checkin_schedule_months": "Check-ins with the reporter"
   },
   "hints": {
     "code": "Lowercase letters, digits, _ and -, e.g. acme_insurance. It can’t be changed later.",
@@ -46,7 +47,8 @@
     "regulatorsNone": "No regulators are listed for your region’s packs yet. Type a regulator code and press Enter.",
     "aliases": "Short names or former names, to help staff recognise it.",
     "jurisdictionCreate": "Applies from today. Later changes are made from a date in the pack history.",
-    "calendarCreate": "Whose weekend and holidays time this entity’s cases. Applies from today; later changes are made in the pack history."
+    "calendarCreate": "Whose weekend and holidays time this entity’s cases. Applies from today; later changes are made in the pack history.",
+    "checkins": "Months after a case is closed, separated by commas, e.g. 3, 6, 12, 24. Leave empty for no check-ins. Cases already closed keep their schedule."
   },
   "inherit": {
     "short": "Inherited",
@@ -78,7 +80,10 @@
     "packRegion": "That pack is from another region. Choose a pack from your region.",
     "regulatorAllowed": "Choose from the regulators in your region: {{codes}}.",
     "belowPackMinimum_one": "The jurisdiction pack requires cases to be kept at least {{count}} year after closure. Enter {{count}} or more, or 0 to keep them forever.",
-    "belowPackMinimum_other": "The jurisdiction pack requires cases to be kept at least {{count}} years after closure. Enter {{count}} or more, or 0 to keep them forever."
+    "belowPackMinimum_other": "The jurisdiction pack requires cases to be kept at least {{count}} years after closure. Enter {{count}} or more, or 0 to keep them forever.",
+    "checkinMonths": "Use whole months from 1 to 120, separated by commas.",
+    "checkinCount_one": "At most {{count}} check-in.",
+    "checkinCount_other": "At most {{count}} check-ins."
   },
   "toast": {
     "added": "Entity added.",
@@ -98,7 +103,10 @@
     "language": {
       "en": "English",
       "ar": "Arabic"
-    }
+    },
+    "noCheckins": "No check-ins",
+    "checkinMonths_one": "{{list}} month after closing",
+    "checkinMonths_other": "{{list}} months after closing"
   },
   "tenant": {
     "title": "Organization defaults",
@@ -117,7 +125,8 @@
       "default_currency": "Default currency",
       "default_retention_years": "Keep cases for (years)",
       "default_calendar_pack_code": "Business calendar",
-      "default_jurisdiction_pack_code": "Jurisdiction pack"
+      "default_jurisdiction_pack_code": "Jurisdiction pack",
+      "checkin_schedule_months": "Check-ins with the reporter"
     }
   },
   "case": {

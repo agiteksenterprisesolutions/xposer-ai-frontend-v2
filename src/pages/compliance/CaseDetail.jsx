@@ -43,6 +43,7 @@ import ExclusionsCard from '../../components/reports/ExclusionsCard';
 import RetaliationCard from '../../components/reports/RetaliationCard';
 import TransferCaseModal from '../../components/reports/TransferCaseModal';
 import RegulatoryDecisionsCard from '../../components/reports/RegulatoryDecisionsCard';
+import CheckinsCard from '../../components/reports/CheckinsCard';
 import { useAuthStore } from '../../store/authStore';
 import { getReportDescription, getReportTitle } from '../../utils/reports';
 import { toast } from 'react-toastify';
@@ -991,6 +992,9 @@ const CaseDetail = () => {
             canManage={can(PERM.reportManage)}
             onChanged={() => setHistoryBump((n) => n + 1)}
           />
+
+          {/* Check-ins with the reporter after closing (XPAI-130). */}
+          <CheckinsCard report={report} canManage={can(PERM.reportManage)} onChanged={() => setHistoryBump((n) => n + 1)} />
 
           <RecordsCard
             report={report}

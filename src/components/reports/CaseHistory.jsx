@@ -5,7 +5,7 @@
 // is an English sentence, so known event types are worded here from
 // `details`; an unknown type falls back to that summary.
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUp, Bot, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
+import { ArrowDownUp, Bot, CalendarClock, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
 import { aiFeatureLabel, aiLevelLabel } from '../../utils/aiSwitches';
 
@@ -35,10 +35,16 @@ const ICONS = {
   case_marked_test: FlaskConical,
   marked_test: FlaskConical,
   ai_step_skipped: Bot,
+  checkins_scheduled: CalendarClock,
+  checkin_due: CalendarClock,
+  checkin_sent: CalendarClock,
+  checkin_replied: CalendarClock,
+  checkins_stopped: CalendarClock,
+  checkins_cancelled: CalendarClock,
 };
 
 // Events whose `details.reason` is shown under the sentence.
-const WITH_REASON = new Set(['tier_changed', 'case_marked_test', 'marked_test']);
+const WITH_REASON = new Set(['tier_changed', 'case_marked_test', 'marked_test', 'checkins_stopped']);
 
 /** The sentence for one history item, in the interface language. */
 const useEventText = (item, nameFor) => {
@@ -68,6 +74,21 @@ const useEventText = (item, nameFor) => {
     case 'case_marked_test':
     case 'marked_test':
       return t('history.markedTest');
+    // XPAI-130: check-ins with the reporter after closing.
+    case 'checkins_scheduled':
+      return Array.isArray(d.months) && d.months.length
+        ? t('history.checkinsScheduled', { list: d.months.join(', ') })
+        : item.summary || t('history.checkinsScheduledNoList');
+    case 'checkin_due':
+      return t('history.checkinDue', { n: d.n ?? '' });
+    case 'checkin_sent':
+      return t('history.checkinSent', { n: d.n ?? '' });
+    case 'checkin_replied':
+      return t('history.checkinReplied', { n: d.n ?? '' });
+    case 'checkins_stopped':
+      return t('history.checkinsStopped');
+    case 'checkins_cancelled':
+      return t('history.checkinsCancelled');
     // XPAI-142: once per feature; `level` says which switch had it off.
     case 'ai_step_skipped':
       return d.level

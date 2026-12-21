@@ -20,7 +20,7 @@
 import api from './axios';
 
 /** The inheritable fields, in form order. */
-export const INHERITABLE_FIELDS = ['default_language', 'currency', 'jurisdiction_pack_code', 'calendar_pack_code', 'retention_years'];
+export const INHERITABLE_FIELDS = ['default_language', 'currency', 'jurisdiction_pack_code', 'calendar_pack_code', 'retention_years', 'checkin_schedule_months'];
 
 /** The dated ones: set on create, then changed from a date (PACK_HISTORY.md). */
 export const PACK_FIELDS = ['jurisdiction_pack_code', 'calendar_pack_code'];

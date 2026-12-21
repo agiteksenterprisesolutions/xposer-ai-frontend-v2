@@ -31,13 +31,16 @@ import PackHistory from '../../components/entities/PackHistory';
 import TestLinkCard from '../../components/entities/TestLinkCard';
 import AiSwitchesCard from '../../components/entities/AiSwitchesCard';
 import { useAuthStore } from '../../store/authStore';
+import { formatMonths, parseMonths } from '../../utils/checkins';
 
-const FIELDS = ['default_language', 'default_currency', 'default_retention_years'];
+const FIELDS = ['default_language', 'default_currency', 'default_retention_years', 'checkin_schedule_months'];
 
 const toForm = (s) => ({
   default_language: s?.default_language || '',
   default_currency: s?.default_currency || '',
   default_retention_years: s?.default_retention_years ?? '',
+  // Typed as "3, 6, 12, 24"; compared as text, sent as a list (XPAI-130).
+  checkin_schedule_months: formatMonths(s?.checkin_schedule_months ?? [3, 6, 12, 24]),
 });
 
 const TenantSettings = () => {
@@ -80,6 +83,8 @@ const TenantSettings = () => {
     if (years === '') next.default_retention_years = t('errors.retentionRequired');
     else if (!/^\d+$/.test(years)) next.default_retention_years = t('errors.retention');
     if (form.default_currency && !CURRENCY_PATTERN.test(form.default_currency)) next.default_currency = t('errors.currency');
+    const checkins = parseMonths(form.checkin_schedule_months);
+    if (checkins.error) next.checkin_schedule_months = checkins.error;
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -88,6 +93,7 @@ const TenantSettings = () => {
     FIELDS.forEach((f) => {
       if (String(form[f]) === String(original[f])) return;
       if (f === 'default_retention_years') body[f] = Number.parseInt(years, 10);
+      else if (f === 'checkin_schedule_months') body[f] = checkins.months;
       else if (f === 'default_currency') body[f] = form[f] ? form[f].toUpperCase() : null;
       else body[f] = form[f] || null;
     });
@@ -191,6 +197,23 @@ const TenantSettings = () => {
                   </>
                 )}
               </Field>
+              <div className="sm:col-span-2">
+                <Field label={t('tenant.fields.checkin_schedule_months')} htmlFor="ts-checkins" error={errors.checkin_schedule_months} hint={t('hints.checkins')}>
+                  {(describedBy) => (
+                    <input
+                      id="ts-checkins"
+                      inputMode="numeric"
+                      dir="ltr"
+                      placeholder="3, 6, 12, 24"
+                      aria-invalid={errors.checkin_schedule_months ? 'true' : undefined}
+                      aria-describedby={describedBy}
+                      className={inputClass}
+                      value={form.checkin_schedule_months}
+                      onChange={(e) => set('checkin_schedule_months', e.target.value)}
+                    />
+                  )}
+                </Field>
+              </div>
               {serverError && <div className="sm:col-span-2"><Alert variant="error">{serverError}</Alert></div>}
             </Card.Content>
             <Card.Footer className="flex justify-end">

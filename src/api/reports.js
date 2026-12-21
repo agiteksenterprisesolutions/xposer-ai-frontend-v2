@@ -385,6 +385,40 @@ export const reportsAPI = {
    * caller may be in that chain and lose the case with this call. 409
    * already_flagged / not_flagged.
    */
+  /**
+   * Check-ins with the reporter after closing (XPAI-130), staff only:
+   * { checkins: [{ n, months, status, due_at, reminded_at, sent_at, sent_by,
+   * replied_at, skipped_at, cancelled_at }], stopped: { by, at, reason } | null,
+   * schedule_months, default_message: { language, content } }. status:
+   * scheduled | due | sent | replied | skipped | cancelled.
+   */
+  getCheckins: async (id) => {
+    const response = await api.get(`/reports/${id}/check-ins`, { skipErrorToast: true });
+    return response.data;
+  },
+
+  /**
+   * Send check-in `n` to the reporter's mailbox now, report:manage. Without
+   * `content` the default message goes. 409 checkin_not_open / disposed;
+   * 502 message_failed (stays open). Returns the same shape as getCheckins.
+   */
+  sendCheckin: async (id, n, content = null) => {
+    const response = await api.post(`/reports/${id}/check-ins/${n}/send`, content ? { content } : {}, { skipErrorToast: true });
+    return response.data;
+  },
+
+  /** Stop the remaining check-ins (reason 3–500), report:manage. 409 checkins_already_stopped. */
+  stopCheckins: async (id, reason) => {
+    const response = await api.post(`/reports/${id}/check-ins/stop`, { reason }, { skipErrorToast: true });
+    return response.data;
+  },
+
+  /** Due, unsent check-ins on cases the caller can open: [{ report_id, report_number, n, months, due_at, assigned_to_me }]. */
+  getCheckinsDue: async () => {
+    const response = await api.get('/reports/check-ins/due', { skipErrorToast: true });
+    return response.data;
+  },
+
   setRetaliation: async (id, { flagged, reason, earlierReference }) => {
     const body = { flagged, reason, ...(flagged && earlierReference ? { earlier_reference: earlierReference } : {}) };
     const response = await api.put(`/reports/${id}/retaliation`, body, { skipErrorToast: true });

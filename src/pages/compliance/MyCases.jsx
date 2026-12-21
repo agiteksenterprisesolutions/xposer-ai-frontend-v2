@@ -16,6 +16,10 @@ import Input from '../../components/ui/Input';
 import { StatusBadge, PriorityBadge } from '../../components/ui/Badge';
 import FlagBadge from '../../components/reports/FlagBadge';
 import { reportsAPI } from '../../api';
+import CheckinsDueCard from '../../components/reports/CheckinsDueCard';
+import { useCan } from '../../hooks/useCan';
+import { PERM } from '../../utils/permissions';
+import { casePath } from '../../utils/navigation';
 import { useReportTypeNames } from '../../hooks/useReportTypeNames';
 import { useAuthStore } from '../../store/authStore';
 import { useNavigate } from 'react-router-dom';
@@ -58,6 +62,8 @@ const MyCases = () => {
     noIndex: true,
   });
   const { user } = useAuthStore();
+  const can = useCan();
+  const canManage = can(PERM.reportManage);
   const [reports, setReports] = useState([]);
   // Names for the Category column, from the shared cached list of types —
   // loaded alongside the cases, never in front of them.
@@ -109,6 +115,9 @@ const MyCases = () => {
           <TableSortControl {...sort} id="my-cases" className="shrink-0" />
         </div>
       </div>
+
+      {/* Check-ins due on my cases (XPAI-130). */}
+      {canManage && <CheckinsDueCard mineOnly casePath={(id) => casePath(user?.organization_slug, id)} />}
 
       <Card padding="none">
         <Table>

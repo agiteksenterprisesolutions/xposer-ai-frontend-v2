@@ -3,14 +3,14 @@
 // Legal entities (XPAI-222/223, ENTITIES.md §2): the companies in a tenant's
 // group, each with its own legal settings. A tenant may have none.
 //
-// Five settings are inheritable (language, currency, jurisdiction pack,
-// business calendar, retention). An entity either inherits the tenant's value
+// Six settings are inheritable (language, currency, jurisdiction pack,
+// business calendar, retention, check-in months). An entity either inherits the tenant's value
 // (`effective[field].source === 'tenant'`, shown greyed with Override) or sets
 // its own (Reset to tenant default sends null). Tenant values are read live.
 //
 // Who can do what:
 //   tenant admin (entity:manage)  create, edit, (de)activate; full form
-//   entity admin (own entity)     the five settings only, via /settings
+//   entity admin (own entity)     the six settings only, via /settings
 //   others with entity:read       view
 //
 // The two packs (jurisdiction, calendar) are dated (XPAI-224,
@@ -42,6 +42,7 @@ import { useCan } from '../../hooks/useCan';
 import { useAuthStore } from '../../store/authStore';
 import { PERM } from '../../utils/permissions';
 import { staffPath } from '../../utils/navigation';
+import { formatMonths, parseMonths } from '../../utils/checkins';
 import { describeError, errorSummary } from '../../utils/errors';
 import useSEO from '../../hooks/useSEO';
 import { packMinimumMessage, CURRENCIES, CURRENCY_PATTERN, Field, RetentionText, inheritedText, inputClass } from '../../components/entities/formParts';
@@ -55,6 +56,7 @@ const TENANT_FIELD = {
   jurisdiction_pack_code: 'default_jurisdiction_pack_code',
   calendar_pack_code: 'default_calendar_pack_code',
   retention_years: 'default_retention_years',
+  checkin_schedule_months: 'checkin_schedule_months',
 };
 
 /** What the tenant would give this field, for a new entity (no `effective` yet). */
@@ -64,6 +66,9 @@ const tenantValue = (field, tenant) => {
   return tenant[TENANT_FIELD[field]] ?? null;
 };
 
+// The check-in months (XPAI-130) are edited as text: "3, 6, 12, 24".
+const asInput = (field, value) => (field === 'checkin_schedule_months' ? formatMonths(value) : value ?? '');
+
 const initialInherit = (entity, tenant) =>
   Object.fromEntries(
     INHERITABLE_FIELDS.map((field) => {
@@ -72,7 +77,7 @@ const initialInherit = (entity, tenant) =>
       const overridden = entity ? (eff ? eff.source === 'entity' : own !== null && own !== undefined) : false;
       return [field, {
         overridden,
-        value: overridden ? (own ?? eff?.value ?? '') : '',
+        value: overridden ? asInput(field, own ?? eff?.value) : '',
         inherited: eff && eff.source === 'tenant' ? eff.value : tenantValue(field, tenant),
       }];
     }),
@@ -125,7 +130,7 @@ const InheritableField = ({ field, state, onChange, error, packs, locked = false
       variant="ghost"
       size="small"
       startIcon={Unlock}
-      onClick={() => onChange({ ...state, overridden: true, value: inherited ?? (field === 'retention_years' ? '' : '') })}
+      onClick={() => onChange({ ...state, overridden: true, value: asInput(field, inherited) })}
       aria-label={t('inherit.overrideAria', { field: label })}
     >
       {t('inherit.override')}
@@ -136,6 +141,8 @@ const InheritableField = ({ field, state, onChange, error, packs, locked = false
   // entries of its pack history, from today (ENTITIES.md §2).
   const hint = field === 'retention_years'
     ? t('hints.retention')
+    : field === 'checkin_schedule_months'
+      ? t('hints.checkins')
     : field === 'calendar_pack_code'
       ? t('hints.calendarCreate')
       : field === 'jurisdiction_pack_code'
@@ -169,6 +176,8 @@ const InheritableField = ({ field, state, onChange, error, packs, locked = false
         <datalist id={`${id}-list`}>{CURRENCIES.map((c) => <option key={c} value={c} />)}</datalist>
       </>
     );
+  } else if (field === 'checkin_schedule_months') {
+    control = <input id={id} inputMode="numeric" dir="ltr" placeholder="3, 6, 12, 24" className={inputClass} value={value ?? ''} onChange={(e) => set(e.target.value)} />;
   } else if (field === 'retention_years') {
     control = <input id={id} type="number" min="0" step="1" inputMode="numeric" className={inputClass} value={value ?? ''} onChange={(e) => set(e.target.value)} />;
   } else {
@@ -270,6 +279,7 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
     if (!overridden) return null;
     if (field === 'retention_years') return value === '' || value === null ? null : Number.parseInt(value, 10);
     if (field === 'currency') return value ? String(value).toUpperCase() : null;
+    if (field === 'checkin_schedule_months') return parseMonths(value).months ?? null;
     return value || null;
   };
 
@@ -286,6 +296,7 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
       const v = inherit[field].value;
       if (field === 'retention_years' && !/^\d+$/.test(String(v ?? '').trim())) next[field] = t('errors.retention');
       if (field === 'currency' && !CURRENCY_PATTERN.test(String(v || ''))) next[field] = t('errors.currency');
+      if (field === 'checkin_schedule_months' && parseMonths(v).error) next[field] = parseMonths(v).error;
       if (field === 'jurisdiction_pack_code' && !v) next[field] = t('errors.pack');
     });
     setErrors(next);
@@ -295,7 +306,7 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
   const save = async () => {
     if (!validate()) return;
     const body = {};
-    // The five settings: send what differs from what's stored (null = inherit).
+    // The six settings: send what differs from what's stored (null = inherit).
     // Packs only on create; afterwards they change from a date.
     INHERITABLE_FIELDS.forEach((field) => {
       if (editing && PACK_FIELDS.includes(field)) return;

@@ -5,6 +5,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { localized } from '../../api/jurisdiction';
+import { monthsText } from '../../utils/checkins';
 
 export const inputClass =
   'h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-subtle focus:border-line-accent focus:ring-2 focus:ring-accent-ring read-only:bg-sunken disabled:bg-sunken disabled:text-ink-muted';
@@ -59,6 +60,7 @@ export const RetentionText = ({ years }) => {
 /** One of the five inheritable values, as text (language name, Forever, …). */
 export const inheritedText = (field, value, t, packs = []) => {
   if (field === 'calendar_pack_code' && !value) return t('values.followsPack');
+  if (field === 'checkin_schedule_months') return Array.isArray(value) ? monthsText(value) : t('values.notSet');
   if (value === null || value === undefined || value === '') return t('values.notSet');
   if (field === 'retention_years') return Number(value) === 0 ? t('values.forever') : t('values.years', { count: Number(value) });
   if (field === 'default_language') return t(`values.language.${value}`, { defaultValue: value });

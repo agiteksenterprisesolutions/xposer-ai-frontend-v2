@@ -28,6 +28,9 @@ import { parseServerDate } from '../../utils/formatters';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import useSEO from '../../hooks/useSEO';
 import { casePath } from '../../utils/navigation';
+import CheckinsDueCard from '../../components/reports/CheckinsDueCard';
+import { useCan } from '../../hooks/useCan';
+import { PERM } from '../../utils/permissions';
 import { DEFAULT_PAGE_SIZE, normalizeListResponse } from '../../utils/pagination';
 import TableSortControl from '../../components/ui/TableSortControl';
 import { OwnerCell, SLA_CLOCKS, SLA_FILTERS, SlaBadge, SlaCell, RetaliationBadge, TestBadge, TierBadge, ownerName, slaClock, slaUrgency } from '../../components/reports/CaseGovernance';
@@ -164,6 +167,8 @@ const AllReports = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [totalReports, setTotalReports] = useState(0);
   const { user } = useAuthStore();
+  const can = useCan();
+  const canManage = can(PERM.reportManage);
   const navigate = useNavigate();
   const tourRef = useRef(null);
   const isDesktop = useIsDesktop();
@@ -409,6 +414,9 @@ const AllReports = () => {
   return (
     <div className="space-y-6">
       <DashboardTour ref={tourRef} storageKey={ALL_REPORTS_TOUR_KEY} steps={tourSteps} />
+
+      {/* Check-ins with reporters that have fallen due (XPAI-130). */}
+      {canManage && <CheckinsDueCard casePath={(id) => casePath(user?.organization_slug, id)} />}
 
       {/* Search and Global Actions */}
       {/* Below lg the search takes its own row and the filters wrap. */}
