@@ -232,6 +232,7 @@ const CaseDetail = () => {
   const currentUserId = useAuthStore((s) => s.user?.id);
   const canAssignReports = can(PERM.reportManage);
   const canUpdateStatus = can(PERM.reportManage);
+  const canSendMessages = can(PERM.messageCreate);
   // Roles are organization-defined, so who can take a case comes from the
   // organization's own role list rather than a fixed table: anyone whose role
   // can open the report once it is theirs.
@@ -586,12 +587,15 @@ const CaseDetail = () => {
               {t("assign.button")}
             </Button>
           )}
+          {/* Without report:manage the status is shown, not offered (XPAI-49). */}
+          {!canUpdateStatus && <StatusBadge status={report.status} />}
+          {canUpdateStatus && (
           <select
             aria-label={t("detail.caseStatus")}
             className="border-line-strong rounded-lg shadow-sm focus:ring-accent-ring focus:border-line-accent text-sm px-3 py-2"
             value={report.status}
             onChange={(e) => handleUpdateStatus(e.target.value)}
-            disabled={updating || !canUpdateStatus}
+            disabled={updating}
           >
             {STATUS_OPTIONS.map((value) => (
               <option key={value} value={value}>
@@ -601,6 +605,7 @@ const CaseDetail = () => {
               </option>
             ))}
           </select>
+          )}
         </div>
       </div>
 
@@ -851,7 +856,8 @@ const CaseDetail = () => {
                 </ul>
               </div>
 
-              {/* Add Note Input */}
+              {/* Add Note Input: only with message:create (XPAI-49). */}
+              {canSendMessages && (
               <div className="mt-8 pt-6 border-t border-line-subtle">
                 <div className="flex items-start gap-4">
                   <div className="flex-1">
@@ -905,6 +911,7 @@ const CaseDetail = () => {
                   </div>
                 </div>
               </div>
+              )}
             </Card.Content>
           </Card>
         </div>

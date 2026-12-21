@@ -50,6 +50,7 @@ const Retention = () => {
   const can = useCan();
   const canManage = can(PERM.reportManage);
   const canReview = can(PERM.retentionReview);
+  const canReadEntities = can(PERM.entityRead);
   const tabs = [...(canReview ? ['due'] : []), ...(canManage ? ['summary', 'held'] : [])];
   const homeTab = tabs[0] || 'summary';
 
@@ -96,12 +97,14 @@ const Retention = () => {
 
   useEffect(() => {
     load();
-    // Names for entity codes; without entity:read the codes are shown.
+    // Names for entity codes; without entity:read the codes are shown, and
+    // the list isn't asked for at all (it would be refused: XPAI-49).
+    if (!canReadEntities) return;
     entitiesAPI
       .list({ includeInactive: true })
       .then(setEntities)
       .catch(() => setEntities([]));
-  }, [load]);
+  }, [load, canReadEntities]);
 
   const entityName = useMemo(() => {
     const names = new Map(entities.map((e) => [e.code, localized(e.name)]));

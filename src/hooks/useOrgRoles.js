@@ -81,7 +81,10 @@ export function useOrgRoles({ activeOnly = true, enabled: wanted = true, source:
   // Never from a reporter's page, or with nobody signed in.
   const isStaff = useAuthStore((state) => Boolean(state.user) && !state.user.is_anonymous && satisfies(getPermissions(state.user), ACCESS.roleNames));
   const isAdmin = useAuthStore((state) => getPermissions(state.user).includes(PERM.roleManage));
-  const source = isAdmin ? 'all' : wantedSource;
+  // owner-roles needs report_type:manage; without it, go straight to the
+  // roles this user can see instead of making a request that is refused (XPAI-49).
+  const canOwners = useAuthStore((state) => getPermissions(state.user).includes(PERM.reportTypeManage));
+  const source = isAdmin ? 'all' : wantedSource === 'owners' && !canOwners ? 'visible' : wantedSource;
   const enabled = wanted && isStaff;
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(enabled);

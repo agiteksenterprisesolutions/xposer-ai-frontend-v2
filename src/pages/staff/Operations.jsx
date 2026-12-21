@@ -32,6 +32,8 @@ import { describeError } from '../../utils/errors';
 import { staffPath } from '../../utils/navigation';
 import { listSearchFor, opsValueLabel } from '../../utils/operational';
 import useSEO from '../../hooks/useSEO';
+import { useCan } from '../../hooks/useCan';
+import { PERM } from '../../utils/permissions';
 
 const FILTERS = ['entity_code', 'report_type_id', 'start_date', 'end_date', 'mine'];
 // Outcome groups (XPAI-166) → their label group in cases.outcome.
@@ -45,6 +47,7 @@ const fieldClass =
 
 const Operations = () => {
   const { t } = useTranslation('cases');
+  const can = useCan();
   useSEO({ title: t('ops.title'), description: t('ops.intro'), noIndex: true });
   const orgSlug = useAuthStore((s) => s.user?.organization_slug);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -56,12 +59,15 @@ const Operations = () => {
   const [entities, setEntities] = useState([]);
   const { types } = useReportTypeNames();
 
+  // Without entity:read there is no entity filter, and no request (XPAI-49).
+  const canReadEntities = can(PERM.entityRead);
   useEffect(() => {
+    if (!canReadEntities) return;
     entitiesAPI
       .list()
       .then((list) => setEntities(Array.isArray(list) ? list : []))
-      .catch(() => setEntities([])); // no entity:read: no entity filter
-  }, []);
+      .catch(() => setEntities([]));
+  }, [canReadEntities]);
 
   const load = useCallback(() => {
     setLoading(true);
