@@ -8,7 +8,9 @@ import {
   Layers,
   ArrowRight,
   EyeOff,
-  X
+  X,
+  UserPlus,
+  CheckCheck,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Table, { TableLoading } from '../../components/ui/Table';
@@ -30,6 +32,8 @@ import useSEO from '../../hooks/useSEO';
 import { casePath } from '../../utils/navigation';
 import CheckinsDueCard from '../../components/reports/CheckinsDueCard';
 import { useCan } from '../../hooks/useCan';
+import BulkActionModal from '../../components/reports/BulkActionModal';
+import { roleCanWorkReports } from '../../hooks/useOrgRoles';
 import { PERM } from '../../utils/permissions';
 import { DEFAULT_PAGE_SIZE, normalizeListResponse } from '../../utils/pagination';
 import TableSortControl from '../../components/ui/TableSortControl';
@@ -71,6 +75,25 @@ const REGULATORY_FILTER = ['pending', 'overdue'];
  */
 const URGENT_SLA = ['breached', 'due_soon'];
 const URGENT_PRIORITY = ['high', 'critical'];
+
+const BULK_MAX = 100;
+
+/** A case's tick box; clicks stay here and don't open the case. */
+const SelectCase = ({ report, checked, onToggle, label }) => (
+  <label
+    className="-m-2 inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center p-2"
+    onClick={(e) => e.stopPropagation()}
+    onKeyDown={(e) => e.stopPropagation()}
+  >
+    <input
+      type="checkbox"
+      aria-label={label}
+      checked={checked}
+      onChange={() => onToggle(report)}
+      className="h-4 w-4 cursor-pointer accent-[var(--xp-accent)]"
+    />
+  </label>
+);
 
 const ReportSummary = ({ report, typeName }) => {
   const urgentClocks = SLA_CLOCKS.map(({ key, short }) => ({ key, short, clock: slaClock(report, key) }))
@@ -139,7 +162,11 @@ const AllReports = () => {
   const [reports, setReports] = useState([]);
   // Names for the Category column, from the shared cached list of types.
   const { types: reportTypes, typeName: typeNameFor } = useReportTypeNames();
-  const [, setUsersById] = useState({});
+  const [usersById, setUsersById] = useState({});
+  // Cases ticked for a bulk action (XPAI-220): id → report number. Kept across
+  // pages, cleared when the filters change; at most 100 per request.
+  const [selected, setSelected] = useState({});
+  const [bulkAction, setBulkAction] = useState(null); // 'assign' | 'acknowledge'
   const [loading, setLoading] = useState(true);
   // The query string is the source of truth for every filter, so a dashboard
   // link like ?status=pending lands here already narrowed — and the filtered
@@ -159,7 +186,7 @@ const AllReports = () => {
   // One person's cases, from the Users page after a role change strands them.
   const assigneeParam = searchParams.get('assigned_to') || '';
   const assigneeName = searchParams.get('assignee') || '';
-  const { nameFor } = useOrgRoles();
+  const { nameFor, roles: orgRoles } = useOrgRoles();
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('search') || '');
   // Search hits the server, so it is debounced rather than filtered locally.
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') || '');
@@ -169,6 +196,8 @@ const AllReports = () => {
   const { user } = useAuthStore();
   const can = useCan();
   const canManage = can(PERM.reportManage);
+  // Bulk assign also needs case-wide reach (403 assign_not_allowed otherwise).
+  const canBulkAssign = canManage && can(PERM.reportReadAll);
   const navigate = useNavigate();
   const tourRef = useRef(null);
   const isDesktop = useIsDesktop();
@@ -284,6 +313,35 @@ const AllReports = () => {
   useEffect(() => {
     fetchReports();
   }, [fetchReports]);
+
+  // A new filter is a new list: drop the ticks rather than act on unseen cases.
+  useEffect(() => {
+    setSelected({});
+  }, [searchParams]);
+
+  const selectedCases = useMemo(() => Object.entries(selected).map(([id, report_number]) => ({ id, report_number })), [selected]);
+  const selectedCount = selectedCases.length;
+  const tooMany = selectedCount > BULK_MAX;
+  const toggleCase = (report) =>
+    setSelected((s) => {
+      const next = { ...s };
+      if (next[report.id] !== undefined) delete next[report.id];
+      else next[report.id] = report.report_number || null;
+      return next;
+    });
+  const pageIds = filteredReports.map((r) => r.id);
+  const pageTicked = pageIds.filter((id) => selected[id] !== undefined).length;
+  const togglePage = () =>
+    setSelected((s) => {
+      const next = { ...s };
+      if (pageTicked === pageIds.length) pageIds.forEach((id) => delete next[id]);
+      else filteredReports.forEach((r) => { next[r.id] = r.report_number || null; });
+      return next;
+    });
+  const assignees = useMemo(() => {
+    const working = new Set(orgRoles.filter(roleCanWorkReports).map((role) => role.code));
+    return Object.values(usersById).filter((person) => working.has(person.role));
+  }, [usersById, orgRoles]);
 
   // Debounce keystrokes into the query that actually hits the API.
   useEffect(() => {
@@ -554,11 +612,68 @@ const AllReports = () => {
         </nav>
       </div>
 
+      {/* Bulk actions on the ticked cases (XPAI-220). */}
+      {canManage && selectedCount > 0 && (
+        <div
+          role="region"
+          aria-label={t('bulk.barLabel')}
+          className="sticky top-2 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line-accent bg-accent-soft px-4 py-3 shadow-sm"
+        >
+          <span className="text-sm font-medium text-ink" aria-live="polite">
+            {t('bulk.selected', { count: selectedCount })}
+          </span>
+          {tooMany && <span className="text-sm text-danger-fg">{t('bulk.tooMany', { max: BULK_MAX })}</span>}
+          <div className="ms-auto flex flex-wrap gap-2">
+            {canBulkAssign && (
+              <Button size="small" startIcon={UserPlus} onClick={() => setBulkAction('assign')} disabled={tooMany}>
+                {t('bulk.assign.button')}
+              </Button>
+            )}
+            <Button size="small" variant="secondary" startIcon={CheckCheck} onClick={() => setBulkAction('acknowledge')} disabled={tooMany}>
+              {t('bulk.acknowledge.button')}
+            </Button>
+            <Button size="small" variant="ghost" onClick={() => setSelected({})}>
+              {t('bulk.clear')}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <BulkActionModal
+        isOpen={Boolean(bulkAction)}
+        action={bulkAction || 'acknowledge'}
+        cases={selectedCases}
+        assignees={assignees}
+        nameFor={nameFor}
+        onClose={() => setBulkAction(null)}
+        onDone={(result) => {
+          // Keep only the refused ones ticked, so they can be looked at or retried.
+          const failed = new Set((result?.failed || []).map((f) => String(f.id)));
+          setSelected((s) => Object.fromEntries(Object.entries(s).filter(([id]) => failed.has(String(id)))));
+          fetchReports();
+        }}
+      />
+
       {/* Reports Table */}
       <Card padding="none" data-tour="reports-table">
         <Table>
           <Table.Header>
             <Table.Row hover={false}>
+              {canManage && (
+                <Table.Head className="w-10">
+                  <input
+                    type="checkbox"
+                    aria-label={t('bulk.selectPage')}
+                    checked={pageIds.length > 0 && pageTicked === pageIds.length}
+                    ref={(el) => {
+                      if (el) el.indeterminate = pageTicked > 0 && pageTicked < pageIds.length;
+                    }}
+                    onChange={togglePage}
+                    disabled={loading || pageIds.length === 0}
+                    className="h-4 w-4 cursor-pointer accent-[var(--xp-accent)]"
+                  />
+                </Table.Head>
+              )}
               {Object.entries(sortColumns).map(([field, column]) => (
                 <Table.Head key={field} {...getHeaderProps(field)}>
                   {column.label}
@@ -571,6 +686,7 @@ const AllReports = () => {
               <TableLoading
                 rows={DEFAULT_PAGE_SIZE}
                 cells={[
+                  ...(canManage ? [<Skeleton.Text key="sel" className="w-4" />] : []),
                   <Skeleton.Text key="id" className="w-20" />,
                   <Skeleton.Text key="d" className="w-20" />,
                   <Skeleton.Text key="c" className="w-24" />,
@@ -592,8 +708,18 @@ const AllReports = () => {
                   key={report.id}
                   onClick={() => navigate(casePath(user?.organization_slug, report.id))}
                   className="cursor-pointer"
-                  mobile={<ReportSummary report={report} typeName={typeNameFor(report)} />}
+                  mobile={canManage ? (
+                    <div className="flex items-start gap-3">
+                      <SelectCase report={report} checked={selected[report.id] !== undefined} onToggle={toggleCase} label={t('bulk.selectCase', { number: report.report_number })} />
+                      <div className="min-w-0 flex-1"><ReportSummary report={report} typeName={typeNameFor(report)} /></div>
+                    </div>
+                  ) : <ReportSummary report={report} typeName={typeNameFor(report)} />}
                 >
+                  {canManage && (
+                    <Table.Cell className="w-10">
+                      <SelectCase report={report} checked={selected[report.id] !== undefined} onToggle={toggleCase} label={t('bulk.selectCase', { number: report.report_number })} />
+                    </Table.Cell>
+                  )}
                   <Table.Cell className="font-medium text-ink">
                     <div className="flex flex-col items-start gap-1">
                       <span dir="ltr">#{report.report_number}</span>

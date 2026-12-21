@@ -158,29 +158,6 @@ export const useReports = () => {
     }
   }, []);
 
-  /**
-   * Bulk update reports
-   */
-  const bulkUpdateReports = useCallback(async (reportIds, data) => {
-    setLocalLoading(true);
-    try {
-      const response = await reportsAPI.bulkUpdateReports({
-        report_ids: reportIds,
-        ...data
-      });
-      toast.success('Reports updated successfully!');
-
-      // Refresh reports
-      await fetchReports();
-      return response;
-    } catch (error) {
-      console.error('Failed to bulk update reports:', error);
-      toast.error('Failed to update reports');
-      throw error;
-    } finally {
-      setLocalLoading(false);
-    }
-  }, [fetchReports]);
 
   /**
    * Get report by report number (for tracking)
@@ -277,7 +254,6 @@ export const useReports = () => {
     setFilters,
     clearFilters,
     exportReports,
-    bulkUpdateReports,
     getReportByNumber,
 
     // Statistics

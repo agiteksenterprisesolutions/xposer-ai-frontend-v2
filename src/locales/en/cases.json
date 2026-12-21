@@ -864,5 +864,63 @@
       "yours": "Your case"
     },
     "plannedFor": "Planned for {{date}}"
+  },
+  "bulk": {
+    "selectPage": "Select all cases on this page",
+    "selectCase": "Select case #{{number}}",
+    "barLabel": "Bulk actions",
+    "selected_one": "{{count}} case selected",
+    "selected_other": "{{count}} cases selected",
+    "tooMany": "Select at most {{max}} cases at a time.",
+    "clear": "Clear selection",
+    "pickPerson": "Choose who to assign the cases to.",
+    "assign": {
+      "button": "Assign",
+      "title_one": "Assign {{count}} case",
+      "title_other": "Assign {{count}} cases",
+      "intro_one": "The case is checked as if assigned on its own: if the person can't take it, it's left as it is and the reason is shown.",
+      "intro_other": "Each case is checked as if assigned on its own. Cases the person can't take are left as they are, and the reasons are shown.",
+      "search": "Find a person",
+      "person": "Assign to",
+      "note": "Pending cases move to In progress. No email is sent.",
+      "confirm_one": "Assign {{count}} case",
+      "confirm_other": "Assign {{count}} cases",
+      "confirmTo_one": "Assign to {{name}}",
+      "confirmTo_other": "Assign {{count}} cases to {{name}}",
+      "done_one": "{{count}} case assigned.",
+      "done_other": "{{count}} cases assigned."
+    },
+    "acknowledge": {
+      "button": "Acknowledge",
+      "title_one": "Acknowledge {{count}} case",
+      "title_other": "Acknowledge {{count}} cases",
+      "intro_one": "This message goes to the reporter in the case messages, from you, and stops the acknowledgement clock. A case already acknowledged gets no second message.",
+      "intro_other": "This message goes to each reporter in the case messages, from you, and stops the acknowledgement clock. Cases already acknowledged get no second message.",
+      "message": "“We have received your report {number} and will review it. You can follow it and reply to us here.”",
+      "confirm_one": "Acknowledge {{count}} case",
+      "confirm_other": "Acknowledge {{count}} cases",
+      "done_one": "{{count}} case acknowledged.",
+      "done_other": "{{count}} cases acknowledged."
+    },
+    "failed_one": "{{count}} case not changed:",
+    "failed_other": "{{count}} cases not changed:",
+    "nothing": "Nothing was changed.",
+    "errors": {
+      "assign_not_allowed": "You can only assign cases in bulk if you can see all cases."
+    },
+    "codes": {
+      "not_found": "Not found, or you can't open it.",
+      "disposed": "Its records are disposed.",
+      "already_assigned": "Already assigned to this person.",
+      "not_cleared": "The person isn't cleared for this case's confidentiality level.",
+      "excluded": "The person is kept off this case.",
+      "assignee_out_of_scope": "The case is outside the person's reach.",
+      "more_access": "Assigning would give the person more access than their role allows.",
+      "is_reporter": "The person filed this case.",
+      "other_organization": "The person is in another organization.",
+      "not_submitted": "The case hasn't been submitted.",
+      "already_acknowledged": "Already acknowledged.",
+      "message_failed": "The message couldn't be sent; the acknowledgement clock keeps running."
+    }
   }
 }

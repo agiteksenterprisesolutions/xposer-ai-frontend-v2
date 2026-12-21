@@ -561,8 +561,16 @@ export const reportsAPI = {
     return response.data;
   },
 
-  bulkUpdateReports: async (data) => {
-    const response = await api.post('/reports/bulk-update', data);
+  /**
+   * Assign or acknowledge many cases (XPAI-220), report:manage; assigning
+   * also needs report:read_all (403 assign_not_allowed). 1–100 case ids or
+   * report numbers. Each case succeeds or fails on its own: { bulk_action_id,
+   * action, succeeded: [{ id, report_number }], failed: [{ id, report_number,
+   * code, message }] }.
+   */
+  bulkAction: async ({ action, caseIds, assigneeId = null }) => {
+    const body = { action, case_ids: caseIds, ...(action === 'assign' ? { assignee_id: assigneeId } : {}) };
+    const response = await api.post('/reports/bulk', body, { skipErrorToast: true });
     return response.data;
   },
 
