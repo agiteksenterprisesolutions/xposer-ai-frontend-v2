@@ -392,6 +392,27 @@ export const reportsAPI = {
    * schedule_months, default_message: { language, content } }. status:
    * scheduled | due | sent | replied | skipped | cancelled.
    */
+  /**
+   * Findings and outcome (XPAI-166), staff only: { outcome, actions,
+   * feedback, feedback_template, close_check: { can_close, missing,
+   * messages }, options }. Every write below returns the same shape.
+   */
+  getOutcome: async (id) => (await api.get(`/reports/${id}/outcome`, { skipErrorToast: true })).data,
+  /** Replaces the whole outcome; report:manage. 409 case_closed / disposed. */
+  setOutcome: async (id, body) => (await api.put(`/reports/${id}/outcome`, body, { skipErrorToast: true })).data,
+  /** { type, description (3–2000), owner?, due_at?, status? }; allowed after closing. */
+  addAction: async (id, body) => (await api.post(`/reports/${id}/actions`, body, { skipErrorToast: true })).data,
+  /** Only the fields sent change; owner and due_at may be cleared with null. */
+  updateAction: async (id, actionId, body) => (await api.put(`/reports/${id}/actions/${actionId}`, body, { skipErrorToast: true })).data,
+  removeAction: async (id, actionId) => (await api.delete(`/reports/${id}/actions/${actionId}`, { skipErrorToast: true })).data,
+  /** Feedback to the reporter's mailbox; without content the template goes. 409 outcome_required; 502 message_failed. */
+  sendFeedback: async (id, content = null) =>
+    (await api.post(`/reports/${id}/feedback/send`, content ? { content } : {}, { skipErrorToast: true })).data,
+  /** The reporter can't be reached (reason 3–500); counts as the feedback record. */
+  feedbackUnreachable: async (id, reason) => (await api.post(`/reports/${id}/feedback/unreachable`, { reason }, { skipErrorToast: true })).data,
+  /** Outcomes for reporting, totals only: by_outcome, by_root_cause, actions_by_type/status, feedback { sent, unreachable }. */
+  getOutcomeStats: async () => (await api.get('/reports/stats/outcomes', { skipErrorToast: true })).data,
+
   getCheckins: async (id) => {
     const response = await api.get(`/reports/${id}/check-ins`, { skipErrorToast: true });
     return response.data;

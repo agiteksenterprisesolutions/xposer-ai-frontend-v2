@@ -5,7 +5,7 @@
 // is an English sentence, so known event types are worded here from
 // `details`; an unknown type falls back to that summary.
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUp, Bot, CalendarClock, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
+import { ArrowDownUp, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
 import { aiFeatureLabel, aiLevelLabel } from '../../utils/aiSwitches';
 
@@ -41,10 +41,16 @@ const ICONS = {
   checkin_replied: CalendarClock,
   checkins_stopped: CalendarClock,
   checkins_cancelled: CalendarClock,
+  outcome_recorded: ClipboardCheck,
+  case_action_added: ClipboardCheck,
+  case_action_updated: ClipboardCheck,
+  case_action_removed: ClipboardCheck,
+  feedback_sent: ClipboardCheck,
+  feedback_unreachable: ClipboardCheck,
 };
 
 // Events whose `details.reason` is shown under the sentence.
-const WITH_REASON = new Set(['tier_changed', 'case_marked_test', 'marked_test', 'checkins_stopped']);
+const WITH_REASON = new Set(['tier_changed', 'case_marked_test', 'marked_test', 'checkins_stopped', 'feedback_unreachable']);
 
 /** The sentence for one history item, in the interface language. */
 const useEventText = (item, nameFor) => {
@@ -74,6 +80,23 @@ const useEventText = (item, nameFor) => {
     case 'case_marked_test':
     case 'marked_test':
       return t('history.markedTest');
+    // XPAI-166: findings, actions and feedback. The free text stays on the
+    // findings card; the history names categories only.
+    case 'outcome_recorded':
+      return d.outcome
+        ? t('history.outcomeRecorded', { outcome: t(`outcome.values.${d.outcome}`, { defaultValue: d.outcome_label || d.outcome }) })
+        : item.summary || t('history.outcomeRecordedNoValue');
+    case 'case_action_added':
+    case 'case_action_updated':
+    case 'case_action_removed': {
+      const type = d.type ? t(`outcome.actionType.${d.type}`, { defaultValue: d.type_label || d.type }) : null;
+      const key = { case_action_added: 'actionAdded', case_action_updated: 'actionUpdated', case_action_removed: 'actionRemoved' }[item.type];
+      return type ? t(`history.${key}`, { type }) : item.summary || t(`history.${key}NoType`);
+    }
+    case 'feedback_sent':
+      return t('history.feedbackSent');
+    case 'feedback_unreachable':
+      return t('history.feedbackUnreachable');
     // XPAI-130: check-ins with the reporter after closing.
     case 'checkins_scheduled':
       return Array.isArray(d.months) && d.months.length

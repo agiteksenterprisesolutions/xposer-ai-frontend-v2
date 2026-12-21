@@ -34,6 +34,8 @@ import { listSearchFor, opsValueLabel } from '../../utils/operational';
 import useSEO from '../../hooks/useSEO';
 
 const FILTERS = ['entity_code', 'report_type_id', 'start_date', 'end_date', 'mine'];
+// Outcome groups (XPAI-166) → their label group in cases.outcome.
+const OUTCOME_GROUPS = { outcome: 'values', root_cause: 'rootCause', action_type: 'actionType', action_status: 'actionStatus' };
 
 // Deadline risk wears the status colours (with its label, never alone).
 const RISK_BAR = { breached: 'bg-danger-solid', due_soon: 'bg-warning-solid', on_track: 'bg-success-solid', no_deadline: 'bg-ink-subtle' };
@@ -104,6 +106,7 @@ const Operations = () => {
     return `${listPath}?${listSearchFor(query, extra)}`;
   };
   const labelOf = (field, item) => {
+    if (OUTCOME_GROUPS[field]) return t(`outcome.${OUTCOME_GROUPS[field]}.${item.key}`, { defaultValue: pickLang(item.label) || item.key });
     if (field === 'entity_code' && item.key === '__none__') return opsValueLabel(field, item.key);
     if (field === 'entity_code' || field === 'report_type_id') return pickLang(item.label) || item.key;
     return opsValueLabel(field, item.key, pickLang(item.label));
@@ -235,6 +238,8 @@ const Operations = () => {
           </GroupCard>
         </div>
       )}
+
+      <OutcomesSection labelOf={labelOf} />
     </div>
   );
 };
@@ -243,6 +248,57 @@ const TONE = {
   default: 'text-accent-fg',
   warning: 'text-warning-fg',
   danger: 'text-danger-fg',
+};
+
+/**
+ * Outcomes of investigations (XPAI-166): totals over every case the viewer
+ * can open (not only open ones, and not filtered above); test cases never
+ * count. GET /reports/stats/outcomes has no per-group lists, so no links.
+ */
+const OutcomesSection = ({ labelOf }) => {
+  const { t } = useTranslation('cases');
+  const [stats, setStats] = useState(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    reportsAPI.getOutcomeStats().then(setStats).catch(() => setFailed(true));
+  }, []);
+  if (failed) return null;
+  const noLinks = () => '';
+  return (
+    <section aria-labelledby="ops-outcomes" className="space-y-4">
+      <div>
+        <h2 id="ops-outcomes" className="text-lg font-semibold text-ink">{t('ops.outcomes.title')}</h2>
+        <p className="mt-1 text-sm text-ink-muted">
+          {stats ? t('ops.outcomes.intro', { with: stats.cases_with_outcome, total: stats.total_cases }) : t('ops.outcomes.loading')}
+        </p>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <GroupCard title={t('ops.outcomes.byOutcome')} loading={!stats}>
+          <BarList items={stats?.by_outcome} field="outcome" labelOf={labelOf} hrefFor={noLinks} />
+        </GroupCard>
+        <GroupCard title={t('ops.outcomes.byRootCause')} loading={!stats}>
+          <BarList items={stats?.by_root_cause} field="root_cause" labelOf={labelOf} hrefFor={noLinks} />
+        </GroupCard>
+        <GroupCard title={t('ops.outcomes.actionsByType', { count: stats?.total_actions ?? 0 })} loading={!stats}>
+          <BarList items={stats?.actions_by_type} field="action_type" labelOf={labelOf} hrefFor={noLinks} />
+        </GroupCard>
+        <GroupCard title={t('ops.outcomes.actionsByStatus')} loading={!stats}>
+          <BarList items={stats?.actions_by_status} field="action_status" labelOf={labelOf} hrefFor={noLinks} />
+        </GroupCard>
+        <GroupCard title={t('ops.outcomes.feedback')} loading={!stats}>
+          <BarList
+            items={stats ? [
+              { key: 'sent', label: t('ops.outcomes.feedbackSent'), count: stats.feedback?.sent ?? 0 },
+              { key: 'unreachable', label: t('ops.outcomes.feedbackUnreachable'), count: stats.feedback?.unreachable ?? 0 },
+            ] : null}
+            field="feedback"
+            labelOf={(_, item) => item.label}
+            hrefFor={noLinks}
+          />
+        </GroupCard>
+      </div>
+    </section>
+  );
 };
 
 /** A headline number that opens its cases. */
@@ -321,7 +377,7 @@ const BarList = ({ items, field, labelOf, hrefFor, barClass = () => 'bg-accent',
         );
         return (
           <li key={item.key}>
-            {item.count > 0 ? (
+            {item.count > 0 && item.query ? (
               <Link
                 to={hrefFor(item.query, field, item)}
                 aria-label={t('ops.barAria', { label, count: item.count })}

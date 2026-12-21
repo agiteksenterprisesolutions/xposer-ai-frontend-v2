@@ -44,6 +44,7 @@ import RetaliationCard from '../../components/reports/RetaliationCard';
 import TransferCaseModal from '../../components/reports/TransferCaseModal';
 import RegulatoryDecisionsCard from '../../components/reports/RegulatoryDecisionsCard';
 import CheckinsCard from '../../components/reports/CheckinsCard';
+import OutcomeCard from '../../components/reports/OutcomeCard';
 import { useAuthStore } from '../../store/authStore';
 import { getReportDescription, getReportTitle } from '../../utils/reports';
 import { toast } from 'react-toastify';
@@ -57,7 +58,8 @@ import CaseEntity from '../../components/reports/CaseEntity';
 import CaseReporter from '../../components/reports/CaseReporter';
 import FlagBadge from '../../components/reports/FlagBadge';
 import RoutingReason, { hasRoutingReason } from '../../components/reports/RoutingReason';
-import { errorSummary } from '../../utils/errors';
+import { describeError, errorSummary } from '../../utils/errors';
+import Alert from '../../components/ui/Alert';
 import { MaskedValue, RetaliationBadge, TestBadge, TierBadge, isAutoAssigned, maskedKeys, slaClock } from '../../components/reports/CaseGovernance';
 import { CaseNotices, DeadlinesCard, DisposedCase, RecordsCard, TestCaseCard, isDisposed } from '../../components/reports/CasePanels';
 import CaseTierCard from '../../components/reports/CaseTier';
@@ -219,6 +221,11 @@ const CaseDetail = () => {
   const [updating, setUpdating] = useState(false);
   const [sendingMessage, setSendingMessage] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
+  // XPAI-166: what's missing before the case may close (from the findings card),
+  // and the refusal when someone tried anyway.
+  const outcomeRef = useRef(null);
+  const [closeCheck, setCloseCheck] = useState(null);
+  const [closeBlock, setCloseBlock] = useState(null);
   const assignDialogRef = useRef(null);
   useDialogFocus(assignDialogRef, showAssignModal);
   const can = useCan();
@@ -330,12 +337,23 @@ const CaseDetail = () => {
     }
 
     setUpdating(true);
+    setCloseBlock(null);
     try {
       await reportsAPI.updateReport(report?.id || id, { status: newStatus }, { quiet: true });
       toast.success(t("detail.statusUpdated"));
       fetchReport();
+      // Closing or reopening changes what the findings card allows.
+      outcomeRef.current?.reload();
     } catch (error) {
-      toast.error(errorSummary(error));
+      const { code } = describeError(error);
+      // XPAI-166: closing needs an outcome and a feedback record.
+      if (code === "outcome_required" || code === "feedback_required") {
+        const detail = error?.response?.data?.detail || {};
+        setCloseBlock(Array.isArray(detail.missing) && detail.missing.length ? detail.missing : [code === "outcome_required" ? "outcome" : "feedback"]);
+        outcomeRef.current?.reload();
+      } else {
+        toast.error(errorSummary(error));
+      }
     } finally {
       setUpdating(false);
     }
@@ -577,7 +595,9 @@ const CaseDetail = () => {
           >
             {STATUS_OPTIONS.map((value) => (
               <option key={value} value={value}>
-                {t(`common:reportStatus.${value}`)}
+                {value === "closed" && report.status !== "closed" && closeCheck && !closeCheck.can_close
+                  ? t("outcome.closedNeeds")
+                  : t(`common:reportStatus.${value}`)}
               </option>
             ))}
           </select>
@@ -585,6 +605,25 @@ const CaseDetail = () => {
       </div>
 
       <CaseNotices report={report} />
+
+      {closeBlock && (
+        <Alert variant="warning" title={t("outcome.cantClose")} dismissible onDismiss={() => setCloseBlock(null)}>
+          <ul className="list-disc ps-5">
+            {closeBlock.map((m) => <li key={m}>{t(`outcome.missing.${m}`, { defaultValue: m })}</li>)}
+          </ul>
+          <button
+            type="button"
+            className="mt-2 text-sm font-medium text-link underline underline-offset-2"
+            onClick={() => {
+              const card = document.getElementById("case-outcome");
+              card?.scrollIntoView({ behavior: "smooth", block: "start" });
+              card?.focus({ preventScroll: true });
+            }}
+          >
+            {t("outcome.goToFindings")}
+          </button>
+        </Alert>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Content */}
@@ -726,6 +765,15 @@ const CaseDetail = () => {
               )}
             </Card.Content>
           </Card>
+
+          {/* Findings, actions and feedback to the reporter (XPAI-166). */}
+          <OutcomeCard
+            ref={outcomeRef}
+            report={report}
+            canManage={can(PERM.reportManage)}
+            onCheck={setCloseCheck}
+            onChanged={() => setHistoryBump((n) => n + 1)}
+          />
 
           {/* Investigation Timeline */}
           <Card>

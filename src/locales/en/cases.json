@@ -547,7 +547,17 @@
     "checkinSent": "Check-in {{n}} sent to the reporter.",
     "checkinReplied": "The reporter replied to check-in {{n}}.",
     "checkinsStopped": "Check-ins with the reporter stopped.",
-    "checkinsCancelled": "Unsent check-ins cancelled (case reopened)."
+    "checkinsCancelled": "Unsent check-ins cancelled (case reopened).",
+    "outcomeRecorded": "Outcome recorded: {{outcome}}.",
+    "outcomeRecordedNoValue": "Outcome recorded.",
+    "actionAdded": "Action added: {{type}}.",
+    "actionAddedNoType": "Action added.",
+    "actionUpdated": "Action updated: {{type}}.",
+    "actionUpdatedNoType": "Action updated.",
+    "actionRemoved": "Action removed: {{type}}.",
+    "actionRemovedNoType": "Action removed.",
+    "feedbackSent": "Feedback on the outcome sent to the reporter.",
+    "feedbackUnreachable": "Recorded that the reporter can't be reached for feedback."
   },
   "testCase": {
     "badge": "TEST",
@@ -985,6 +995,137 @@
       "dates": "Filed {{from}} to {{to}}"
     },
     "showAll": "Show all {{count}}",
-    "showFewer": "Show fewer"
+    "showFewer": "Show fewer",
+    "outcomes": {
+      "title": "Outcomes of investigations",
+      "intro": "{{with}} of {{total}} cases you can open have an outcome. Covers all cases, not only open ones; the filters above don't apply. Test cases are left out.",
+      "loading": "Loading…",
+      "byOutcome": "By outcome",
+      "byRootCause": "By root cause",
+      "actionsByType_one": "{{count}} action, by type",
+      "actionsByType_other": "{{count}} actions, by type",
+      "actionsByStatus": "Actions by status",
+      "feedback": "Feedback to reporters",
+      "feedbackSent": "Feedback sent",
+      "feedbackUnreachable": "Reporter unreachable"
+    }
+  },
+  "outcome": {
+    "title": "Findings and outcome",
+    "intro": "What the investigation found, the actions taken, and the feedback given to the reporter. The reporter never sees the findings, root cause, lessons or actions.",
+    "beforeClose": "Before this case can be closed:",
+    "missing": {
+      "outcome": "Record the outcome of the case.",
+      "feedback": "Send feedback to the reporter, or record that they can't be reached.",
+      "feedback_outdated": "The outcome changed after feedback was given. Send the reporter feedback on the new outcome."
+    },
+    "cantClose": "This case can't be closed yet",
+    "goToFindings": "Go to findings and outcome",
+    "closedNeeds": "Closed (needs outcome and feedback)",
+    "findings": "Outcome",
+    "edit": "Edit",
+    "record": "Record the outcome",
+    "none": "No outcome recorded yet.",
+    "lockedClosed": "The outcome is locked while the case is closed. Reopen the case to change it.",
+    "saved": "Outcome saved.",
+    "save": "Save outcome",
+    "pickOutcome": "Choose the outcome.",
+    "notSet": "Not set",
+    "privateHint": "For staff only. The reporter's feedback names the outcome, never these details.",
+    "newFeedbackNeeded": "Feedback was already given for the previous outcome. After saving, send the reporter feedback on the new one before closing.",
+    "decidedBy": "Recorded by {{name}}, {{date}}",
+    "fields": {
+      "outcome": "Outcome",
+      "summary": "Summary of findings",
+      "rootCause": "Root cause",
+      "rootCauseCategory": "Root cause",
+      "rootCauseText": "Root cause details",
+      "lessons": "Lessons learned"
+    },
+    "values": {
+      "substantiated": "Substantiated",
+      "partly_substantiated": "Partly substantiated",
+      "not_substantiated": "Not substantiated",
+      "unable_to_determine": "Unable to determine"
+    },
+    "rootCause": {
+      "control_gap": "Control gap",
+      "culture": "Culture",
+      "training_gap": "Training gap",
+      "deliberate_misconduct": "Deliberate misconduct",
+      "process_failure": "Process failure",
+      "other": "Other"
+    },
+    "actionType": {
+      "disciplinary": "Disciplinary",
+      "training": "Training",
+      "process_change": "Process change",
+      "policy_change": "Policy change",
+      "referral": "Referral",
+      "other": "Other"
+    },
+    "actionStatus": {
+      "open": "Open",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "actions": {
+      "title": "Actions taken",
+      "add": "Add action",
+      "none": "No actions recorded.",
+      "added": "Action added.",
+      "updated": "Action updated.",
+      "removed": "Action removed.",
+      "save": "Save action",
+      "type": "Type",
+      "chooseType": "Choose a type",
+      "status": "Status",
+      "description": "What was done or will be done",
+      "owner": "Owner",
+      "ownerHint": "Who is responsible, e.g. a name or team.",
+      "due": "Due date",
+      "pickType": "Choose the type of action.",
+      "describeShort": "Describe the action in at least 3 characters.",
+      "ownerIs": "Owner: {{owner}}",
+      "dueOn": "Due {{date}}",
+      "statusOf": "Status of the {{type}} action",
+      "editAria": "Edit the {{type}} action",
+      "removeAria": "Remove the {{type}} action",
+      "removeConfirm": "Remove this action? Use this only for an action recorded by mistake.",
+      "remove": "Remove"
+    },
+    "feedback": {
+      "title": "Feedback to the reporter",
+      "none": "No feedback given yet.",
+      "needsOutcome": "Record the outcome first; the feedback names it.",
+      "send": "Send feedback",
+      "unreachable": "Reporter can't be reached",
+      "kind": {
+        "sent": "Feedback sent",
+        "unreachable": "Reporter unreachable"
+      },
+      "byOn": "by {{name}}, {{date}}",
+      "forOutcome": "For the outcome: {{outcome}}",
+      "outdated": "The outcome has changed since. Give the reporter feedback on the new outcome.",
+      "message": "Message to the reporter",
+      "messageHint": "Goes to the reporter's mailbox as a message from you. Name the outcome only, never details about other people.",
+      "messageRequired": "Write a message, or keep the template.",
+      "sendNow": "Send to reporter",
+      "sent": "Feedback sent to the reporter.",
+      "reason": "Why the reporter can't be reached",
+      "reasonHint": "For example: anonymous reporter who never used the mailbox.",
+      "reasonShort": "Give a reason of at least 3 characters.",
+      "recordUnreachable": "Record as unreachable",
+      "recorded": "Recorded that the reporter can't be reached."
+    },
+    "errors": {
+      "case_closed": "The case is closed. Reopen it to change the outcome.",
+      "disposed": "This case's records are disposed.",
+      "outcome_required": "Record the outcome first.",
+      "message_failed": "The message couldn't be delivered. Nothing was recorded; try again.",
+      "action_not_found": "That action doesn't exist any more.",
+      "people_only": "Only people can do this, not AI agents."
+    },
+    "editAria": "Edit the outcome"
   }
 }
