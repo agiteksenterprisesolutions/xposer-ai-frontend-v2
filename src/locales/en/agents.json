@@ -358,7 +358,8 @@
     "modelOtherHint": "Type the exact ID of a model the agent service supports.",
     "modelId": "Model ID",
     "unknownModel": "“{{model}}” isn't one of the models agents may use. Pick one from the list.",
-    "noTemperature": "This model doesn't take a temperature setting."
+    "noTemperature": "This model doesn't take a temperature setting.",
+    "prohibitedFallback": "These instructions ask the AI for an assessment it isn't allowed to make. Remove that part and save again."
   },
   "run": {
     "agent": "Agent",

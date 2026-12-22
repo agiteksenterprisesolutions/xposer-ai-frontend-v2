@@ -15,7 +15,7 @@
 // allowed capabilities. So it has no permissions section, and the kind is only
 // offered when the organization has no summarizer.
 import { Trans, useTranslation } from 'react-i18next';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ChevronDown, Plus, X } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -66,6 +66,17 @@ const Section = ({ title, hint, children }) => (
     {children}
   </section>
 );
+
+/**
+ * Which fields a prohibited_instruction refusal is about. The backend may name
+ * them as `field`, `fields` or a pydantic-style `loc`; with none named it is
+ * the instructions, where such requests almost always are.
+ */
+const prohibitedFields = (detail) => {
+  const named = [detail?.field, ...(Array.isArray(detail?.fields) ? detail.fields : []), ...(Array.isArray(detail?.loc) ? detail.loc : [])]
+    .filter((f) => f === 'instructions' || f === 'description');
+  return named.length ? [...new Set(named)] : ['instructions'];
+};
 
 const ChoiceCard = ({ selected, disabled, onSelect, title, description }) => (
   <button
@@ -209,6 +220,11 @@ const AgentEditorModal = ({
   const [showAdvanced, setShowAdvanced] = useState(Boolean(agent?.model_name || agent?.temperature != null));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
+  // A 422 prohibited_instruction (XPAI-140) names the prohibition; it is shown
+  // under the field that asked for it: { instructions?, description? }.
+  const [promptErrors, setPromptErrors] = useState({});
+  const instructionsRef = useRef(null);
+  const descriptionRef = useRef(null);
   const [modelError, setModelError] = useState(null); // 422 unknown_model, on the field
 
   // The models agents may use. null while loading; a failed call is treated
@@ -292,6 +308,7 @@ const AgentEditorModal = ({
     if (blocked || saving) return;
     setSaving(true);
     setSaveError(null);
+    setPromptErrors({});
 
     const body = {
       name: name.trim(),
@@ -324,7 +341,14 @@ const AgentEditorModal = ({
       onSaved?.(saved);
     } catch (error) {
       const detail = error?.response?.data?.detail;
-      if (detail?.code === 'unknown_model') {
+      if (detail?.code === 'prohibited_instruction') {
+        const fields = prohibitedFields(detail);
+        const message = detail.message || t('editor.prohibitedFallback');
+        setPromptErrors(Object.fromEntries(fields.map((f) => [f, message])));
+        setSaveError(null);
+        const target = fields[0] === 'description' ? descriptionRef : instructionsRef;
+        setTimeout(() => target.current?.focus(), 50);
+      } else if (detail?.code === 'unknown_model') {
         // Shown on the model field, which is in the Advanced section.
         setModelError(t('editor.unknownModel', { model: body.model_name }));
         setShowAdvanced(true);
@@ -402,9 +426,14 @@ const AgentEditorModal = ({
           />
           <div className="sm:col-span-2">
             <Input
+              ref={descriptionRef}
               label={t('editor.description')}
               value={description}
-              onChange={(event) => setDescription(event.target.value)}
+              error={promptErrors.description}
+              onChange={(event) => {
+                setDescription(event.target.value);
+                if (promptErrors.description) setPromptErrors(({ description: _, ...rest }) => rest);
+              }}
               readOnly={readOnly}
               placeholder={t('editor.descriptionPlaceholder')}
             />
@@ -620,8 +649,13 @@ const AgentEditorModal = ({
 
         <Section title={t('editor.instructions')} hint={t('editor.instructionsHint')}>
           <Textarea
+            ref={instructionsRef}
             value={instructions}
-            onChange={(event) => setInstructions(event.target.value)}
+            error={promptErrors.instructions}
+            onChange={(event) => {
+              setInstructions(event.target.value);
+              if (promptErrors.instructions) setPromptErrors(({ instructions: _, ...rest }) => rest);
+            }}
             readOnly={readOnly}
             rows={6}
             placeholder={isSummarizer ? t('editor.instructionsSummarizerPlaceholder') : t('editor.instructionsPlaceholder')}
