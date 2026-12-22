@@ -61,6 +61,7 @@ const ReviewStep = ({ draft, issues, isNew, onFix, problems = [], activationBloc
       t('review.handling.escalation'),
       form.escalate_on_subject === false ? t('review.handling.escalationOff') : t('review.handling.escalationOn'),
     ],
+    ...(form.catch_all ? [[t('review.handling.catchAll'), t('review.handling.catchAllOn')]] : []),
     [
       t('review.handling.owner'),
       form.default_owner_role

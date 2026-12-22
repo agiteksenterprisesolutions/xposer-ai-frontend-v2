@@ -254,6 +254,7 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
       regulators: entity?.regulators || [],
       aliases: entity?.aliases || [],
       description: entity?.description || '',
+      headcount: entity?.headcount ?? '',
     });
     setInherit(initialInherit(entity, tenant));
     setErrors({});
@@ -283,8 +284,16 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
     return value || null;
   };
 
+  // Employees in this entity, for "reports per 100 employees" (XPAI-180).
+  // Shown once the backend has the setting (the tenant record carries it).
+  const hasHeadcount = Boolean((tenant && 'headcount' in tenant) || (entity && 'headcount' in entity));
+
   const validate = () => {
     const next = {};
+    if (!settingsOnly && hasHeadcount) {
+      const h = String(identity.headcount ?? '').trim();
+      if (h !== '' && !(/^\d+$/.test(h) && Number(h) > 0)) next.headcount = t('errors.headcount');
+    }
     if (!settingsOnly) {
       if (!editing && !IDENTIFIER.test(identity.code.trim())) next.code = t('errors.identifier');
       if (!identity.nameEn.trim()) next.nameEn = t('errors.nameEn');
@@ -323,6 +332,11 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
       const desc = identity.description.trim() || null;
       if (!editing ? desc !== null : desc !== (entity.description || null)) body.description = desc;
       if (!editing) body.code = identity.code.trim();
+      if (hasHeadcount) {
+        const h = String(identity.headcount ?? '').trim();
+        const nextHeadcount = h === '' ? null : Number.parseInt(h, 10);
+        if (!editing ? nextHeadcount !== null : nextHeadcount !== (entity.headcount ?? null)) body.headcount = nextHeadcount;
+      }
     }
     if (editing && !Object.keys(body).length) return onClose();
 
@@ -436,6 +450,24 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
             <Field label={t('fields.description')} htmlFor="ent-desc">
               <textarea id="ent-desc" rows={2} dir="auto" className={`${inputClass} h-auto min-h-20 py-2`} value={identity.description} onChange={(e) => setId('description', e.target.value)} />
             </Field>
+            {hasHeadcount && (
+              <Field label={t('tenant.fields.headcount')} htmlFor="ent-headcount" error={errors.headcount} hint={t('hints.headcount')}>
+                {(describedBy) => (
+                  <input
+                    id="ent-headcount"
+                    type="number"
+                    min={1}
+                    inputMode="numeric"
+                    dir="ltr"
+                    aria-invalid={errors.headcount ? 'true' : undefined}
+                    aria-describedby={describedBy}
+                    className={inputClass}
+                    value={identity.headcount}
+                    onChange={(e) => setId('headcount', e.target.value)}
+                  />
+                )}
+              </Field>
+            )}
           </div>
         )}
         {serverError && <Alert variant="error">{serverError}</Alert>}

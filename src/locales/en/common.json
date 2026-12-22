@@ -175,7 +175,8 @@
     "sso": "Reporter sign-in",
     "retention": "Retention",
     "operations": "Operations",
-    "ai-register": "AI register"
+    "ai-register": "AI register",
+    "kpis": "Programme KPIs"
   },
   "tags": {
     "placeholder": "Type and press Enter",

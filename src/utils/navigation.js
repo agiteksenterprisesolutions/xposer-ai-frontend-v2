@@ -63,6 +63,8 @@ export const STAFF_NAV = [
   { section: 'Overview', name: 'Dashboard', icon: Home, path: 'dashboard', access: ACCESS.caseReports },
   // Open cases right now, by risk, age, tier, entity and channel (XPAI-175).
   { section: 'Overview', name: 'Operations', icon: Gauge, path: 'operations', access: ACCESS.caseReports },
+  // Quarterly programme effectiveness KPIs (XPAI-180).
+  { section: 'Overview', name: 'Programme KPIs', icon: TrendingUp, path: 'kpis', access: ACCESS.caseReports },
   { section: 'Overview', name: 'All Reports', icon: FileText, path: 'reports', access: ACCESS.caseReports },
   { section: 'Overview', name: 'Retention', icon: Archive, path: 'retention', access: ACCESS.retention },
   // What reporters fill in, by form or by voice

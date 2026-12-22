@@ -293,6 +293,19 @@ const HandlingStep = ({ draft, codeLocked, settingsLocked = false, nameError, pr
             label={t('handling.escalate')}
           />
         </div>
+        <Divider />
+        {/* The "Other / not sure" type, for the programme KPIs (XPAI-180). */}
+        <div className="flex items-center justify-between gap-3">
+          <span>
+            <span className="block text-sm font-medium text-ink">{t('handling.catchAll')}</span>
+            <span className="block text-xs text-ink-muted">{t('handling.catchAllHint')}</span>
+          </span>
+          <Switch
+            checked={Boolean(form.catch_all)}
+            onChange={(on) => setField('catch_all', on)}
+            label={t('handling.catchAll')}
+          />
+        </div>
         </fieldset>
       </Card>
 

@@ -430,6 +430,18 @@ export const reportsAPI = {
   feedbackUnreachable: async (id, reason) => (await api.post(`/reports/${id}/feedback/unreachable`, { reason }, { skipErrorToast: true })).data,
   /** Outcomes for reporting, totals only: by_outcome, by_root_cause, actions_by_type/status, feedback { sent, unreachable }. */
   getOutcomeStats: async () => (await api.get('/reports/stats/outcomes', { skipErrorToast: true })).data,
+  /**
+   * Programme effectiveness KPIs for a quarter (XPAI-180): `quarter`
+   * "2026-Q4"; without `entity_code` the tenant figures and a row per
+   * entity, with it that entity. Includes the previous quarter for trends.
+   * Small numbers hidden as in XPAI-178. Anyone who reads cases; only cases
+   * they can open count.
+   */
+  getKpis: async ({ quarter, entityCode } = {}) =>
+    (await api.get('/reports/stats/kpis', {
+      params: { ...(quarter ? { quarter } : {}), ...(entityCode ? { entity_code: entityCode } : {}) },
+      skipErrorToast: true,
+    })).data,
 
   getCheckins: async (id) => {
     const response = await api.get(`/reports/${id}/check-ins`, { skipErrorToast: true });

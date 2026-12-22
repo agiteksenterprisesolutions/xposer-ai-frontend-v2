@@ -278,7 +278,9 @@
       "records": "Records",
       "deletedAfter_one": "Deleted {{count}} year after closing",
       "deletedAfter_other": "Deleted {{count}} years after closing",
-      "keptByHand": "Kept until deleted by hand"
+      "keptByHand": "Kept until deleted by hand",
+      "catchAll": "Other / not sure",
+      "catchAllOn": "This is the catch-all type"
     },
     "fix": "Fix",
     "reviewIt": "Review",
@@ -382,7 +384,9 @@
     "approvedByOn": "Approved by <b>{{name}}</b> on {{date}}",
     "approvedBy": "Approved by <b>{{name}}</b>",
     "approvedOn": "Approved on {{date}}",
-    "ownerNoHolders": "Nobody active holds the {{role}} role yet, so cases of this type would wait unassigned."
+    "ownerNoHolders": "Nobody active holds the {{role}} role yet, so cases of this type would wait unassigned.",
+    "catchAll": "“Other / not sure” (catch-all)",
+    "catchAllHint": "Mark the type reporters choose when nothing else fits. The programme KPIs flag it when more than 10% of reports land here."
   },
   "inspector": {
     "answerN": "Answer {{n}}",

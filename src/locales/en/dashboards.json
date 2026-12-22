@@ -320,5 +320,50 @@
     "openActivity": "Open AI activity →",
     "seeAll_one": "See all {{count}} in AI activity →",
     "seeAll_other": "See all {{count}} in AI activity →"
+  },
+  "kpis": {
+    "title": "Programme KPIs",
+    "intro": "How well the speak-up programme works, one quarter at a time. Drafts, test cases and duplicates never count, and only cases you can open do.",
+    "quarter": "Quarter",
+    "entity": "Legal entity",
+    "allEntities": "All entities",
+    "forTenant": "Whole organization, {{quarter}}",
+    "forEntity": "{{name}}, {{quarter}}",
+    "suppressedNote_one": "Values based on fewer than {{count}} cases are hidden, so a small group can't point at someone.",
+    "suppressedNote_other": "Values based on fewer than {{count}} cases are hidden, so a small group can't point at someone.",
+    "none": "No KPIs for this quarter yet.",
+    "notEnough": "Not enough cases",
+    "notEnoughShort": "Hidden",
+    "noTrend": "No comparison with last quarter",
+    "lastQuarter": "last quarter",
+    "trendUp": "Up from {{value}} in {{quarter}}",
+    "trendDown": "Down from {{value}} in {{quarter}}",
+    "trendSame": "Same as {{quarter}} ({{value}})",
+    "days_one": "{{value}} day",
+    "days_other": "{{value}} days",
+    "p90": "90% closed within {{value}}",
+    "aboveTarget": "Above the {{target}} target: reporters may not find a type that fits.",
+    "aboveTargetShort": "(above target)",
+    "byEntity": "By legal entity",
+    "byEntityCaption": "KPIs by legal entity, {{quarter}}",
+    "byEntityNote": "Time to close shows the median / the 90th percentile.",
+    "name": {
+      "reports_per_100_employees": "Reports per 100 employees",
+      "anonymous_ratio": "Anonymous reports",
+      "substantiation_rate": "Substantiated",
+      "time_to_close": "Time to close (median)",
+      "other_share": "“Other / not sure”",
+      "mailbox_engagement": "Mailbox engagement",
+      "retaliation_reports": "Retaliation reports"
+    },
+    "definition": {
+      "reports_per_100_employees": "Reports filed in the quarter for every 100 employees (the headcount set for the organization or entity).",
+      "anonymous_ratio": "Share of the quarter's reports filed anonymously. A report with an identity logged by staff isn't anonymous.",
+      "substantiation_rate": "Of the cases closed with an outcome this quarter, the share substantiated or partly substantiated.",
+      "time_to_close": "Days from filing to closing for cases closed this quarter: the median, and the time within which 90% closed.",
+      "other_share": "Share of reports filed under the “Other / not sure” type. Above 10% suggests the report types need work.",
+      "mailbox_engagement": "Of the cases where staff wrote to the reporter, the share where the reporter replied.",
+      "retaliation_reports": "Retaliation concerns raised in the quarter."
+    }
   }
 }

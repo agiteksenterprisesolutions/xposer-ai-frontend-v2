@@ -277,6 +277,8 @@ export const toReportTypePayload = (formData, { keepIds = false } = {}) => ({
   ...(formData.escalate_on_subject !== undefined && formData.escalate_on_subject !== null
     ? { escalate_on_subject: Boolean(formData.escalate_on_subject) }
     : {}),
+  // The "Other / not sure" type (XPAI-180); sent once it's been set.
+  ...(formData.catch_all !== undefined && formData.catch_all !== null ? { catch_all: Boolean(formData.catch_all) } : {}),
   retention_years: toIntOrNull(formData.retention_years),
   regulatory_trigger: blankToNull(formData.regulatory_trigger?.trim()),
   sections: (formData.sections || []).map((section, sectionIndex) => ({

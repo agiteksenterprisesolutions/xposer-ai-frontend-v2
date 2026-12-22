@@ -33,7 +33,12 @@ import AiSwitchesCard from '../../components/entities/AiSwitchesCard';
 import { useAuthStore } from '../../store/authStore';
 import { formatMonths, parseMonths } from '../../utils/checkins';
 
-const FIELDS = ['default_language', 'default_currency', 'default_retention_years', 'checkin_schedule_months'];
+const BASE_FIELDS = ['default_language', 'default_currency', 'default_retention_years', 'checkin_schedule_months'];
+// Newer settings, shown only once the backend sends them:
+//   suppression_threshold — counts below it are hidden in statistics (XPAI-178), 5–10;
+//   headcount — employees, for "reports per 100 employees" (XPAI-180).
+const OPTIONAL_FIELDS = ['suppression_threshold', 'headcount'];
+const fieldsOf = (s) => [...BASE_FIELDS, ...OPTIONAL_FIELDS.filter((f) => s && f in s)];
 
 const toForm = (s) => ({
   default_language: s?.default_language || '',
@@ -41,6 +46,8 @@ const toForm = (s) => ({
   default_retention_years: s?.default_retention_years ?? '',
   // Typed as "3, 6, 12, 24"; compared as text, sent as a list (XPAI-130).
   checkin_schedule_months: formatMonths(s?.checkin_schedule_months ?? [3, 6, 12, 24]),
+  suppression_threshold: s?.suppression_threshold ?? '',
+  headcount: s?.headcount ?? '',
 });
 
 const TenantSettings = () => {
@@ -75,6 +82,7 @@ const TenantSettings = () => {
   };
 
   const original = useMemo(() => toForm(settings), [settings]);
+  const FIELDS = useMemo(() => fieldsOf(settings), [settings]);
   const dirty = FIELDS.some((f) => String(form[f]) !== String(original[f]));
 
   const save = async () => {
@@ -85,6 +93,14 @@ const TenantSettings = () => {
     if (form.default_currency && !CURRENCY_PATTERN.test(form.default_currency)) next.default_currency = t('errors.currency');
     const checkins = parseMonths(form.checkin_schedule_months);
     if (checkins.error) next.checkin_schedule_months = checkins.error;
+    const threshold = String(form.suppression_threshold).trim();
+    if (FIELDS.includes('suppression_threshold') && !(/^\d+$/.test(threshold) && Number(threshold) >= 5 && Number(threshold) <= 10)) {
+      next.suppression_threshold = t('errors.suppression');
+    }
+    const headcount = String(form.headcount).trim();
+    if (FIELDS.includes('headcount') && headcount !== '' && !(/^\d+$/.test(headcount) && Number(headcount) > 0)) {
+      next.headcount = t('errors.headcount');
+    }
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -94,6 +110,8 @@ const TenantSettings = () => {
       if (String(form[f]) === String(original[f])) return;
       if (f === 'default_retention_years') body[f] = Number.parseInt(years, 10);
       else if (f === 'checkin_schedule_months') body[f] = checkins.months;
+      else if (f === 'suppression_threshold') body[f] = Number.parseInt(threshold, 10);
+      else if (f === 'headcount') body[f] = headcount === '' ? null : Number.parseInt(headcount, 10);
       else if (f === 'default_currency') body[f] = form[f] ? form[f].toUpperCase() : null;
       else body[f] = form[f] || null;
     });
@@ -214,6 +232,49 @@ const TenantSettings = () => {
                   )}
                 </Field>
               </div>
+              {FIELDS.includes('headcount') && (
+                <Field label={t('tenant.fields.headcount')} htmlFor="ts-headcount" error={errors.headcount} hint={t('tenant.headcountHint')}>
+                  {(describedBy) => (
+                    <input
+                      id="ts-headcount"
+                      type="number"
+                      min={1}
+                      inputMode="numeric"
+                      dir="ltr"
+                      aria-invalid={errors.headcount ? 'true' : undefined}
+                      aria-describedby={describedBy}
+                      className={inputClass}
+                      value={form.headcount}
+                      onChange={(e) => set('headcount', e.target.value)}
+                    />
+                  )}
+                </Field>
+              )}
+              {FIELDS.includes('suppression_threshold') && (
+                <Field
+                  label={t('tenant.fields.suppression_threshold')}
+                  htmlFor="ts-suppress"
+                  required
+                  error={errors.suppression_threshold}
+                  hint={t('tenant.suppressionHint')}
+                >
+                  {(describedBy) => (
+                    <input
+                      id="ts-suppress"
+                      type="number"
+                      min={5}
+                      max={10}
+                      inputMode="numeric"
+                      dir="ltr"
+                      aria-invalid={errors.suppression_threshold ? 'true' : undefined}
+                      aria-describedby={describedBy}
+                      className={inputClass}
+                      value={form.suppression_threshold}
+                      onChange={(e) => set('suppression_threshold', e.target.value)}
+                    />
+                  )}
+                </Field>
+              )}
               {serverError && <div className="sm:col-span-2"><Alert variant="error">{serverError}</Alert></div>}
             </Card.Content>
             <Card.Footer className="flex justify-end">

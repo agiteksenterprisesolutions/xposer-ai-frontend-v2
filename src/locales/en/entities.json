@@ -48,7 +48,8 @@
     "aliases": "Short names or former names, to help staff recognise it.",
     "jurisdictionCreate": "Applies from today. Later changes are made from a date in the pack history.",
     "calendarCreate": "Whose weekend and holidays time this entity’s cases. Applies from today; later changes are made in the pack history.",
-    "checkins": "Months after a case is closed, separated by commas, e.g. 3, 6, 12, 24. Leave empty for no check-ins. Cases already closed keep their schedule."
+    "checkins": "Months after a case is closed, separated by commas, e.g. 3, 6, 12, 24. Leave empty for no check-ins. Cases already closed keep their schedule.",
+    "headcount": "Used for “reports per 100 employees”. Leave empty if unknown."
   },
   "inherit": {
     "short": "Inherited",
@@ -83,7 +84,9 @@
     "belowPackMinimum_other": "The jurisdiction pack requires cases to be kept at least {{count}} years after closure. Enter {{count}} or more, or 0 to keep them forever.",
     "checkinMonths": "Use whole months from 1 to 120, separated by commas.",
     "checkinCount_one": "At most {{count}} check-in.",
-    "checkinCount_other": "At most {{count}} check-ins."
+    "checkinCount_other": "At most {{count}} check-ins.",
+    "suppression": "Enter a whole number from 5 to 10.",
+    "headcount": "Enter a whole number above 0, or leave it empty."
   },
   "toast": {
     "added": "Entity added.",
@@ -126,8 +129,12 @@
       "default_retention_years": "Keep cases for (years)",
       "default_calendar_pack_code": "Business calendar",
       "default_jurisdiction_pack_code": "Jurisdiction pack",
-      "checkin_schedule_months": "Check-ins with the reporter"
-    }
+      "checkin_schedule_months": "Check-ins with the reporter",
+      "headcount": "Number of employees",
+      "suppression_threshold": "Hide counts below"
+    },
+    "headcountHint": "Used for “reports per 100 employees”. Leave empty to use the number of active people in your directory.",
+    "suppressionHint": "In statistics, any count from 1 up to one below this number is shown as “fewer than” it, so a small group can't point at someone. 5 to 10."
   },
   "case": {
     "label": "Legal entity",
