@@ -85,6 +85,8 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
 
   const sectionGap = compact ? 'gap-4' : 'gap-6';
   const headingSize = compact ? 'text-lg' : 'text-2xl sm:text-3xl';
+  const pageName = t('anonymous.seo.before');
+  const showOwnTitle = Boolean(page?.title) && page.title.trim().toLowerCase() !== pageName.trim().toLowerCase();
 
   return (
     <section
@@ -119,10 +121,21 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
 
       {status === 'ready' && page && (
         <>
-          <header dir="auto" className="flex flex-col gap-2">
-            <h2 id={titleId} className={`${headingSize} font-bold text-ink`}>{page.title}</h2>
-            {page.intro && <p className="text-ink-secondary leading-relaxed">{page.intro}</p>}
-          </header>
+          {compact ? (
+            <header dir="auto" className="flex flex-col gap-2">
+              <h2 id={titleId} className={`${headingSize} font-bold text-ink`}>{page.title}</h2>
+              {page.intro && <p className="text-ink-secondary leading-relaxed">{page.intro}</p>}
+            </header>
+          ) : (
+            // As a page, the visible <h1> is in the interface language (XPAI-229).
+            // The organization's own title, which can be in another language,
+            // follows it when it says something different.
+            <header className="flex flex-col gap-2">
+              <h1 id={titleId} className={`${headingSize} font-bold text-ink tracking-[-0.02em]`}>{pageName}</h1>
+              {showOwnTitle && <h2 dir="auto" className="text-lg font-semibold text-ink">{page.title}</h2>}
+              {page.intro && <p dir="auto" className="text-ink-secondary leading-relaxed">{page.intro}</p>}
+            </header>
+          )}
 
           <ol className={`flex flex-col ${sectionGap}`}>
             {(page.sections || []).map((section, index) => {

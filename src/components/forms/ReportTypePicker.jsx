@@ -77,11 +77,11 @@ const TypeRow = ({ type, onSelect, disabled, showCategory }) => {
   const { t } = useTranslation('submit');
   return (
     <RowButton onClick={() => onSelect(type)} disabled={disabled}>
-      <span className="block font-semibold leading-snug text-ink">{type.name}</span>
-      <span className="mt-1 block text-sm leading-relaxed text-ink-muted">
+      <span dir="auto" className="block font-semibold leading-snug text-ink">{type.name}</span>
+      <span dir="auto" className="mt-1 block text-sm leading-relaxed text-ink-muted">
         {type.description || t('picker.defaultDescription')}
       </span>
-      {showCategory && type.category && <span className="mt-1.5 block text-xs text-ink-subtle">{type.category}</span>}
+      {showCategory && type.category && <span dir="auto" className="mt-1.5 block text-xs text-ink-subtle">{type.category}</span>}
     </RowButton>
   );
 };
@@ -113,10 +113,10 @@ export const DeflectionExits = ({ exits }) => {
       const body = (
         <>
           <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-            {label}
+            <span dir="auto">{label}</span>
             {url && <ExternalLink className="h-3.5 w-3.5 shrink-0 text-ink-subtle" aria-hidden="true" />}
           </span>
-          {description && <span className="mt-0.5 block text-sm text-ink-muted">{description}</span>}
+          {description && <span dir="auto" className="mt-0.5 block text-sm text-ink-muted">{description}</span>}
         </>
       );
       return (
@@ -211,7 +211,7 @@ const PickerBody = ({ types, loading = false, error = null, onSelect, disabled =
         >
           {t('picker.allCategories')}
         </BackLink>
-        <h2 className="text-xl font-semibold text-ink">{title}</h2>
+        <h2 dir="auto" className="text-xl font-semibold text-ink">{title}</h2>
         <p className="mt-1 mb-4 text-sm text-ink-muted">{t('picker.chooseHint')}</p>
         <div className="grid gap-3 md:grid-cols-2">
           {list.map((type) => (
@@ -286,8 +286,8 @@ const PickerBody = ({ types, loading = false, error = null, onSelect, disabled =
         <div className={grid}>
           {categories.map((c) => (
             <RowButton key={c.name} onClick={() => openCategory(c.name, c.types)} disabled={disabled}>
-              <span className="block font-semibold leading-snug text-ink">{c.name}</span>
-              <span className="mt-1 block text-sm text-ink-muted line-clamp-2">
+              <span dir="auto" className="block font-semibold leading-snug text-ink">{c.name}</span>
+              <span dir="auto" className="mt-1 block text-sm text-ink-muted line-clamp-2">
                 {c.types.length === 1
                   ? c.types[0].description || c.types[0].name
                   : c.types.length > 2

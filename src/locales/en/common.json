@@ -4,7 +4,8 @@
   },
   "layout": {
     "skipToMain": "Skip to main content",
-    "validatingOrg": "Checking the organization…"
+    "validatingOrg": "Checking the organization…",
+    "homeLink": "XPOSER.AI home"
   },
   "nav": {
     "dashboard": "Dashboard",

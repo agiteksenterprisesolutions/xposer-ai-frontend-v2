@@ -4,7 +4,8 @@
   },
   "layout": {
     "skipToMain": "انتقل إلى المحتوى الرئيسي",
-    "validatingOrg": "جارٍ التحقق من الجهة…"
+    "validatingOrg": "جارٍ التحقق من الجهة…",
+    "homeLink": "الصفحة الرئيسية لـ XPOSER.AI"
   },
   "nav": {
     "dashboard": "لوحة التحكم",

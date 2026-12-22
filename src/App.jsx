@@ -83,6 +83,7 @@ import SEO from './components/seo/SEO'
 import { RequireAccess } from './components/auth/ProtectedRoute'
 import { ACCESS } from './utils/permissions'
 import { hasStaffAccess, STAFF_AREA } from './utils/navigation'
+import { useToastsOutOfTabOrder } from './hooks/useToastsOutOfTabOrder'
 
 // v1 had one area per fixed role. Bookmarks and emailed links into them land
 // on the same page in the staff area, where the page's own permission applies.
@@ -96,6 +97,7 @@ const LegacyStaffRedirect = () => {
 const gate = (access, element) => <RequireAccess access={access}>{element}</RequireAccess>;
 
 function App() {
+  useToastsOutOfTabOrder()
   // Permissions are resolved per request on the server; the copy persisted
   // with the session may predate a role edit, so refetch it on every start.
   useEffect(() => {

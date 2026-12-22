@@ -146,8 +146,23 @@ const AttachmentsPanel = ({ reportNumber, password, isAnonymous, organizationSlu
     if (reportNumber) fetchAttachments();
   }, [fetchAttachments]);
 
+  const [dragOver, setDragOver] = useState(false);
+  const uploadBlocked = isUploading || attachments.length >= MAX_ATTACHMENTS;
+
   const handleFileSelect = async (e) => {
-    const files = Array.from(e.target.files);
+    await uploadFiles(Array.from(e.target.files || []));
+    e.target.value = "";
+  };
+
+  // Files dropped on the upload box go the same way as picked ones.
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragOver(false);
+    if (uploadBlocked) return;
+    uploadFiles(Array.from(e.dataTransfer?.files || []));
+  };
+
+  const uploadFiles = async (files) => {
     if (!files.length) return;
 
     // Type, size and count all come from the shared evidence policy. This form
@@ -155,10 +170,7 @@ const AttachmentsPanel = ({ reportNumber, password, isAnonymous, organizationSlu
     // be attached here.
     const { valid, errors } = validateAttachments(files, attachments.length);
     if (errors.length > 0) toast.error(errors[0]);
-    if (valid.length === 0) {
-      e.target.value = "";
-      return;
-    }
+    if (valid.length === 0) return;
 
     setIsUploading(true);
     setUploadProgress(0);
@@ -179,7 +191,6 @@ const AttachmentsPanel = ({ reportNumber, password, isAnonymous, organizationSlu
     } finally {
       setIsUploading(false);
       setUploadProgress(0);
-      e.target.value = "";
     }
   };
 
@@ -222,45 +233,60 @@ const AttachmentsPanel = ({ reportNumber, password, isAnonymous, organizationSlu
 
   return (
     <div className="space-y-4">
-      {/* Upload area */}
-      <div
-        className="border-2 border-dashed border-line rounded-xl bg-subtle p-6 sm:p-8 text-center transition-colors cursor-pointer hover:border-line-accent hover:bg-hover"
-        onClick={() => !isUploading && fileInputRef.current?.click()}
+      {/* Upload area: a real button (keyboard: Tab, then Enter or Space) that
+          opens the hidden file input, and a drop target (XPAI-111). It stays
+          focusable while busy or full, and then does nothing. */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept={ATTACHMENT_ACCEPT}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={handleFileSelect}
+        disabled={uploadBlocked}
+      />
+      <button
+        type="button"
+        aria-disabled={uploadBlocked || undefined}
+        onClick={() => !uploadBlocked && fileInputRef.current?.click()}
+        onDragOver={(e) => {
+          if (uploadBlocked) return;
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={handleDrop}
+        className={`block w-full border-2 border-dashed rounded-xl p-6 sm:p-8 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+          dragOver ? "border-line-accent bg-hover" : "border-line bg-subtle"
+        } ${uploadBlocked ? "cursor-default" : "cursor-pointer hover:border-line-accent hover:bg-hover"}`}
       >
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept={ATTACHMENT_ACCEPT}
-          className="hidden"
-          onChange={handleFileSelect}
-          disabled={isUploading || attachments.length >= MAX_ATTACHMENTS}
-        />
         {isUploading ? (
-          <div className="space-y-2">
-            <Loader className="w-8 h-8 text-accent-fg animate-spin mx-auto" />
-            <p className="text-sm text-ink-muted">{t("panel.uploading", { percent: uploadProgress })}</p>
-            <div className="w-full bg-active rounded-full h-2">
-              <div
-                className="bg-accent h-2 rounded-full transition-all"
+          <span className="block space-y-2">
+            <Loader className="w-8 h-8 text-accent-fg animate-spin mx-auto" aria-hidden="true" />
+            <span className="block text-sm text-ink-muted" role="status">{t("panel.uploading", { percent: uploadProgress })}</span>
+            <span className="block w-full bg-active rounded-full h-2" aria-hidden="true">
+              <span
+                className="block bg-accent h-2 rounded-full transition-all"
                 style={{ width: `${uploadProgress}%` }}
               />
-            </div>
-          </div>
+            </span>
+          </span>
         ) : (
           <>
-            <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent-soft text-accent-fg mb-3">
+            <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent-soft text-accent-fg mb-3" aria-hidden="true">
               <Upload className="w-5 h-5" />
             </span>
-            <p className="text-sm font-medium text-ink">
+            <span className="block text-sm font-medium text-ink">
               {attachments.length >= MAX_ATTACHMENTS
                 ? t("panel.maxReached", { count: MAX_ATTACHMENTS })
                 : t("panel.dropHere")}
-            </p>
-            <p className="text-xs text-ink-muted mt-1">{attachmentHint()}</p>
+            </span>
+            <span className="block text-xs text-ink-muted mt-1">{attachmentHint()}</span>
           </>
         )}
-      </div>
+      </button>
 
       {/* File list */}
       {isLoading ? (
@@ -351,7 +377,32 @@ const MultiStepReportForm = ({
 }) => {
   const anonymousOrgSlug = isAnonymous && organizationSlug ? organizationSlug : null;
   const [stage, setStage] = useState("loading");
+  // Focus follows the step (WCAG 2.4.3, XPAI-111): each step, the attachments
+  // stage, the review and the success page swap content in place, so without
+  // this focus falls to <body> and keyboard and screen-reader users start
+  // again from the top. The heading on screen takes this ref.
+  const stepHeadingRef = useRef(null);
+  const reportHeadingRef = useRef(null);
+  const lastPlace = useRef(null);
   const [currentStep, setCurrentStep] = useState(0);
+  useEffect(() => {
+    const place = `${stage}:${stage === "form" ? currentStep : ""}`;
+    const previous = lastPlace.current;
+    lastPlace.current = place;
+    if (stage === "loading" || previous === null || previous === place) return;
+    const frame = requestAnimationFrame(() => {
+      if (previous.startsWith("loading")) {
+        // Arriving at the form (from the type picker, or a draft opening):
+        // only take focus that was lost, never from where the user is.
+        const active = document.activeElement;
+        if (active && active !== document.body) return;
+        (reportHeadingRef.current || stepHeadingRef.current)?.focus({ preventScroll: true });
+        return;
+      }
+      stepHeadingRef.current?.focus({ preventScroll: false });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [stage, currentStep]);
   const [reportType, setReportType] = useState(null);
   const [stepData, setStepData] = useState({});
   const [allFormData, setAllFormData] = useState({});
@@ -691,7 +742,9 @@ const MultiStepReportForm = ({
   // Most of these constraints aren't enforced by the server (it checks only
   // max_length, pattern and email format), so this is the only check there is.
   const validateQuestionValue = useCallback((question, rawValue) => {
-    const label = question.label || question.name || t("validation.field");
+    // Isolated (FSI…PDI): the question can be in another language from the
+    // message around it, and its punctuation must stay with it (XPAI-229).
+    const label = `\u2068${question.label || question.name || t("validation.field")}\u2069`;
     const normalizedType = normalizeQuestionType(question.type);
     const rules = normalizeValidation(question.validation);
 
@@ -1056,7 +1109,7 @@ const MultiStepReportForm = ({
           <div className="inline-flex items-center justify-center w-12 h-12 bg-accent-soft rounded-full mb-3">
             <Paperclip className="w-6 h-6 text-accent-fg" />
           </div>
-          <h2 className="text-xl font-bold text-ink">{t("attachStage.title")}</h2>
+          <h2 ref={stepHeadingRef} tabIndex={-1} className="text-xl font-bold text-ink outline-none">{t("attachStage.title")}</h2>
           <p className="text-ink-muted text-sm mt-1">
             {t("attachStage.description", { hint: attachmentHint() })}
           </p>
@@ -1108,7 +1161,7 @@ const MultiStepReportForm = ({
             <div className="inline-flex items-center justify-center w-16 h-16 bg-accent-soft rounded-full mb-4">
               <CheckCircle className="h-8 w-8 text-accent-fg" />
             </div>
-            <h2 className="text-2xl font-bold text-ink">{t("summary.title")}</h2>
+            <h2 ref={stepHeadingRef} tabIndex={-1} className="text-2xl font-bold text-ink outline-none">{t("summary.title")}</h2>
             <p className="text-ink-muted mt-2">
               {t("summary.completed", { completed: completedSteps, total: totalSteps })}
             </p>
@@ -1293,7 +1346,7 @@ const MultiStepReportForm = ({
               </div>
             )}
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ink capitalize tracking-[-0.02em]">{reportType.name}</h1>
+          <h1 ref={reportHeadingRef} tabIndex={-1} dir="auto" className="text-xl sm:text-2xl font-bold text-ink capitalize tracking-[-0.02em] outline-none">{reportType.name}</h1>
           <p className="text-sm text-ink-muted mt-1">
             {t("formStage.sectionStep", { section: section.title, current: currentStep + 1, total: totalSteps })}
           </p>
@@ -1348,9 +1401,9 @@ const MultiStepReportForm = ({
 
         <Card>
           <div className="mb-8">
-            <h2 className="text-xl font-bold text-ink capitalize">{section.title}</h2>
+            <h2 ref={stepHeadingRef} tabIndex={-1} dir="auto" className="text-xl font-bold text-ink capitalize outline-none">{section.title}</h2>
             {section?.description && (
-              <p className="text-ink-muted mt-2">{section.description}</p>
+              <p dir="auto" className="text-ink-muted mt-2">{section.description}</p>
             )}
           </div>
 
@@ -1410,7 +1463,7 @@ const MultiStepReportForm = ({
                 return (
                   <div key={question.id || idx} className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <label id={labelId} className="block text-sm font-medium text-ink">
+                      <label id={labelId} dir="auto" className="block text-sm font-medium text-ink">
                         {question.label}
                         {isRequired && <span className="text-danger-fg ms-1">*</span>}
                       </label>
@@ -1466,7 +1519,7 @@ const MultiStepReportForm = ({
                                 className="rounded border-line-strong text-accent-fg focus:ring-accent-ring"
                                 disabled={isLoading || isSaving}
                               />
-                              <span className="ms-2 text-sm text-ink-secondary">{optionLabel}</span>
+                              <span dir="auto" className="ms-2 text-sm text-ink-secondary">{optionLabel}</span>
                             </label>
                           );
                         })}
@@ -1566,9 +1619,12 @@ const MultiStepReportForm = ({
                           }
                           handleStepDataChange(question.name, nextValue);
                         }}
-                        onFocus={(e) => {
+                        // The calendar opens on a click only. Opened on focus it
+                        // kept Tab inside the field until Esc (XPAI-111); from the
+                        // keyboard the date is typed, or Alt+Down opens it.
+                        onClick={(e) => {
                           if (isDateField && typeof e.target.showPicker === "function") {
-                            e.target.showPicker();
+                            try { e.target.showPicker(); } catch { /* not allowed here */ }
                           }
                         }}
                         onBlur={(e) => validateQuestionOnBlur(question, e.target.value)}
@@ -1605,7 +1661,7 @@ const MultiStepReportForm = ({
                     )}
 
                     {question.help_text && (
-                      <p className="text-xs text-ink-muted">{question.help_text}</p>
+                      <p dir="auto" className="text-xs text-ink-muted">{question.help_text}</p>
                     )}
                   </div>
                 );
@@ -1677,7 +1733,7 @@ const MultiStepReportForm = ({
           <div className="inline-flex items-center justify-center w-16 h-16 bg-success-soft rounded-full mb-4">
             <CheckCircle className="h-8 w-8 text-success-fg" />
           </div>
-          <h2 className="text-2xl font-bold text-ink">{t("success.title")}</h2>
+          <h2 ref={stepHeadingRef} tabIndex={-1} className="text-2xl font-bold text-ink outline-none">{t("success.title")}</h2>
           <p className="text-ink-muted mt-2">
             {isAnonymous ? t("success.receivedAnonymous") : t("success.receivedAccount")}
           </p>
@@ -1915,7 +1971,12 @@ const DateTimeField = ({ value, disabled, required, error, onChange, onBlur }) =
           required={required}
           disabled={disabled}
           aria-invalid={error ? "true" : undefined}
-          onFocus={(e) => typeof e.target.showPicker === "function" && e.target.showPicker()}
+          // On click only: opened on focus, the calendar held Tab (XPAI-111).
+          onClick={(e) => {
+            if (typeof e.target.showPicker === "function") {
+              try { e.target.showPicker(); } catch { /* not allowed here */ }
+            }
+          }}
           onChange={(e) => commit({ ...parts, date: e.target.value })}
           onBlur={() => onBlur(parts.date ? `${parts.date}T${parts.time || "00:00"}` : "")}
           className={`outline-none focus:ring-1 ${error ? "border-danger-line" : ""}`}

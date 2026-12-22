@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -18,6 +18,7 @@ import { normalizeListResponse } from '../../utils/pagination';
 import ReportTypePicker from '../../components/forms/ReportTypePicker';
 import { useDeflectionExits } from '../../hooks/useDeflectionExits';
 import BeforeYouReport from '../../components/reports/BeforeYouReport';
+import { focusMainHeadingSoon } from '../../utils/focus';
 import { currentAckHash, currentAiOptOut } from '../../store/reportAckStore';
 
 const SubmitReport = () => {
@@ -34,6 +35,15 @@ const SubmitReport = () => {
   // Arriving from the assistant with the form without AI chosen (XPAI-143):
   // the page was just read, so go straight on.
   const [stage, setStage] = useState(() => (currentAiOptOut(user?.organization_slug) ? 'typeSelection' : 'beforeYouReport'));
+  // A new stage replaces the content: focus its heading (XPAI-111). The form
+  // moves focus itself once its questions have loaded.
+  const shownStage = useRef(stage);
+  useEffect(() => {
+    if (shownStage.current === stage) return undefined;
+    shownStage.current = stage;
+    if (stage === 'multiStepForm') return undefined;
+    return focusMainHeadingSoon();
+  }, [stage]);
   // Set when the server refused a stale acknowledgement (409 ack_outdated).
   const [ackNotice, setAckNotice] = useState(null);
   const [reportTypes, setReportTypes] = useState([]);

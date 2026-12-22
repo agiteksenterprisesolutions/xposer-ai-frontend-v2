@@ -140,8 +140,8 @@ const Navbar = ({ onMenuClick }) => {
           )}
 
           {/* Logo */}
-          <Link to={orgSlug ? `/${currentPortalPath(orgSlug) || orgSlug}` : '/'} className="flex items-center no-underline min-w-0" data-tour="tour-logo">
-            <XposerLogo className="h-6 sm:h-7 w-auto shrink-0" />
+          <Link to={orgSlug ? `/${currentPortalPath(orgSlug) || orgSlug}` : '/'} className="flex items-center no-underline min-w-0" data-tour="tour-logo" aria-label={t('layout.homeLink')}>
+            <XposerLogo className="h-6 sm:h-7 w-auto shrink-0" aria-hidden="true" />
           </Link>
         </div>
 
