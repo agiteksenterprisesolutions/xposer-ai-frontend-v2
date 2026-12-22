@@ -152,7 +152,11 @@ const PersonPanel = ({ member, manager, reports, levelTitle, flags, canManage, o
           <Detail label={t('directory.cols.login')}>{loginLabel(member)}</Detail>
           <Detail label={t('directory.cols.source')}>
             <Badge size="small" variant={member.source === 'manual' ? 'secondary' : 'default'}>
-              {member.source === 'manual' ? t('directory.manual') : t('directory.fromHr')}
+              {member.source !== 'manual'
+                ? t('directory.fromHr')
+                : member.created_via === 'import'
+                  ? t('directory.imported')
+                  : t('directory.manual')}
             </Badge>
             {member.has_manual_override && (
               <Badge size="small" variant="info" className="ms-1">

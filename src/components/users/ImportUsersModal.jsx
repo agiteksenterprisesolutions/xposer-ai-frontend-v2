@@ -39,6 +39,7 @@ const PROBLEM_HINTS = {
   'row.ambiguous_sign_in_method': '“SSO” could be Google or Microsoft. Say which.',
   'row.sign_in_method_without_login': 'This row creates no login, so a sign-in method doesn’t apply. Clear it, or set Create Login.',
   'row.email_exists': 'Someone already has this email.',
+  'row.member_exists': 'This person is already in the directory (same Employee ID or email). Remove the row, or edit them in Reporting hierarchy → Directory.',
   'row.bad_create_login': 'Use Yes to create a login, or No for a directory entry only. Blank means Yes.',
   'header.unknown_column': 'Nothing in this column is imported. Rename it to a template column if it should be.',
   'row.undeliverable_domain': 'Fine for a test import; a real person needs a real address.',

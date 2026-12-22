@@ -762,6 +762,9 @@ const Users = () => {
                       <UserAvatar user={user} size="medium" />
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-ink truncate" dir="auto">{user.full_name}</p>
+                        {user.created_via === 'import' && (
+                          <Badge variant="secondary" size="small" className="mt-0.5">{t('users.imported')}</Badge>
+                        )}
                         <p className="text-xs text-ink-muted break-all" dir="ltr">{user.email}</p>
                       </div>
                     </div>

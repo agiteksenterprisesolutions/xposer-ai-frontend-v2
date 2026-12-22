@@ -329,7 +329,9 @@
     "removeUnplaced": "Show everyone, not only people who aren't placed",
     "unplacedHint": "Active people with no role, or whose role has no level: the same people the org chart counts as not placed. Give each a role, or give their role a level.",
     "clearFilters": "Clear all filters",
-    "noneUnplaced": "Everyone is placed"
+    "noneUnplaced": "Everyone is placed",
+    "imported": "Imported",
+    "importedHint": "Added from a spreadsheet import. Every sync leaves this entry alone."
   },
   "node": {
     "legacyHint": "Left over from an old sync — they have no role",

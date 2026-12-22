@@ -319,7 +319,8 @@
         "sign_in_method_without_login": "This row creates no login, so a sign-in method doesn’t apply. Clear it, or set Create Login.",
         "email_exists": "Someone already has this email.",
         "undeliverable_domain": "Fine for a test import; a real person needs a real address.",
-        "bad_create_login": "Use Yes to create a login, or No for a directory entry only. Blank means Yes."
+        "bad_create_login": "Use Yes to create a login, or No for a directory entry only. Blank means Yes.",
+        "member_exists": "This person is already in the directory (same Employee ID or email). Remove the row, or edit them in Reporting hierarchy → Directory."
       },
       "import": {
         "failed": "If two rows share an email name before the @ (a.khan@eng… and a.khan@fin…), they get the same username — give one of them a Username."
@@ -507,7 +508,8 @@
       "deactivateBody": "Are you sure you want to deactivate {{name}}?",
       "activateBody": "Are you sure you want to activate {{name}}?"
     },
-    "roleWithEntity": "{{role}} — {{entity}}"
+    "roleWithEntity": "{{role}} — {{entity}}",
+    "imported": "Imported"
   },
   "roles": {
     "savedWarnings": {

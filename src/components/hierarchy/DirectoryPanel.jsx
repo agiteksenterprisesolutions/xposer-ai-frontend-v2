@@ -55,6 +55,15 @@ const PAGE_SIZE = 50;
 
 const SourceBadge = ({ member }) => {
   const { t } = useTranslation('hierarchy');
+  // An import keeps source "manual" (syncs leave it alone) and is marked by
+  // created_via (XPAI-22), so it reads "Imported", not "Added by hand".
+  if (member.source === 'manual' && member.created_via === 'import') {
+    return (
+      <Badge variant="secondary" size="small" title={t('directory.importedHint')}>
+        {t('directory.imported')}
+      </Badge>
+    );
+  }
   return member.source === 'manual' ? (
     <Badge variant="secondary" size="small" title={t('directory.manualHint')}>
       {t('directory.manual')}
