@@ -1,5 +1,6 @@
 // src/pages/reporter/Messages.jsx
 import React, { useEffect, useState } from 'react';
+import { getReportTitle } from '../../utils/reports';
 import { Link } from 'react-router-dom';
 import {
     MessageSquare,
@@ -125,7 +126,7 @@ const Messages = () => {
                                             <div className="flex items-center gap-2 mb-1">
                                                 <span className="font-mono text-xs text-ink-muted">#{report.report_number}</span>
                                                 <h4 className="font-medium text-ink truncate group-hover:text-accent-fg transition-colors">
-                                                    {report?.title?.split('-')[0]}
+                                                    {getReportTitle(report)}
                                                 </h4>
                                             </div>
                                             <div className="flex items-center gap-3 text-sm text-ink-muted">

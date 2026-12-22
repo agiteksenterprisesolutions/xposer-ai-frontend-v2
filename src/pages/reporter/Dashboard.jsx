@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getReportTitle } from '../../utils/reports';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   FileText,
@@ -341,7 +342,7 @@ const Dashboard = () => {
                       <StatusBadge status={report.status} reporter label={report.status_label} />
                     </div>
                     <h4 className="text-sm font-medium text-ink truncate">
-                      {report?.title?.split('-')[0]}
+                      {getReportTitle(report)}
                     </h4>
                     <p className="text-xs text-ink-muted mt-1">
                       {t('dashboard.lastUpdated', { time: formatRelativeTime(report.updated_at) })}

@@ -18,14 +18,15 @@ const text = (value) => (typeof value === 'string' ? value.trim() : '');
  * filed through the multi-step form may have none at all, and every view has
  * to cope with that rather than printing an empty heading or "N/A".
  *
- * The split is long-standing behaviour across the app: only the part before
- * the first hyphen has ever been shown. It is kept here so the whole app can
- * change its mind in one place.
+ * Titles the server writes are "<report type> - <YYYY-MM-DD HH:MM>"; the date
+ * is shown elsewhere, so that trailing part is dropped. Only that: a hyphen in
+ * the name itself stays ("QA TEST XPAI-102", XPAI-88).
  */
+const TITLE_DATE_SUFFIX = /\s+-\s+\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?\s*$/;
 export const getReportTitle = (report) => {
   const title = text(report?.title);
   if (!title) return '';
-  return text(title.split('-')[0]) || title;
+  return text(title.replace(TITLE_DATE_SUFFIX, '')) || title;
 };
 
 /** The report's description, or '' when it has none. */

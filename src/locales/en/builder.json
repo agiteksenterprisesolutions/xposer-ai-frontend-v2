@@ -121,7 +121,8 @@
     "noQuestionsInStep": "No questions in this step yet.",
     "stepOf": "Step {{n}} of {{total}}",
     "submitReport": "Submit report",
-    "addStepToSee": "Add a step to see the form here."
+    "addStepToSee": "Add a step to see the form here.",
+    "currencyCode": "Currency"
   },
   "editor": {
     "newType": "New report type",
@@ -435,8 +436,6 @@
     "fieldNameHint": "How the answer is stored and exported. Conditions refer to it.",
     "placeholder": "Placeholder",
     "placeholderPlaceholder": "Example text inside the empty field",
-    "defaultCurrency": "Default currency",
-    "currencyHint": "Reporters can pick another.",
     "stepSettings": "Step settings",
     "questionCount_one": "{{count}} question",
     "questionCount_other": "{{count}} questions",
@@ -449,7 +448,8 @@
     "holdsCore": "This step holds required questions, so it can't be deleted. Move them to another step first.",
     "whenToShowStep": "When to show this step",
     "nothingSelected": "Nothing selected",
-    "nothingSelectedHint": "Click a question or step on the form to change its settings."
+    "nothingSelectedHint": "Click a question or step on the form to change its settings.",
+    "currencyFromOrg": "The currency isn't set per question. Reporters start on the entity's currency (or the organization's default) and can pick another."
   },
   "outline": {
     "label": "Form outline",

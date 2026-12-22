@@ -1469,26 +1469,7 @@ const ReportTypeBuilder = ({
               <p className="text-xs text-ink-subtle">How the answer is protected when it's stored and read.</p>
             </div>
             {question.type === 'currency' && (
-              <div className="space-y-1.5">
-                <label htmlFor={`${question.id}-currency`} className="block text-sm font-medium text-ink-secondary">
-                  Default currency
-                </label>
-                <select
-                  id={`${question.id}-currency`}
-                  value={question.default_value?.currency || DEFAULT_CURRENCY}
-                  onChange={(e) =>
-                    updateQuestionInSection(sectionIndex, questionIndex, 'default_value', { currency: e.target.value, amount_minor: null })
-                  }
-                  className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-line-accent"
-                >
-                  {CURRENCIES.map((code) => (
-                    <option key={code} value={code}>
-                      {code}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-xs text-ink-subtle">Reporters can pick another. Amounts are stored in the smallest unit.</p>
-              </div>
+              <p className="text-xs text-ink-subtle">The currency comes from the entity, then the organization's default. Reporters can pick another.</p>
             )}
           </div>
 
@@ -1958,7 +1939,7 @@ const ReportTypeBuilder = ({
                         {normalizedType === 'currency' && (
                           <div className="flex gap-2">
                             <select className="w-24 border border-line-strong rounded-lg px-3 py-2.5 text-sm bg-subtle" disabled>
-                              <option>{question.default_value?.currency || DEFAULT_CURRENCY}</option>
+                              <option>{DEFAULT_CURRENCY}</option>
                             </select>
                             <input
                               type="text"

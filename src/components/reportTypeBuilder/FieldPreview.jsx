@@ -62,7 +62,7 @@ const FieldPreview = ({ question, compact = false }) => {
     case 'currency':
       return (
         <div className="flex gap-2">
-          <div className={`${box(compact)} w-20! shrink-0`}>{question.default_value?.currency || DEFAULT_CURRENCY}</div>
+          <div className={`${box(compact)} w-20! shrink-0`}>{t('preview.currencyCode')}</div>
           <div className={box(compact)}>{hint || '0.00'}</div>
         </div>
       );

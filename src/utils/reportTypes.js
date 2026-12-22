@@ -69,12 +69,12 @@ const MINOR_DIGITS = { BHD: 3, KWD: 3, OMR: 3, JOD: 3, IQD: 3, LYD: 3, TND: 3, J
 export const REGION_CURRENCY = { UAE: 'AED', KSA: 'SAR' };
 
 /**
- * The currency a money question starts on: the question's own default, then
- * the organization's default_currency, then its region's. (A case's entity
- * currency comes first on the server, but a reporter never picks an entity.)
+ * The currency a money question starts on: the organization's
+ * default_currency, then its region's. A question has no currency of its own:
+ * the server takes the entity's, then the organization's, then the region's
+ * (XPAI-88), and ignores any old per-question default.
  */
 export const defaultCurrencyFor = (question, organization) =>
-  question?.default_value?.currency ||
   organization?.default_currency ||
   REGION_CURRENCY[organization?.region] ||
   DEFAULT_CURRENCY;

@@ -28,7 +28,7 @@ import { ReportGridCardSkeleton } from '../../components/reports/ReportCard';
 import DashboardTour from '../../components/tour/DashboardTour';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import useSEO from '../../hooks/useSEO';
-import { isDraftReport } from '../../utils/reports';
+import { getReportTitle, isDraftReport } from '../../utils/reports';
 import { useTranslation } from 'react-i18next';
 import { isRtl } from '../../utils/locale';
 
@@ -156,7 +156,7 @@ const MyReports = () => {
         if (filters.search) {
             const searchLower = filters.search.toLowerCase();
             result = result.filter(report =>
-                (report?.title?.split('-')[0] || "").toLowerCase().includes(searchLower) ||
+                getReportTitle(report).toLowerCase().includes(searchLower) ||
                 (report.description || "").toLowerCase().includes(searchLower) ||
                 (report.report_number || "").toLowerCase().includes(searchLower) ||
                 (report.report_type_name || "").toLowerCase().includes(searchLower) ||

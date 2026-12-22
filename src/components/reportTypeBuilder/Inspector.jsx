@@ -426,23 +426,9 @@ const QuestionInspector = ({ draft, section, question, issueAbout, onRemove }) =
             />
           </Field>
         )}
-        {question.type === 'currency' && (
-          <Field label={t('inspector.defaultCurrency')} htmlFor={`${question.id}-currency`}>
-            <select
-              id={`${question.id}-currency`}
-              value={question.default_value?.currency || DEFAULT_CURRENCY}
-              onChange={(e) => set({ default_value: { currency: e.target.value, amount_minor: null } })}
-              className={inputClass}
-            >
-              {CURRENCIES.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-ink-muted">{t('inspector.currencyHint')}</p>
-          </Field>
-        )}
+        {/* No currency setting: it comes from the entity, then the
+            organization, then the region (XPAI-88). Say so instead. */}
+        {question.type === 'currency' && <p className="text-xs text-ink-muted">{t('inspector.currencyFromOrg')}</p>}
       </Disclosure>
     </>
   );
