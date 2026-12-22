@@ -96,10 +96,34 @@ export const formatWhen = (value, { time = true } = {}) => {
   });
 };
 
+/**
+ * "in 4 days" / "2 hours ago" in the interface language, or '' without a
+ * deadline. Days from a day out, hours under that, minutes under an hour.
+ */
+const relativeDue = (value, now = Date.now()) => {
+  const date = parseServerDate(value);
+  if (!date) return '';
+  const minutes = (date.getTime() - now) / 60000;
+  const abs = Math.abs(minutes);
+  const [n, unit] = abs >= 24 * 60 ? [minutes / 1440, 'day'] : abs >= 60 ? [minutes / 60, 'hour'] : [minutes, 'minute'];
+  const whole = Math.round(n) || (minutes < 0 ? -1 : 1);
+  return new Intl.RelativeTimeFormat(intlLocale(), { numeric: 'always' }).format(whole, unit);
+};
+
+// An open clock reads as a countdown with its standing (XPAI-54):
+// "Due in 4 days · On time"; the date and time are in the tooltip.
+const withWhen = (key, fallbackKey, clock) => {
+  const when = relativeDue(clock.due_at);
+  return when ? tc(key, { when }) : tc(fallbackKey);
+};
+
 const SLA_STATES = {
-  on_track: { variant: 'default', label: (clock) => tc('sla.state.dueOn', { date: formatWhen(clock.due_at, { time: false }) }) },
-  due_soon: { variant: 'warning', label: () => tc('sla.state.due_soon') },
-  breached: { variant: 'danger', label: () => tc('sla.state.breached') },
+  on_track: {
+    variant: 'default',
+    label: (clock) => (clock.due_at ? tc('sla.state.dueInOnTime', { when: relativeDue(clock.due_at) }) : tc('sla.filter.on_track')),
+  },
+  due_soon: { variant: 'warning', label: (clock) => withWhen('sla.state.dueInSoon', 'sla.state.due_soon', clock) },
+  breached: { variant: 'danger', label: (clock) => withWhen('sla.state.overdueWhen', 'sla.state.breached', clock) },
   met: { variant: 'success', label: () => tc('sla.state.met'), icon: true },
   met_late: { variant: 'default', label: () => tc('sla.state.met_late') },
   stopped: { variant: 'default', label: () => tc('sla.state.stopped') },

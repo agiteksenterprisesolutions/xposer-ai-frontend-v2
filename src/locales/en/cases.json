@@ -22,12 +22,14 @@
       "met_late": "Met late"
     },
     "state": {
-      "dueOn": "Due {{date}}",
       "due_soon": "Due soon",
       "breached": "Overdue",
       "met": "Met",
       "met_late": "Late",
-      "stopped": "Not recorded"
+      "stopped": "Not recorded",
+      "dueInOnTime": "Due {{when}} · On time",
+      "dueInSoon": "Due {{when}} · Due soon",
+      "overdueWhen": "Overdue · was due {{when}}"
     },
     "explain": {
       "on_track": "Open, due in more than 24 hours",
