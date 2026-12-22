@@ -486,6 +486,22 @@ export const reportsAPI = {
     const response = await api.post(`/reports/${id}/links`, body, { skipErrorToast: true });
     return response.data;
   },
+  /**
+   * Suggested related and duplicate cases (XPAI-135): report:manage. Only
+   * cases the caller can open are ever sent, at most 20, duplicates first.
+   * Each: { case: { id, report_number, title, status, created_at }, label:
+   * possible_duplicate | related, reasons: [...] }. Nothing is linked
+   * automatically; linking is addLink. dismiss hides one for this case for good.
+   */
+  listSuggestions: async (id) => {
+    const response = await api.get(`/reports/${id}/suggestions`, { skipErrorToast: true });
+    const data = response.data;
+    return Array.isArray(data) ? data : data?.suggestions || data?.items || [];
+  },
+  dismissSuggestion: async (id, otherId) => {
+    const response = await api.post(`/reports/${id}/suggestions/${encodeURIComponent(otherId)}/dismiss`, undefined, { skipErrorToast: true });
+    return response.data;
+  },
   removeLink: async (id, linkId) => {
     const response = await api.delete(`/reports/${id}/links/${encodeURIComponent(linkId)}`, { skipErrorToast: true });
     return Array.isArray(response.data) ? response.data : response.data?.items || null;

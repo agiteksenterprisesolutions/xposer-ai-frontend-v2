@@ -27,6 +27,7 @@ import { reportsAPI } from '../../api/reports';
 import { describeError } from '../../utils/errors';
 import { casePath } from '../../utils/navigation';
 import { formatWhen } from './CaseGovernance';
+import SuggestedCases from './SuggestedCases';
 
 const LINK_TYPES = ['related', 'duplicate_of', 'retaliation_of'];
 const REASON_MAX = 500;
@@ -170,6 +171,18 @@ const LinkedCasesCard = ({ report, orgSlug, canManage, onChanged }) => {
               </li>
             ))}
           </ul>
+        )}
+
+        {/* Suggested related and duplicate cases (XPAI-135): report:manage. */}
+        {canManage && (
+          <SuggestedCases
+            report={report}
+            orgSlug={orgSlug}
+            onLinked={() => {
+              load();
+              onChanged?.();
+            }}
+          />
         )}
 
         {canManage && !adding && (

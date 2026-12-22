@@ -621,6 +621,18 @@
       "already_duplicate": "This case is already a duplicate of another case.",
       "duplicate_of_duplicate": "That case is itself a duplicate. Link to the original case instead.",
       "has_duplicates": "Other cases are duplicates of this one, so it can't become a duplicate itself."
+    },
+    "suggest": {
+      "title": "Suggested cases",
+      "intro": "Other cases that name the same person, or have the same report type and entity within 90 days. Nothing is linked until you choose.",
+      "possibleDuplicate": "Possible duplicate",
+      "related": "Related",
+      "linkDuplicate": "Link as duplicate",
+      "linkRelated": "Link as related",
+      "dismiss": "Dismiss",
+      "dismissLabel": "Dismiss the suggestion {{number}}",
+      "dismissed": "Suggestion {{number}} dismissed. It won't be suggested for this case again.",
+      "duplicateHint": "As a duplicate, the newer case ({{newer}}) is marked as a duplicate of {{older}}."
     }
   },
   "exclusions": {
