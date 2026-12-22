@@ -98,3 +98,57 @@ export function describeError(error) {
 
 /** Just the sentence to show, for places that only have room for one line. */
 export const errorSummary = (error) => describeError(error).summary;
+
+/**
+ * Answers the server refused (XPAI-97), as `{ fields, messages, summary }`:
+ * `fields` maps a question name to its message, `messages` holds any message
+ * that names no question. Returns null when the error isn't about answers.
+ *
+ * Shapes accepted:
+ *   400 { code: 'invalid_answers', message, errors }  (current), where
+ *       `errors` is { name: msg }, [{ field|name|question|loc, message|msg }]
+ *       or ["name: msg" | "msg"]
+ *   400 { name: msg }        (before XPAI-97's backend fix)
+ *   400 '{"name": "msg"}'    (the same, sent as a JSON string)
+ */
+export function answerErrors(error) {
+  const body = error?.response ? error.response.data : error;
+  let d = body?.detail;
+  if (typeof d === 'string' && d.trim().startsWith('{')) {
+    try { d = JSON.parse(d); } catch { return null; }
+  }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+
+  const fields = {};
+  const messages = [];
+  const add = (field, message) => {
+    const text = typeof message === 'string' ? message : Array.isArray(message) ? message.filter((m) => typeof m === 'string').join(' ') : '';
+    if (!text) return;
+    if (field && !fields[field]) fields[field] = text;
+    else if (!field) messages.push(text);
+  };
+
+  if (d.code === 'invalid_answers' || (d.errors && d.message)) {
+    const errs = d.errors;
+    if (Array.isArray(errs)) {
+      errs.forEach((e) => {
+        if (typeof e === 'string') {
+          add(null, e);
+        } else if (e && typeof e === 'object') {
+          const loc = Array.isArray(e.loc) ? e.loc.filter((x) => x !== 'body' && x !== 'answers').join('.') : e.loc;
+          add(e.field ?? e.name ?? e.question ?? e.question_name ?? loc ?? null, e.message ?? e.msg);
+        }
+      });
+    } else if (errs && typeof errs === 'object') {
+      Object.entries(errs).forEach(([field, msg]) => add(field, msg));
+    }
+    return { fields, messages, summary: typeof d.message === 'string' ? d.message : null };
+  }
+
+  // The older flat map: only strings, no message/code of its own.
+  if (d.message || d.code) return null;
+  const entries = Object.entries(d);
+  if (!entries.length || !entries.every(([, v]) => typeof v === 'string')) return null;
+  entries.forEach(([field, msg]) => add(field, msg));
+  return { fields, messages, summary: null };
+}

@@ -52,7 +52,7 @@ import {
   optionValue,
   toMinorUnits,
 } from "../../utils/reportTypes";
-import { describeError } from "../../utils/errors";
+import { answerErrors, describeError } from "../../utils/errors";
 import { organizationAPI } from "../../api/jurisdiction";
 import { intlLocale } from "../../utils/locale";
 
@@ -908,6 +908,22 @@ const MultiStepReportForm = ({
     return null;
   }, []);
 
+  // The server's refused answers (XPAI-97), keyed by question name. A message
+  // written as "<question name>: <text>" is pinned to that question too.
+  const placeAnswerErrors = useCallback((err) => {
+    const refused = answerErrors(err);
+    if (!refused) return null;
+    const names = new Set(visibleSections.flatMap((section) => (section.questions || []).map((q) => q.name)));
+    const fields = { ...refused.fields };
+    const messages = [];
+    refused.messages.forEach((msg) => {
+      const match = /^([^:]+):\s*(.+)$/.exec(msg);
+      if (match && names.has(match[1].trim()) && !fields[match[1].trim()]) fields[match[1].trim()] = match[2];
+      else messages.push(msg);
+    });
+    return { ...refused, fields, messages };
+  }, [visibleSections]);
+
   const handleSaveStep = useCallback(async () => {
     if (!currentReportNumber) { toast.error(t("steps.notInitialized")); return false; }
     // Defaults are seeded up front, but a question revealed later by
@@ -951,14 +967,19 @@ const MultiStepReportForm = ({
       return true;
     } catch (err) {
       // The server checks every answer against its question (XPAI-97) and
-      // refuses a step with 400 { "<question name>": "<message>" }. Show each
-      // message under its field, like the form's own checks.
-      const detail = err?.response?.data?.detail;
-      const fieldErrors = detail && typeof detail === "object" && !Array.isArray(detail)
-        ? Object.fromEntries(Object.entries(detail).filter(([name, msg]) => visibleNames.has(name) && typeof msg === "string"))
+      // refuses a step with 400 invalid_answers. Show each message under its
+      // field, like the form's own checks.
+      const refused = placeAnswerErrors(err);
+      const fieldErrors = refused
+        ? Object.fromEntries(Object.entries(refused.fields).filter(([name]) => visibleNames.has(name)))
         : {};
+      // Messages for questions not on this step: say them in words, never as JSON.
+      const strayMessages = refused
+        ? [...Object.entries(refused.fields).filter(([name]) => !visibleNames.has(name)).map(([, msg]) => msg), ...refused.messages]
+        : [];
       if (Object.keys(fieldErrors).length > 0) {
         setStepErrors((prev) => ({ ...prev, [currentStep]: { ...(prev[currentStep] || {}), ...fieldErrors } }));
+        if (strayMessages.length) setError(strayMessages.join(" "));
         toast.error(t("steps.fixErrors"));
         requestAnimationFrame(() => {
           const first = document.querySelector('main [aria-invalid="true"]');
@@ -967,11 +988,7 @@ const MultiStepReportForm = ({
         });
         return false;
       }
-      // Field errors for questions not on this step: say them in words, never as JSON.
-      const strayMessages = detail && typeof detail === "object" && !Array.isArray(detail) && !detail.message
-        ? Object.values(detail).filter((msg) => typeof msg === "string")
-        : [];
-      const message = strayMessages.join(" ") || describeError(err).summary || t("steps.saveFailed");
+      const message = strayMessages.join(" ") || refused?.summary || describeError(err).summary || t("steps.saveFailed");
       setError(message);
       toast.error(message);
       return false;
@@ -979,7 +996,7 @@ const MultiStepReportForm = ({
       setIsSaving(false);
     }
   }, [currentReportNumber, currentStep, stepData, isAnonymous, password, validateCurrentStep,
-      anonymousOrgSlug, collectDefaults, getVisibleQuestions, visibleSections, t]);
+      anonymousOrgSlug, collectDefaults, getVisibleQuestions, visibleSections, placeAnswerErrors, t]);
 
   const handleSaveAndContinue = useCallback(async () => {
     const didSave = await handleSaveStep();
@@ -1041,16 +1058,45 @@ const MultiStepReportForm = ({
       // Old errors put a string in `detail`; the new ones an object with
       // `code`, `message` and sometimes `field`.
       const detail = err?.response?.data?.detail;
-      const message = describeError(err).summary || t("submit.failed");
+      const stepOf = (name) => visibleSections.findIndex((section) => (section.questions || []).some((q) => q.name === name));
+      // Answers refused on submit (XPAI-97): mark each under its question and
+      // take the reporter back to the first step with one. The report is
+      // still an editable draft.
+      const refused = placeAnswerErrors(err);
+      const placed = refused ? Object.entries(refused.fields).filter(([name]) => stepOf(name) !== -1) : [];
+      if (placed.length) {
+        setStepErrors((prev) => {
+          const next = { ...prev };
+          placed.forEach(([name, msg]) => {
+            const index = stepOf(name);
+            next[index] = { ...(next[index] || {}), [name]: msg };
+          });
+          return next;
+        });
+        const unplaced = [
+          ...Object.entries(refused.fields).filter(([name]) => stepOf(name) === -1).map(([, msg]) => msg),
+          ...refused.messages,
+        ];
+        setError([refused.summary, ...unplaced].filter(Boolean).join(" ") || t("steps.fixErrors"));
+        toast.error(refused.summary || t("steps.fixErrors"));
+        setCurrentStep(Math.min(...placed.map(([name]) => stepOf(name))));
+        setStage("form");
+        // After the step heading takes focus, move on to the first marked field.
+        setTimeout(() => {
+          const first = document.querySelector('main [aria-invalid="true"]');
+          first?.focus();
+          first?.scrollIntoView({ block: "center", behavior: "smooth" });
+        }, 150);
+        return;
+      }
+      const message = (refused && [refused.summary, ...refused.messages, ...Object.values(refused.fields)].filter(Boolean).join(" "))
+        || describeError(err).summary || t("submit.failed");
       setError(message);
       toast.error(message);
       // A refused answer (anonymity on a type that needs a name): take the
-      // reporter back to the step holding it, with the field marked. The
-      // report is still an editable draft.
+      // reporter back to the step holding it, with the field marked.
       const field = detail && typeof detail === "object" ? detail.field : null;
-      const stepIndex = field
-        ? visibleSections.findIndex((section) => (section.questions || []).some((q) => q.name === field))
-        : -1;
+      const stepIndex = field ? stepOf(field) : -1;
       if (stepIndex !== -1) {
         setStepErrors((prev) => ({ ...prev, [stepIndex]: { ...(prev[stepIndex] || {}), [field]: message } }));
         setCurrentStep(stepIndex);
@@ -1059,7 +1105,7 @@ const MultiStepReportForm = ({
     } finally {
       setIsSubmitting(false);
     }
-  }, [currentReportNumber, isAnonymous, password, onSuccess, attachments, allFormData, extractFormAttachmentKeys, anonymousOrgSlug, visibleSections, t]);
+  }, [currentReportNumber, isAnonymous, password, onSuccess, attachments, allFormData, extractFormAttachmentKeys, anonymousOrgSlug, visibleSections, placeAnswerErrors, t]);
 
   // After an anonymous submission: the number and password are the only way
   // back in and nobody can recover them (XPAI-124), so leaving the page waits
