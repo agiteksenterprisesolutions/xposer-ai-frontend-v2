@@ -214,6 +214,17 @@ const RolesSkeleton = () => {
 
 // ─── The selected role, in brief ─────────────────────────────────────────
 
+// A stat still on its way: the rest of the page doesn't wait for it.
+const Pending = () => {
+  const { t } = useTranslation('common');
+  return (
+    <span role="status" className="inline-block align-middle">
+      <Skeleton className="h-4 w-16" />
+      <span className="sr-only">{t('status.loading', { ns: 'common' })}</span>
+    </span>
+  );
+};
+
 const Stat = ({ label, children, to }) => {
   const body = (
     <>
@@ -239,6 +250,8 @@ const RoleSummary = ({
   total,
   people,
   agents,
+  peopleLoading,
+  agentsLoading,
   paths,
   canManage,
   problems,
@@ -279,7 +292,7 @@ const RoleSummary = ({
         <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-3">
           {people !== undefined && (
             <Stat label={t('roles.stat.people')} to={paths.users ? `${paths.users}?role=${encodeURIComponent(role.code)}` : null}>
-              {people === null ? '—' : t('roles.stat.peopleCount', { count: people })}
+              {peopleLoading ? <Pending /> : people === null ? '—' : t('roles.stat.peopleCount', { count: people })}
             </Stat>
           )}
           {agents !== undefined && (
@@ -287,7 +300,7 @@ const RoleSummary = ({
               label={t('roles.stat.agents')}
               to={agents.length && paths.agents ? `${paths.agents}?agent=${encodeURIComponent(agents[0].code)}` : null}
             >
-              {agents.length === 0 ? t('roles.stat.none') : agents.map((a) => a.name).join(t('permJoin.list'))}
+              {agentsLoading ? <Pending /> : agents.length === 0 ? t('roles.stat.none') : agents.map((a) => a.name).join(t('permJoin.list'))}
             </Stat>
           )}
           <Stat label={t('roleEditor.permissions')}>
@@ -635,12 +648,26 @@ const Roles = () => {
     };
   }, [matrixVersion]);
 
+  // The roles list carries each role's active holders (holder_count, XPAI-18),
+  // so one call does. Older backends without it: one users call per role.
+  const holderCounts = useMemo(
+    () =>
+      roles.length > 0 && roles.every((r) => typeof r.holder_count === 'number')
+        ? Object.fromEntries(roles.map((r) => [r.code, r.holder_count]))
+        : null,
+    [roles],
+  );
   useEffect(() => {
     if (!canSeePeople) {
       setPeopleReady(true);
       return undefined;
     }
-    if (!rolesKey) return undefined;
+    if (!rolesKey || loading) return undefined;
+    if (holderCounts) {
+      setPeople(holderCounts);
+      setPeopleReady(true);
+      return undefined;
+    }
     let cancelled = false;
     Promise.all(
       rolesKey.split(',').map((code) =>
@@ -657,7 +684,7 @@ const Roles = () => {
     return () => {
       cancelled = true;
     };
-  }, [rolesKey, canSeePeople]);
+  }, [rolesKey, canSeePeople, holderCounts, loading]);
 
   useEffect(() => {
     if (!canSeeAgents) {
@@ -671,10 +698,11 @@ const Roles = () => {
       .finally(() => setAgentsReady(true));
   }, [canSeeAgents]);
 
-  // The first load shows one skeleton until everything the page draws has
-  // arrived; after that, refreshes update in place.
-  const everythingLoaded =
-    !loading && Boolean(catalog) && (peopleReady || roles.length === 0) && agentsReady && matrix.done;
+  // The first load shows one skeleton until the roles, the catalog and the
+  // visibility matrix have arrived; after that, refreshes update in place.
+  // People and agent counts fill in when they come (the agents list can be
+  // slow), so they never hold up the table (XPAI-18).
+  const everythingLoaded = !loading && Boolean(catalog) && matrix.done;
   const [shown, setShown] = useState(false);
   useEffect(() => {
     if (everythingLoaded) setShown(true);
@@ -915,6 +943,8 @@ const Roles = () => {
           count={countOf(selected.code)}
           total={total}
           people={canSeeHolders(selected.code) ? (selected.code in people ? people[selected.code] : null) : undefined}
+          peopleLoading={!peopleReady}
+          agentsLoading={!agentsReady}
           viewableNames={(selected.viewable_roles || []).map((code) => roles.find((r) => r.code === code)?.name || code)}
           agents={
             canSeeAgents
