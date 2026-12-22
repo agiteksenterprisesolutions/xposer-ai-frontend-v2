@@ -54,6 +54,7 @@ import SsoCallback from './pages/public/SsoCallback';
 import SsoConnections from './pages/admin/SsoConnections';
 import RoutingRules from './pages/admin/RoutingRules';
 import TenantSettings from './pages/admin/TenantSettings';
+import AiRegister from './pages/admin/AiRegister';
 import Posters from './pages/admin/Posters';
 import ChangePassword from './pages/reporter/ChangePassword'
 import SetPassword from './pages/auth/SetPassword'
@@ -230,6 +231,7 @@ function App() {
           <Route path="summarizer" element={gate(ACCESS.agents, <Summarizer />)} />
           <Route path="hierarchy" element={gate(ACCESS.hierarchy, <Hierarchy />)} />
           <Route path="tenant-settings" element={gate(ACCESS.tenantSettings, <TenantSettings />)} />
+          <Route path="ai-register" element={gate(ACCESS.aiRegister, <AiRegister />)} />
           <Route path="entities" element={gate(ACCESS.entities, <Entities />)} />
           <Route path="retention" element={gate(ACCESS.retention, <Retention />)} />
           <Route path="jurisdiction" element={gate(ACCESS.jurisdiction, <Jurisdiction />)} />

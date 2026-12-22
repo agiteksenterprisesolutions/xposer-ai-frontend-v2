@@ -18,6 +18,7 @@
 // A case's entity is fixed by the portal address the reporter used: reporters
 // are never asked, the AI doesn't set it, staff can't change it.
 import api from './axios';
+import { blobDownload } from '../utils/download';
 
 /** The inheritable fields, in form order. */
 export const INHERITABLE_FIELDS = ['default_language', 'currency', 'jurisdiction_pack_code', 'calendar_pack_code', 'retention_years', 'checkin_schedule_months'];
@@ -76,6 +77,23 @@ export const tenantSettingsAPI = {
    * row with its own `switches`, its `pack` (disabled_features, set by the
    * platform) and `effective` ({ feature: { enabled, off_at, off_reason } }).
    */
+  /**
+   * The tenant's AI register (XPAI-144), tenant:manage; 403 otherwise. Built
+   * from the live settings on every call, and every call is audited
+   * (ai_register_exported). `register(lang)` is the JSON for the screen;
+   * `registerFile(format, lang)` a pdf or xlsx as `{ blob, filename }`. Each
+   * carries a SHA-256 of its content, the same across formats and languages.
+   */
+  register: async (lang) =>
+    (await api.get('/tenant-settings/ai-register', { params: { format: 'json', lang }, skipErrorToast: true })).data,
+  registerFile: async (format, lang) => {
+    const response = await api.get('/tenant-settings/ai-register', {
+      params: { format, lang },
+      responseType: 'blob',
+      skipErrorToast: true,
+    });
+    return blobDownload(response, `ai-register-${lang}.${format}`);
+  },
   getAi: async () => (await api.get('/tenant-settings/ai', { skipErrorToast: true })).data,
   /** Organization level; off here is off for every entity. Send only what changes. Returns the grid. */
   setAi: async (features) => (await api.put('/tenant-settings/ai', { features }, { skipErrorToast: true })).data,

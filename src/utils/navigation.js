@@ -30,6 +30,8 @@ import {
   UserRound,
   Archive,
   Gauge,
+  ClipboardList,
+  TrendingUp,
 } from 'lucide-react';
 import { ACCESS, userCan } from './permissions';
 import { SET_PASSWORD_PATH, mustChangePassword } from './passwordPolicy';
@@ -74,6 +76,8 @@ export const STAFF_NAV = [
   { section: 'AI & Automation', name: 'Summarizer', icon: ScrollText, path: 'summarizer', access: ACCESS.agents },
   { section: 'AI & Automation', name: 'Knowledge Base', icon: BookOpen, path: 'agent-kb', access: ACCESS.agents },
   { section: 'AI & Automation', name: 'AI Activity', icon: Activity, path: 'agent-runs', access: ACCESS.agents },
+  // What AI the organization uses, for its records and regulators (XPAI-144).
+  { section: 'AI & Automation', name: 'AI Register', icon: ClipboardList, path: 'ai-register', access: ACCESS.aiRegister },
   // Who works here and what they may do
   { section: 'Organization', name: 'User Management', icon: Users, path: 'users', access: ACCESS.users },
   { section: 'Organization', name: 'Roles & Permissions', icon: ShieldCheck, path: 'roles', access: ACCESS.roles },

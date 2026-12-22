@@ -174,7 +174,8 @@
     "routing-rules": "Routing rules",
     "sso": "Reporter sign-in",
     "retention": "Retention",
-    "operations": "Operations"
+    "operations": "Operations",
+    "ai-register": "AI register"
   },
   "tags": {
     "placeholder": "Type and press Enter",

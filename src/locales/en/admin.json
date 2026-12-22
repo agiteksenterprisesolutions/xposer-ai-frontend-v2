@@ -426,5 +426,28 @@
     "deactivated": "Deactivated",
     "orgPack": "Organization pack",
     "also": "Also: {{names}}"
+  },
+  "aiRegister": {
+    "title": "AI register",
+    "intro": "Which AI features this organization uses and what for, whether each is on and where it's off, the models and providers behind them, human oversight, prohibited uses, and where AI processing runs. Built from the live settings each time it's opened or downloaded; every export is recorded in the audit log.",
+    "refresh": "Refresh",
+    "downloadTitle": "Download",
+    "downloadIntro": "For your records or a regulator. The Arabic files read right to left.",
+    "file": {
+      "pdf": "PDF, {{language}}",
+      "xlsx": "Excel, {{language}}"
+    },
+    "language": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "hash": "Content fingerprint (SHA-256)",
+    "hashHint": "The same set-up gives the same fingerprint in every file and language. Any change to the AI settings changes it.",
+    "copyHash": "Copy the content fingerprint",
+    "hashCopied": "Fingerprint copied.",
+    "copyFailed": "Couldn't copy the fingerprint.",
+    "generatedAt": "Generated {{when}}",
+    "yes": "Yes",
+    "no": "No"
   }
 }

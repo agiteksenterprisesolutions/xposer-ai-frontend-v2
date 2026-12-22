@@ -305,6 +305,8 @@ export const ACCESS = {
   // Portal addresses are tenant-admin only; branding and posters are also
   // open to an entity admin for their own entity (ENTITY_ADMIN.md §3).
   tenantSettings: { all: [PERM.tenantManage] },
+  // The AI register export (XPAI-144).
+  aiRegister: { all: [PERM.tenantManage] },
   routingRules: { all: [PERM.routingManage] },
   ssoConnections: { all: [PERM.ssoManage] },
   portalAddresses: { all: [PERM.portalManage] },

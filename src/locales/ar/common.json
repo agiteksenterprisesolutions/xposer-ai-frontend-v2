@@ -178,7 +178,8 @@
     "routing-rules": "قواعد التوجيه",
     "sso": "تسجيل دخول المُبلِّغين",
     "retention": "الاحتفاظ",
-    "operations": "العمليات"
+    "operations": "العمليات",
+    "ai-register": "سجل الذكاء الاصطناعي"
   },
   "tags": {
     "placeholder": "اكتب ثم اضغط Enter",
