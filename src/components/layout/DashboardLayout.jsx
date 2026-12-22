@@ -1,17 +1,21 @@
 import { useTranslation } from "react-i18next"
-import { Outlet } from "react-router-dom"
+import { Outlet, useParams } from "react-router-dom"
 import Navbar from "./Navbar"
 import RouteAnnouncer from "./RouteAnnouncer"
 import Sidebar from "./Sidebar"
 import AIChatWidget from "./AIChatWidget"
 import PortalFooter from "./PortalFooter"
+import TestModeBanner from "../public/TestModeBanner"
 
 const DashboardLayout = () => {
   const { t } = useTranslation("common");
+  const { orgSlug } = useParams();
   return (
   <div className="min-h-screen flex flex-col bg-canvas text-ink">
     <a href="#main-content" className="skip-link">{t("layout.skipToMain")}</a>
     <Navbar />
+    {/* A reporter who came in through the test link files test cases (XPAI-213). */}
+    {orgSlug && <TestModeBanner orgSlug={orgSlug} />}
     <div className="flex flex-1 min-w-0">
       <Sidebar />
       {/* min-w-0 lets wide children (tables, charts) scroll inside the main

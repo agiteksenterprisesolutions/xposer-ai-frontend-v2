@@ -102,6 +102,15 @@ const AdminDashboard = () => {
   // Every card drills into the page that lists what it counts, pre-filtered to
   // the same slice the number describes.
   const basePath = `/${user?.organization_slug}/staff`;
+  // The counts cover the chosen dates and leave test cases out (XPAI-213), so
+  // the list they open does the same.
+  const reportsLink = (query = {}) => {
+    const params = new URLSearchParams(query);
+    params.set('test', 'false');
+    params.set('start_date', toStartOfDayIso(filters.start_date));
+    params.set('end_date', toEndOfDayIso(filters.end_date));
+    return `${basePath}/reports?${params.toString()}`;
+  };
   const statCards = [
     {
       title: t('admin.cards.total'),
@@ -110,7 +119,7 @@ const AdminDashboard = () => {
       trend: 'up',
       icon: FileText,
       color: 'blue',
-      to: `${basePath}/reports`
+      to: reportsLink()
     },
     {
       title: t('admin.cards.activeUsers'),
@@ -128,7 +137,7 @@ const AdminDashboard = () => {
       trend: 'down',
       icon: AlertTriangle,
       color: 'orange',
-      to: `${basePath}/reports?status=pending`
+      to: reportsLink({ status: 'pending' })
     },
     {
       title: t('admin.cards.anonymous'),
@@ -137,7 +146,7 @@ const AdminDashboard = () => {
       trend: 'up',
       icon: Settings,
       color: 'purple',
-      to: `${basePath}/reports?anonymous=true`
+      to: reportsLink({ anonymous: 'true' })
     }
   ];
 
@@ -180,11 +189,10 @@ const AdminDashboard = () => {
   // All Reports resolve it against its own report-type list.
   const openCategory = useCallback((type) => {
     if (!type?.id && !type?.name) return;
-    const params = new URLSearchParams();
-    if (type.id) params.set('report_type_id', type.id);
-    else params.set('report_type', type.name);
-    navigate(`${basePath}/reports?${params.toString()}`);
-  }, [navigate, basePath]);
+    navigate(reportsLink(type.id ? { report_type_id: type.id } : { report_type: type.name }));
+    // reportsLink changes with the dates, which are in filters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigate, basePath, filters]);
 
   const tourSteps = useMemo(() => {
     const steps = [];

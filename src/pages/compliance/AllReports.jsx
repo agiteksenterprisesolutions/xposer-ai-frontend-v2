@@ -447,7 +447,8 @@ const AllReports = () => {
     if (opsParams.start_date || opsParams.end_date) {
       chips.push({
         key: 'dates',
-        label: t('ops.chip.dates', { from: opsParams.start_date || '…', to: opsParams.end_date || '…' }),
+        // The dashboards send full ISO times; the chip shows the day.
+        label: t('ops.chip.dates', { from: opsParams.start_date?.slice(0, 10) || '…', to: opsParams.end_date?.slice(0, 10) || '…' }),
         clear: () => updateFilters({ start_date: '', end_date: '' }),
       });
     }

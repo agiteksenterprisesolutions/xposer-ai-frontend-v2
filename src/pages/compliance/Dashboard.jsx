@@ -66,7 +66,8 @@ const ComplianceDashboard = () => {
     fetchDashboardData();
   }, []);
 
-  // Each card opens All Reports on the status it counts. Resolved/Closed spans
+  // Each card opens All Reports on the status it counts, without test cases
+  // (the counts leave them out, XPAI-213). Resolved/Closed spans
   // two statuses and the list filters on one, so it lands on Resolved.
   const reportsPath = `/${user?.organization_slug}/staff/reports`;
   const statCards = [
@@ -76,7 +77,7 @@ const ComplianceDashboard = () => {
       icon: FileText,
       color: 'blue',
       description: t('compliance.cards.total.description'),
-      to: reportsPath
+      to: `${reportsPath}?test=false`
     },
     {
       title: t('compliance.cards.pending.title'),
@@ -84,7 +85,7 @@ const ComplianceDashboard = () => {
       icon: ShieldAlert,
       color: 'orange',
       description: t('compliance.cards.pending.description'),
-      to: `${reportsPath}?status=pending`
+      to: `${reportsPath}?status=pending&test=false`
     },
     {
       title: t('compliance.cards.active.title'),
@@ -92,7 +93,7 @@ const ComplianceDashboard = () => {
       icon: Clock,
       color: 'indigo',
       description: t('compliance.cards.active.description'),
-      to: `${reportsPath}?status=in_progress`
+      to: `${reportsPath}?status=in_progress&test=false`
     },
     {
       title: t('compliance.cards.resolved.title'),
@@ -100,7 +101,7 @@ const ComplianceDashboard = () => {
       icon: CheckCircle,
       color: 'green',
       description: t('compliance.cards.resolved.description'),
-      to: `${reportsPath}?status=resolved`
+      to: `${reportsPath}?status=resolved&test=false`
     }
   ];
 

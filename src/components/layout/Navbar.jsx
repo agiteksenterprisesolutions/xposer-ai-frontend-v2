@@ -24,7 +24,7 @@ import XposerLogo from '../brand/XposerLogo';
 import UserAvatar from '../ui/UserAvatar';
 import TourTriggerButton from '../tour/TourTriggerButton';
 import { canSubmitAnonymousReport } from '../../utils/roles';
-import { getHomePath, STAFF_AREA, REPORTER_AREA } from '../../utils/navigation';
+import { getHomePath, STAFF_AREA, REPORTER_AREA, isPortalHome } from '../../utils/navigation';
 
 const DASHBOARD_ROUTE = new RegExp(`/(${STAFF_AREA}|${REPORTER_AREA})(/|$)`);
 
@@ -41,7 +41,7 @@ const Navbar = ({ onMenuClick }) => {
   const orgSlug = user?.organization_slug ?? paramSlug;
   const location = useLocation();
   // The portal home: /, /acme, or an entity's portal /acme/insurance.
-  const isHome = location.pathname === "/" || (orgSlug && (location.pathname === `/${orgSlug}` || location.pathname === `/${orgSlug}/`)) || (orgSlug && entitySlug && location.pathname.replace(/\/$/, '') === `/${orgSlug}/${entitySlug}`);
+  const isHome = isPortalHome(location.pathname, orgSlug, entitySlug);
   const navigate = useNavigate();
   const { t } = useTranslation('common');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

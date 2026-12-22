@@ -117,3 +117,15 @@ export const getHomePath = (user) => {
 
   return null;
 };
+
+/**
+ * The portal home: /, /acme, or an entity's portal /acme/insurance. Its header
+ * is fixed over the hero rather than sticky, so anything placed under the
+ * header there has to leave room for it (Navbar, TestModeBanner).
+ */
+export const isPortalHome = (pathname, orgSlug, entitySlug) => {
+  const path = pathname.replace(/\/$/, '') || '/';
+  if (path === '/') return true;
+  if (!orgSlug) return false;
+  return path === `/${orgSlug}` || Boolean(entitySlug && path === `/${orgSlug}/${entitySlug}`);
+};
