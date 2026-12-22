@@ -134,7 +134,11 @@ const KnowledgeBase = () => {
   const { user } = useAuthStore();
   // agent:read opens this page; uploading, reassigning and deleting documents
   // need agent:manage.
-  const canManage = useCan()(PERM.agentManage);
+  const can = useCan();
+  const canManage = can(PERM.agentManage);
+  // agent:kb_read alone (XPAI-19): the documents in a trimmed shape (no agents,
+  // chunks or staleness), and no agent calls, which would be refused.
+  const agentView = can(PERM.agentRead);
   const isDesktop = useIsDesktop();
   const tourRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -188,7 +192,7 @@ const KnowledgeBase = () => {
   // invents appears as soon as it can consult the knowledge base, and drops
   // out when it can't. New uploads default to every such agent.
   const loadAgents = useCallback(async () => {
-    if (missingOrganization) return;
+    if (missingOrganization || !agentView) return;
     try {
       const data = await agentKbAPI.listRoles();
       const list = Array.isArray(data?.agents)
@@ -203,7 +207,7 @@ const KnowledgeBase = () => {
         setServiceError(agentErrorMessage(error, t('activity.serviceDown')));
       }
     }
-  }, [missingOrganization, t]);
+  }, [missingOrganization, agentView, t]);
 
   useEffect(() => {
     loadAgents();
@@ -693,9 +697,9 @@ const KnowledgeBase = () => {
             <Table.Row hover={false}>
               <Table.Head>{t('kb.columns.document')}</Table.Head>
               <Table.Head>{t('kb.columns.size')}</Table.Head>
-              <Table.Head>{t('run.agents')}</Table.Head>
+              {agentView && <Table.Head>{t('run.agents')}</Table.Head>}
               <Table.Head>{t('kb.columns.status')}</Table.Head>
-              <Table.Head>{t('kb.columns.chunks')}</Table.Head>
+              {agentView && <Table.Head>{t('kb.columns.chunks')}</Table.Head>}
               <Table.Head>{t('kb.columns.uploaded')}</Table.Head>
               <Table.Head className="text-end">{t('kb.columns.actions')}</Table.Head>
             </Table.Row>
@@ -710,14 +714,16 @@ const KnowledgeBase = () => {
                     <Skeleton.Text className="w-56" />
                   </div>,
                   <Skeleton.Text key="s" size="xs" className="w-14" />,
-                  <div key="a" className="px-1.5 py-1">
-                    <Skeleton.Badge className="w-20" />
-                  </div>,
+                  agentView && (
+                    <div key="a" className="px-1.5 py-1">
+                      <Skeleton.Badge className="w-20" />
+                    </div>
+                  ),
                   <Skeleton.Badge key="st" className="w-16" />,
-                  <Skeleton.Text key="c" className="w-6" />,
+                  agentView && <Skeleton.Text key="c" className="w-6" />,
                   <Skeleton.Text key="u" size="xs" className="w-24" />,
                   canManage ? <Skeleton key="x" className="ms-auto h-8 w-10 rounded-lg" /> : <span key="x" />,
-                ]}
+                ].filter(Boolean)}
               />
             ) : documents.length === 0 ? (
               <Table.Empty
@@ -752,6 +758,7 @@ const KnowledgeBase = () => {
                       {formatFileSize(doc.size || 0)}
                     </span>
                   </Table.Cell>
+                  {agentView && (
                   <Table.Cell>
                     <DocumentRolesEditor
                       doc={doc}
@@ -761,6 +768,7 @@ const KnowledgeBase = () => {
                       disabled={Boolean(serviceError) || !canManage}
                     />
                   </Table.Cell>
+                  )}
                   <Table.Cell>
                     <StatusCell
                       document={doc}
@@ -780,6 +788,7 @@ const KnowledgeBase = () => {
                       </Badge>
                     )}
                   </Table.Cell>
+                  {agentView && (
                   <Table.Cell>
                     <div className="flex items-center gap-1.5">
                       <span className="text-sm tabular-nums text-ink">
@@ -798,6 +807,7 @@ const KnowledgeBase = () => {
                       )}
                     </div>
                   </Table.Cell>
+                  )}
                   <Table.Cell>
                     <span className="block whitespace-nowrap text-xs text-ink-muted">
                       {formatUploadedAt(doc.created_at)}

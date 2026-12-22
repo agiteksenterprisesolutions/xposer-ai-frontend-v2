@@ -292,6 +292,9 @@ export const ACCESS = {
   settings: { all: [PERM.organizationRead] },
   agents: { all: [PERM.agentRead] },
   agentsManage: { all: [PERM.agentRead, PERM.agentManage] },
+  // The policy knowledge base, read-only, for someone who may read policy but
+  // not see agents (agent:kb_read, XPAI-19).
+  agentKb: { any: [PERM.agentRead, PERM.agentKbRead] },
   // Non-admins with org_hierarchy:read get the org chart (levels and people),
   // read-only, and nothing else; the rest of the section is admin only.
   // The organization's region and jurisdiction pack: any staff member reads packs.

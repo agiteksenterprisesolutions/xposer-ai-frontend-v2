@@ -76,7 +76,7 @@ export const STAFF_NAV = [
   { section: 'AI & Automation', name: 'AI Agents', icon: Bot, path: 'agents', access: ACCESS.agents },
   { section: 'AI & Automation', name: 'Workflows', icon: GitBranch, path: 'workflows', access: ACCESS.agents },
   { section: 'AI & Automation', name: 'Summarizer', icon: ScrollText, path: 'summarizer', access: ACCESS.agents },
-  { section: 'AI & Automation', name: 'Knowledge Base', icon: BookOpen, path: 'agent-kb', access: ACCESS.agents },
+  { section: 'AI & Automation', name: 'Knowledge Base', icon: BookOpen, path: 'agent-kb', access: ACCESS.agentKb },
   { section: 'AI & Automation', name: 'AI Activity', icon: Activity, path: 'agent-runs', access: ACCESS.agents },
   // What AI the organization uses, for its records and regulators (XPAI-144).
   { section: 'AI & Automation', name: 'AI Register', icon: ClipboardList, path: 'ai-register', access: ACCESS.aiRegister },

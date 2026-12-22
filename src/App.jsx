@@ -246,7 +246,7 @@ function App() {
           {/* v1's fixed orchestration modes, replaced by workflows. The page
               is kept in the codebase but no longer reachable. */}
           <Route path="agent-config" element={<Navigate to="../workflows" replace />} />
-          <Route path="agent-kb" element={gate(ACCESS.agents, <KnowledgeBase />)} />
+          <Route path="agent-kb" element={gate(ACCESS.agentKb, <KnowledgeBase />)} />
           <Route path="agent-runs" element={gate(ACCESS.agents, <AgentActivity />)} />
           <Route path="question-sets" element={gate(ACCESS.questionSets, <QuestionSets />)} />
           <Route path="voice-profile" element={gate(ACCESS.voiceProfile, <VoiceProfile />)} />
