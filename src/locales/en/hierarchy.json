@@ -354,12 +354,14 @@
       "normal": "Usual owner",
       "escalated": "Up the reporting line",
       "senior_route": "Senior route",
-      "triage": "Triage"
+      "triage": "Triage",
+      "retaliation_route": "Retaliation route"
     },
     "dest": {
       "role": "Anyone with the {{role}} role",
       "triage": "Triage, where a person places it",
-      "usualOwner": "The report type's usual owner"
+      "usualOwner": "The report type's usual owner",
+      "waiting": "Nobody yet: waiting in the queue for a person to place it"
     },
     "preview": {
       "tierTo": "Tier → {{tier}}",
@@ -376,7 +378,9 @@
       "howDecided_one": "How this was decided ({{count}} step)",
       "howDecided_other": "How this was decided ({{count}} steps)",
       "nothingChanged": "Nothing was changed on the report.",
-      "notFound": "No report with that number in your organization."
+      "notFound": "No report with that number in your organization.",
+      "hasItNow": "Has it now",
+      "nobodyYet": "Nobody yet"
     },
     "loadError": "Couldn't load the escalation policy",
     "warn": {

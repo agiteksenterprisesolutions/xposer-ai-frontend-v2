@@ -265,6 +265,7 @@ const OUTCOMES = {
   escalated: { variant: 'info' },
   senior_route: { variant: 'purple' },
   triage: { variant: 'warning' },
+  retaliation_route: { variant: 'purple' },
 };
 
 const OutcomeBadge = ({ outcome }) => {
@@ -283,7 +284,28 @@ const OutcomeBadge = ({ outcome }) => {
   return <Badge variant={info.variant}>{info.label}</Badge>;
 };
 
+const personName = (person) => person?.full_name || person?.name || person?.username || null;
+
+/** The placement note, less the reason the card already shows above it. */
+const placementNote = (result) => {
+  const note = result.placement?.note?.trim();
+  const reason = result.reason?.trim();
+  if (!note) return null;
+  return (reason && note.startsWith(reason) ? note.slice(reason.length).trim() : note) || null;
+};
+
+/**
+ * "Goes to": who would actually get the case. `placement` (XPAI-29) is the
+ * answer the assignment step gives, so a case that ends up waiting never reads
+ * "usual owner"; without it, the destination the policy picked.
+ */
 const destinationOf = (result, roleName) => {
+  const placement = result.placement;
+  if (placement?.outcome === 'assigned' && personName(placement.assignee)) {
+    return [personName(placement.assignee), placement.role && roleName(placement.role)].filter(Boolean).join(' · ');
+  }
+  if (placement?.outcome === 'triage') return i18n.t('hierarchy:escalation.dest.triage');
+  if (placement?.outcome === 'unassigned') return i18n.t('hierarchy:escalation.dest.waiting');
   const member = result.escalate_to_member;
   if (member) return [member.name, member.designation].filter(Boolean).join(' · ');
   if (result.escalate_to_role) return i18n.t('hierarchy:escalation.dest.role', { role: roleName(result.escalate_to_role) });
@@ -358,7 +380,18 @@ export const PreviewResult = ({ label, result, roleName, stepsOpen = false, note
               ))}
         </dd>
         <dt className="text-ink-muted">{t('escalation.preview.goesTo')}</dt>
-        <dd className="font-medium text-ink" dir="auto">{destinationOf(result, roleName)}</dd>
+        <dd className="font-medium text-ink" dir="auto">
+          {destinationOf(result, roleName)}
+          {placementNote(result) && <span className="mt-0.5 block text-xs font-normal text-ink-muted">{placementNote(result)}</span>}
+        </dd>
+        {result.placement && (
+          <>
+            <dt className="text-ink-muted">{t('escalation.preview.hasItNow')}</dt>
+            <dd className="text-ink" dir="auto">
+              {personName(result.placement.current_assignee) || t('escalation.preview.nobodyYet')}
+            </dd>
+          </>
+        )}
       </dl>
       {result.skipped_managers?.length > 0 && (
         <div className="mt-3">
