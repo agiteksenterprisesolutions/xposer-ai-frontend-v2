@@ -604,7 +604,14 @@ const Roles = () => {
 
   // Every role, fixed ones included — `reporter` is locked like `admin`, but an
   // admin still needs to see what it grants.
-  const roles = useMemo(() => sortRolesByLevel(allRoles), [allRoles]);
+  // A role just saved, shown as saved until the refreshed list arrives, so its
+  // permission count changes at once rather than seconds later (XPAI-50).
+  const [justSaved, setJustSaved] = useState({});
+  useEffect(() => setJustSaved({}), [allRoles]);
+  const roles = useMemo(
+    () => sortRolesByLevel(allRoles.map((r) => (justSaved[r.code]?.id === r.id ? { ...r, ...justSaved[r.code] } : r))),
+    [allRoles, justSaved],
+  );
   // Only once a ladder is in use (some role has a level): before any level
   // exists there is nothing to place a role on yet.
   // Consecutive roles at the same level, for the grid's level header row.
@@ -1246,6 +1253,7 @@ const Roles = () => {
           onClose={() => setEditing(null)}
           onSaved={(saved) => {
             setSavedWarnings((saved?.warnings || []).map((warning) => ({ ...warning, role: saved.name })));
+            if (saved?.code && saved?.id && Array.isArray(saved.permissions)) setJustSaved((prev) => ({ ...prev, [saved.code]: saved }));
             afterWrite();
             if (saved?.code) setSelectedCode(saved.code);
           }}

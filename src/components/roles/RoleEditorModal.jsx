@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
 import Input from '../ui/Input';
+import Skeleton from '../ui/Skeleton';
 import Alert from '../ui/Alert';
 import Badge from '../ui/Badge';
 import { orgRolesAPI } from '../../api/orgRoles';
@@ -48,7 +49,19 @@ const setKey = (permissions) => [...permissions].sort().join(',');
 /** Which level the role sits at — and so where everyone holding it sits. */
 const LevelField = ({ levels, value, onChange, disabled, missing, currentTitle }) => {
   const { t } = useTranslation('people');
-  if (levels === null) return null;
+  // Hold the field's place while the ladder loads, so it doesn't pop in late (XPAI-50).
+  if (levels === null) {
+    return (
+      <div className="space-y-1.5" aria-busy="true">
+        <p className="text-sm font-medium text-ink-secondary">
+          {t('roleEditor.level.label')}
+          <span className="ms-0.5 text-danger-fg" aria-hidden="true">*</span>
+        </p>
+        <Skeleton className="h-10 w-full rounded-lg" />
+        <span className="sr-only">{t('status.loading', { ns: 'common' })}</span>
+      </div>
+    );
+  }
   if (levels.length === 0) {
     return (
       <p className="rounded-lg bg-subtle px-3 py-2.5 text-xs text-ink-muted">
@@ -60,9 +73,12 @@ const LevelField = ({ levels, value, onChange, disabled, missing, currentTitle }
     <div className="space-y-1.5">
       <label htmlFor="role-level" className="block text-sm font-medium text-ink-secondary">
         {t('roleEditor.level.label')}
+        <span className="ms-0.5 text-danger-fg" aria-hidden="true">*</span>
       </label>
       <select
         id="role-level"
+        required
+        aria-required="true"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
