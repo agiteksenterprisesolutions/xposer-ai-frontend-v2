@@ -7,8 +7,6 @@ import {
   UserPlus,
   Shield,
   FileText,
-  Download,
-  Loader,
   Lock,
   MessageSquare,
   Clock,
@@ -39,6 +37,7 @@ import EscalationPreview from '../../components/reports/EscalationPreview';
 import EscalationRecord, { hasEscalationRecord } from '../../components/reports/EscalationRecord';
 import { staffPath } from '../../utils/navigation';
 import LinkedCasesCard from '../../components/reports/LinkedCasesCard';
+import EvidenceFile from '../../components/reports/EvidenceFile';
 import ExclusionsCard from '../../components/reports/ExclusionsCard';
 import RetaliationCard from '../../components/reports/RetaliationCard';
 import TransferCaseModal from '../../components/reports/TransferCaseModal';
@@ -48,7 +47,7 @@ import OutcomeCard from '../../components/reports/OutcomeCard';
 import { useAuthStore } from '../../store/authStore';
 import { getReportDescription, getReportTitle } from '../../utils/reports';
 import { toast } from 'react-toastify';
-import { formatFileSize, formatRelativeTime, formatDateTime } from "../../utils/formatters";
+import { formatRelativeTime, formatDateTime } from "../../utils/formatters";
 import useSEO from "../../hooks/useSEO";
 import { normalizeListResponse } from '../../utils/pagination';
 import { formatAnswer, orderedAnswers, questionsByName } from '../../utils/reportAnswers';
@@ -211,7 +210,6 @@ const CaseDetail = () => {
   const [transferring, setTransferring] = useState(false); // XPAI-160
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(true);
-  const [downloadingKey, setDownloadingKey] = useState(null);
   const [messageText, setMessageText] = useState("");
   const [isInternal, setIsInternal] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -397,24 +395,6 @@ const CaseDetail = () => {
       return 0;
     });
   })();
-
-  const handleDownloadAttachment = async (file) => {
-    if (!report?.report_number || !file?.key) return;
-    setDownloadingKey(file.key);
-    try {
-      const result = await reportsAPI.getAttachmentDownloadUrl(report.report_number, file.key);
-      if (result?.download_url) {
-        window.open(result.download_url, "_blank", "noopener,noreferrer");
-      } else {
-        toast.error(t("detail.downloadUnavailable"));
-      }
-    } catch (error) {
-      console.error("Failed to download attachment:", error);
-      toast.error(t("detail.downloadFailed"));
-    } finally {
-      setDownloadingKey(null);
-    }
-  };
 
   const handleSendMessage = async () => {
     if (!messageText.trim()) return;
@@ -726,40 +706,9 @@ const CaseDetail = () => {
                 />
               )}
               {report.attachments && report.attachments.length > 0 ? (
-                <ul className="grid gap-2 sm:grid-cols-2">
+                <ul className="space-y-2">
                   {report.attachments.map((file, idx) => (
-                    <li
-                      key={file.key || idx}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-line-subtle px-3 py-2.5"
-                    >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <div className="p-2 bg-active rounded shrink-0">
-                          <FileText className="h-4 w-4 text-ink-muted" />
-                        </div>
-                        <div className="flex min-w-0 flex-col">
-                          <span className="truncate text-sm font-medium text-ink-secondary" title={file.filename} dir="auto">
-                            {file.filename || t("detail.unnamedFile")}
-                          </span>
-                          <span className="text-xs text-ink-muted">
-                            {formatFileSize(file.size || 0)}
-                            {file.uploaded_at && ` · ${t("detail.uploaded", { when: formatRelativeTime(file.uploaded_at) })}`}
-                          </span>
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="small"
-                        onClick={() => handleDownloadAttachment(file)}
-                        disabled={downloadingKey === file.key}
-                        aria-label={t("detail.download", { name: file.filename || t("detail.file") })}
-                      >
-                        {downloadingKey === file.key ? (
-                          <Loader className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Download className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </li>
+                    <EvidenceFile key={file.key || idx} file={file} reportNumber={report.report_number} />
                   ))}
                 </ul>
               ) : (

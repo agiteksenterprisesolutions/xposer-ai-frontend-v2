@@ -206,9 +206,14 @@ export const reportsAPI = {
    * @param {string} objectKey - The S3 key from the attachment metadata
    * @param {string|null} password
    */
-  getAttachmentDownloadUrl: async (reportNumber, objectKey, password = null, organizationSlug = null) => {
+  /**
+   * A short-lived link to one attachment. `purpose` (XPAI-163): 'view' opens
+   * it in the browser, 'download' saves it; the custody log records which.
+   */
+  getAttachmentDownloadUrl: async (reportNumber, objectKey, password = null, organizationSlug = null, { purpose = 'download' } = {}) => {
     const params = new URLSearchParams();
     if (organizationSlug) params.append('organization_slug', organizationSlug);
+    if (purpose) params.append('purpose', purpose);
     const query = params.toString() ? `?${params.toString()}` : '';
     // Encode the key to safely include slashes in the URL path
     const encodedKey = encodeURIComponent(objectKey);
@@ -217,6 +222,22 @@ export const reportsAPI = {
       withReportPassword(password)
     );
     return response.data;
+  },
+
+  /**
+   * Evidence locker (XPAI-163), staff who can open the case; 404 otherwise.
+   * verify re-hashes the stored file: { result: match | mismatch |
+   * no_hash_recorded, … }. custody lists every upload, view, download,
+   * delete and verify, oldest first; a reporter shows only as "reporter".
+   */
+  verifyAttachment: async (reportNumber, objectKey) => {
+    const response = await api.post(`/reports/${reportNumber}/attachments/${encodeURIComponent(objectKey)}/verify`, undefined, { skipErrorToast: true });
+    return response.data;
+  },
+  getAttachmentCustody: async (reportNumber, objectKey) => {
+    const response = await api.get(`/reports/${reportNumber}/attachments/${encodeURIComponent(objectKey)}/custody`, { skipErrorToast: true });
+    const data = response.data;
+    return Array.isArray(data) ? data : data?.entries || data?.events || data?.items || [];
   },
 
   /**

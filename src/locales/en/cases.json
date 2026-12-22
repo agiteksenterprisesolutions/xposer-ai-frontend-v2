@@ -1139,5 +1139,42 @@
       "people_only": "Only people can do this, not AI agents."
     },
     "editAria": "Edit the outcome"
+  },
+  "evidence": {
+    "locker": "Integrity and custody",
+    "view": "View {{name}}",
+    "fingerprint": "SHA-256 fingerprint (stored file)",
+    "fingerprintOriginal": "SHA-256 fingerprint (as received)",
+    "originalHint": "The stored file had hidden details such as location or author removed, so its fingerprint differs from the file as received.",
+    "noFingerprint": "No fingerprint was recorded for this file. It was uploaded before fingerprints were taken.",
+    "copyHash": "Copy the {{label}}",
+    "copied": "Fingerprint copied.",
+    "copyFailed": "Couldn't copy the fingerprint.",
+    "verify": "Verify integrity",
+    "result": {
+      "match": "The stored file matches its fingerprint. Checked {{when}}.",
+      "mismatch": "The stored file does not match its fingerprint. It may have been changed. This is recorded in the audit log.",
+      "no_hash_recorded": "No fingerprint was recorded for this file, so it can't be checked.",
+      "unknown": "The check finished, but its result wasn't recognised."
+    },
+    "custody": "Custody log",
+    "custodyCaption": "Custody log for {{name}}",
+    "custodyEmpty": "Nothing recorded yet.",
+    "col": {
+      "when": "When",
+      "action": "Action",
+      "who": "Who"
+    },
+    "action": {
+      "upload": "Uploaded",
+      "view": "Viewed",
+      "download": "Downloaded",
+      "delete": "Deleted",
+      "verify": "Integrity checked",
+      "mismatch": "no match"
+    },
+    "reporter": "Reporter",
+    "agent": "AI agent",
+    "unknownActor": "Unknown"
   }
 }
