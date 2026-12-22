@@ -5,13 +5,18 @@
 // an HR request. They're configured per jurisdiction pack (XPAI-65).
 //
 // Where they come from, first match wins:
-//   1. `deflection_exits` on the public organization record (by slug), so an
-//      anonymous reporter gets them too;
-//   2. the organization's jurisdiction pack, which only staff may read;
-//   3. two generic exits, so the screen still does its job before a pack is set.
+//   1. `deflection_exits` on the public portal page of the address this tab
+//      came in through (XPAI-100): the pack in force for that entity, or the
+//      tenant's when the entity has none. Public, so anonymous reporters get
+//      them too;
+//   2. `deflection_exits` on the public organization record (by slug);
+//   3. the organization's jurisdiction pack, which only staff may read;
+//   4. two generic exits, so the screen still does its job before a pack is set.
 import { useEffect, useState } from 'react';
 import { jurisdictionAPI, organizationAPI } from '../api/jurisdiction';
+import { portalAPI } from '../api/portal';
 import { useAuthStore } from '../store/authStore';
+import { usePortalStore } from '../store/portalStore';
 import { isStaffUser } from '../utils/roles';
 
 export const DEFAULT_DEFLECTION_EXITS = [
@@ -42,6 +47,8 @@ const usable = (exits) => (Array.isArray(exits) && exits.length ? exits : null);
 
 export function useDeflectionExits(organizationSlug) {
   const user = useAuthStore((s) => s.user);
+  const portalTenant = usePortalStore((s) => s.tenant);
+  const portalEntity = usePortalStore((s) => s.entity);
   const [state, setState] = useState({ loading: true, exits: DEFAULT_DEFLECTION_EXITS, source: 'default' });
 
   useEffect(() => {
@@ -49,6 +56,17 @@ export function useDeflectionExits(organizationSlug) {
     const slug = organizationSlug || user?.organization_slug;
 
     (async () => {
+      if (slug) {
+        // The entity only when this tab came in through that tenant's entity address.
+        const entity = portalTenant === slug ? portalEntity : null;
+        try {
+          const portal = await portalAPI.getPublicPortal(slug, entity);
+          const fromPortal = usable(portal?.deflection_exits);
+          if (fromPortal) return { exits: fromPortal, source: 'portal' };
+        } catch {
+          /* an address that's switched off: try the other sources */
+        }
+      }
       let organization = null;
       if (slug) {
         try {
@@ -78,7 +96,7 @@ export function useDeflectionExits(organizationSlug) {
     return () => {
       cancelled = true;
     };
-  }, [organizationSlug, user]);
+  }, [organizationSlug, user, portalTenant, portalEntity]);
 
   return state;
 }
