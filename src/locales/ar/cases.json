@@ -785,7 +785,8 @@
       "already_flagged": "هذه الحالة موسومة بالفعل.",
       "not_flagged": "هذه الحالة غير موسومة.",
       "people_only": "لا يمكن تنفيذ ذلك إلا من قِبل شخص."
-    }
+    },
+    "flaggedOnLabel": "تاريخ الإشارة"
   },
   "transfer": {
     "button": "نقل",

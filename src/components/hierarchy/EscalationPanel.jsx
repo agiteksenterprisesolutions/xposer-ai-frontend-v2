@@ -946,11 +946,12 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
           )}
           <div className="flex flex-col gap-3 rounded-2xl bg-ink px-4 py-3 text-canvas shadow-xl sm:flex-row sm:items-center sm:ps-5">
             <p className="min-w-0 flex-1 text-sm">
-              {missingRef || missingRetRef
-                ? (missingRef ? route : retRoute).target === 'role'
-                  ? t('escalation.bar.chooseRole')
-                  : t('escalation.bar.chooseLevel')
-                : t('escalation.bar.unsaved')}
+              {/* Name the route that is missing its pick (XPAI-129). */}
+              {missingRef
+                ? t(route.target === 'role' ? 'escalation.bar.chooseRole' : 'escalation.bar.chooseLevel')
+                : missingRetRef
+                  ? t(retRoute.target === 'role' ? 'escalation.bar.retChooseRole' : 'escalation.bar.retChooseLevel')
+                  : t('escalation.bar.unsaved')}
             </p>
             <div className="flex shrink-0 gap-2">
               <button

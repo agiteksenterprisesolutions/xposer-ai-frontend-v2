@@ -452,6 +452,8 @@
     "bar": {
       "chooseRole": "Choose a role for senior cases before saving.",
       "chooseLevel": "Choose a level for senior cases before saving.",
+      "retChooseRole": "Choose a role for retaliation concerns before saving.",
+      "retChooseLevel": "Choose a level for retaliation concerns before saving.",
       "unsaved": "Unsaved changes to the escalation policy.",
       "discard": "Discard"
     },

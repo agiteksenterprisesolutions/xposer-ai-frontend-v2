@@ -93,6 +93,10 @@ const RetaliationCard = ({ report, canChange, onChanged, onLeft }) => {
   const by = r?.flagged_by && typeof r.flagged_by === 'object' ? r.flagged_by.name : null;
   const when = r?.flagged_at ? formatWhen(r.flagged_at, { time: false }) : null;
   const sources = Array.isArray(r?.sources) ? r.sources : [];
+  // A staff flag names who raised it (flagged_by.name, XPAI-129), so the name
+  // shows once, in "Flagged by", and the line below carries only the date.
+  const sourceText = (s) => ((s === 'staff' || s === 'manual') && by ? by : t(`retaliation.sources.${s}`, { defaultValue: s }));
+  const nameShown = Boolean(by) && sources.some((s) => s === 'staff' || s === 'manual');
 
   return (
     <Card>
@@ -118,7 +122,7 @@ const RetaliationCard = ({ report, canChange, onChanged, onLeft }) => {
               <>
                 <dt className="text-ink-muted">{t('retaliation.source')}</dt>
                 <dd className="text-ink-secondary">
-                  {sources.map((s) => t(`retaliation.sources.${s}`, { defaultValue: s })).join(t('records.listSeparator'))}
+                  <bdi>{[...new Set(sources.map(sourceText))].join(t('records.listSeparator'))}</bdi>
                 </dd>
               </>
             )}
@@ -128,11 +132,13 @@ const RetaliationCard = ({ report, canChange, onChanged, onLeft }) => {
                 <dd className="text-ink-secondary">{t(`retaliation.answer.${answer}`)}</dd>
               </>
             )}
-            {flagged && (by || when) && (
+            {flagged && (nameShown ? when : by || when) && (
               <>
-                <dt className="text-ink-muted">{t('retaliation.flaggedLabel')}</dt>
+                <dt className="text-ink-muted">{t(nameShown ? 'retaliation.flaggedOnLabel' : 'retaliation.flaggedLabel')}</dt>
                 <dd className="text-ink-secondary">
-                  {by && when ? t('records.byOn', { name: by, date: when }) : by ? t('records.by', { name: by }) : when}
+                  {nameShown
+                    ? when
+                    : by && when ? t('records.byOn', { name: by, date: when }) : by ? t('records.by', { name: by }) : when}
                 </dd>
               </>
             )}

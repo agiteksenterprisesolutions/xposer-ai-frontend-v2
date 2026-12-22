@@ -717,7 +717,8 @@
       "already_flagged": "This case is already flagged.",
       "not_flagged": "This case isn't flagged.",
       "people_only": "Only a person can do this."
-    }
+    },
+    "flaggedOnLabel": "Flagged on"
   },
   "transfer": {
     "button": "Transfer",
