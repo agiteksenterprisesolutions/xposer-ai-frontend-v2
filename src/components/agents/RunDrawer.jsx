@@ -231,6 +231,10 @@ export const RunStatusBadge = ({ status }) => {
 // before the first stage. `executor_type`, `visit` and the times are absent
 // on runs recorded before 02-Dec-2026.
 const entryName = (e) => (e.stage === 'summary' ? tr('run.stage.summary') : e.stage || '—');
+// The summarizer runs once before the workflow (XPAI-42): it is listed first
+// but isn't one of the workflow's stages, so it isn't counted as one.
+const isSummaryEntry = (e) => e?.stage === 'summary';
+const stageCount = (log) => log.filter((e) => !isSummaryEntry(e)).length;
 const entryWhen = (e) => e.finished_at || e.started_at || null;
 const entryDecision = (e) => (typeof e.decision === 'string' && e.decision ? e.decision : null);
 const isHumanEntry = (e) => e.executor_type === 'human' || (!e.agent && Boolean(e.awaiting_role));
@@ -310,7 +314,7 @@ const StopNote = ({ status, log, roleName, maxVisits }) => {
   }[status];
   if (!tone) return null;
   let text;
-  if (status === 'completed') text = t('run.stop.completed', { count: log.length });
+  if (status === 'completed') text = t('run.stop.completed', { count: stageCount(log) });
   else if (status === 'awaiting_human') {
     const role = isHumanEntry(lastEntry) && lastEntry.awaiting_role ? roleName(lastEntry.awaiting_role) : null;
     text = role ? t('run.stop.awaitingRole', { stage, role }) : t('run.stop.awaiting', { stage });
@@ -510,7 +514,7 @@ const RunDrawer = ({ run, casePath, onClose }) => {
             >
               {t(`run.tabs.${value}`)}
               {value === 'policies' && documents.length > 0 && ` (${documents.length})`}
-              {value === 'stages' && ` (${log.length})`}
+              {value === 'stages' && ` (${stageCount(log)})`}
             </button>
           ))}
         </div>

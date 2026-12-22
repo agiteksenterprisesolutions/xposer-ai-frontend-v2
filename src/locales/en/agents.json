@@ -412,7 +412,7 @@
       "visit": "visit {{n}}",
       "stoppedHere": "Stopped here",
       "workflow": "Workflow: {{name}} (version {{version}})",
-      "summary": "Summary"
+      "summary": "Evidence summary (before the workflow)"
     },
     "stop": {
       "completed_one": "Finished after 1 stage.",

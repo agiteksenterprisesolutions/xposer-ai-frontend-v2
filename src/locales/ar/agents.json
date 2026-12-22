@@ -500,7 +500,7 @@
       "visit": "المرة {{n}}",
       "stoppedHere": "توقف هنا",
       "workflow": "سير العمل: {{name}} (الإصدار {{version}})",
-      "summary": "الملخّص"
+      "summary": "ملخص الأدلة (قبل سير العمل)"
     },
     "stop": {
       "completed_zero": "انتهى دون أي مرحلة.",
