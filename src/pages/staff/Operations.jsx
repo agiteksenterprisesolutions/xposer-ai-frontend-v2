@@ -257,9 +257,31 @@ const TONE = {
 };
 
 /**
+ * A count the backend hides because it's small enough to point at someone
+ * (XPAI-178): `count: null` with `suppressed: true`. Zero is never hidden.
+ */
+const isHidden = (item) => Boolean(item) && (item.count === null || item.count === undefined) && item.suppressed !== false;
+
+/** "<5" on screen, "fewer than 5" to a screen reader. */
+const HiddenCount = ({ below }) => {
+  const { t } = useTranslation('cases');
+  const n = Number(below) || 5;
+  return (
+    <span title={t('ops.fewerThan', { count: n })}>
+      <span aria-hidden="true">
+        <bdi>{`<${n}`}</bdi>
+      </span>
+      <span className="sr-only">{t('ops.fewerThan', { count: n })}</span>
+    </span>
+  );
+};
+
+/**
  * Outcomes of investigations (XPAI-166): totals over every case the viewer
  * can open (not only open ones, and not filtered above); test cases never
  * count. GET /reports/stats/outcomes has no per-group lists, so no links.
+ * Small counts, and any total that would give one away, come back hidden
+ * (XPAI-178) and read "fewer than N" (`suppressed_below`).
  */
 const OutcomesSection = ({ labelOf }) => {
   const { t } = useTranslation('cases');
@@ -270,33 +292,48 @@ const OutcomesSection = ({ labelOf }) => {
   }, []);
   if (failed) return null;
   const noLinks = () => '';
+  const below = stats?.suppressed_below ?? null;
+  const fewer = t('ops.fewerThan', { count: Number(below) || 5 });
   return (
     <section aria-labelledby="ops-outcomes" className="space-y-4">
       <div>
         <h2 id="ops-outcomes" className="text-lg font-semibold text-ink">{t('ops.outcomes.title')}</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          {stats ? t('ops.outcomes.intro', { with: stats.cases_with_outcome, total: stats.total_cases }) : t('ops.outcomes.loading')}
+          {!stats
+            ? t('ops.outcomes.loading')
+            : stats.total_cases === null || stats.cases_with_outcome === null
+              ? t('ops.outcomes.introHidden')
+              : t('ops.outcomes.intro', { with: stats.cases_with_outcome, total: stats.total_cases })}
+          {below && <> {t('ops.outcomes.suppressedNote', { count: Number(below) })}</>}
         </p>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <GroupCard title={t('ops.outcomes.byOutcome')} loading={!stats}>
-          <BarList items={stats?.by_outcome} field="outcome" labelOf={labelOf} hrefFor={noLinks} />
+          <BarList items={stats?.by_outcome} suppressedBelow={below} field="outcome" labelOf={labelOf} hrefFor={noLinks} />
         </GroupCard>
         <GroupCard title={t('ops.outcomes.byRootCause')} loading={!stats}>
-          <BarList items={stats?.by_root_cause} field="root_cause" labelOf={labelOf} hrefFor={noLinks} />
+          <BarList items={stats?.by_root_cause} suppressedBelow={below} field="root_cause" labelOf={labelOf} hrefFor={noLinks} />
         </GroupCard>
-        <GroupCard title={t('ops.outcomes.actionsByType', { count: stats?.total_actions ?? 0 })} loading={!stats}>
-          <BarList items={stats?.actions_by_type} field="action_type" labelOf={labelOf} hrefFor={noLinks} />
+        <GroupCard
+          title={
+            stats && stats.total_actions === null
+              ? t('ops.outcomes.actionsByTypeHidden', { fewer })
+              : t('ops.outcomes.actionsByType', { count: stats?.total_actions ?? 0 })
+          }
+          loading={!stats}
+        >
+          <BarList items={stats?.actions_by_type} suppressedBelow={below} field="action_type" labelOf={labelOf} hrefFor={noLinks} />
         </GroupCard>
         <GroupCard title={t('ops.outcomes.actionsByStatus')} loading={!stats}>
-          <BarList items={stats?.actions_by_status} field="action_status" labelOf={labelOf} hrefFor={noLinks} />
+          <BarList items={stats?.actions_by_status} suppressedBelow={below} field="action_status" labelOf={labelOf} hrefFor={noLinks} />
         </GroupCard>
         <GroupCard title={t('ops.outcomes.feedback')} loading={!stats}>
           <BarList
             items={stats ? [
-              { key: 'sent', label: t('ops.outcomes.feedbackSent'), count: stats.feedback?.sent ?? 0 },
-              { key: 'unreachable', label: t('ops.outcomes.feedbackUnreachable'), count: stats.feedback?.unreachable ?? 0 },
+              { key: 'sent', label: t('ops.outcomes.feedbackSent'), count: stats.feedback ? stats.feedback.sent : 0 },
+              { key: 'unreachable', label: t('ops.outcomes.feedbackUnreachable'), count: stats.feedback ? stats.feedback.unreachable : 0 },
             ] : null}
+            suppressedBelow={below}
             field="feedback"
             labelOf={(_, item) => item.label}
             hrefFor={noLinks}
@@ -352,10 +389,10 @@ const GroupCard = ({ title, loading, children }) => (
 );
 
 /** Horizontal bars, one link per value, label and count written out. */
-const BarList = ({ items, field, labelOf, hrefFor, barClass = () => 'bg-accent', hideZero = false, limit = null }) => {
+const BarList = ({ items, field, labelOf, hrefFor, barClass = () => 'bg-accent', hideZero = false, limit = null, suppressedBelow = null }) => {
   const { t } = useTranslation('cases');
   const [expanded, setExpanded] = useState(false);
-  const rows = (items || []).filter((i) => !hideZero || i.count > 0);
+  const rows = (items || []).filter((i) => !hideZero || i.count > 0 || isHidden(i));
   if (!rows.length) return <p className="text-sm text-ink-muted">{t('ops.none')}</p>;
   const max = Math.max(1, ...rows.map((i) => i.count));
   // Long lists (categories, entities) show the largest first, the rest on request.
@@ -378,7 +415,13 @@ const BarList = ({ items, field, labelOf, hrefFor, barClass = () => 'bg-accent',
                 />
               )}
             </span>
-            <span className={`w-10 shrink-0 text-end text-sm font-semibold tabular-nums ${item.count ? 'text-ink' : 'text-ink-subtle'}`}>{item.count}</span>
+            {isHidden(item) ? (
+              <span className="w-10 shrink-0 text-end text-sm font-semibold tabular-nums text-ink-muted">
+                <HiddenCount below={suppressedBelow} />
+              </span>
+            ) : (
+              <span className={`w-10 shrink-0 text-end text-sm font-semibold tabular-nums ${item.count ? 'text-ink' : 'text-ink-subtle'}`}>{item.count}</span>
+            )}
           </>
         );
         return (

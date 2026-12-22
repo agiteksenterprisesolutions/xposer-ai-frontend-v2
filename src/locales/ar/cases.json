@@ -1155,8 +1155,22 @@
       "actionsByStatus": "الإجراءات حسب الحالة",
       "feedback": "الردود على المبلّغين",
       "feedbackSent": "أُرسل الرد",
-      "feedbackUnreachable": "تعذّر الوصول إلى المبلّغ"
-    }
+      "feedbackUnreachable": "تعذّر الوصول إلى المبلّغ",
+      "actionsByTypeHidden": "الإجراءات حسب النوع (الإجمالي: {{fewer}})",
+      "introHidden": "نتائج البلاغات التي يمكنك فتحها. تشمل جميع البلاغات وليس المفتوحة فقط، ولا تنطبق عليها عوامل التصفية أعلاه. تُستبعد بلاغات الاختبار.",
+      "suppressedNote_zero": "تظهر الأعداد الأقل من {{count}} بالشكل «<{{count}}» حتى لا تكشف مجموعة صغيرة عن شخص بعينه.",
+      "suppressedNote_one": "تظهر الأعداد الأقل من {{count}} بالشكل «<{{count}}» حتى لا تكشف مجموعة صغيرة عن شخص بعينه.",
+      "suppressedNote_two": "تظهر الأعداد الأقل من {{count}} بالشكل «<{{count}}» حتى لا تكشف مجموعة صغيرة عن شخص بعينه.",
+      "suppressedNote_few": "تظهر الأعداد الأقل من {{count}} بالشكل «<{{count}}» حتى لا تكشف مجموعة صغيرة عن شخص بعينه.",
+      "suppressedNote_many": "تظهر الأعداد الأقل من {{count}} بالشكل «<{{count}}» حتى لا تكشف مجموعة صغيرة عن شخص بعينه.",
+      "suppressedNote_other": "تظهر الأعداد الأقل من {{count}} بالشكل «<{{count}}» حتى لا تكشف مجموعة صغيرة عن شخص بعينه."
+    },
+    "fewerThan_zero": "أقل من {{count}}",
+    "fewerThan_one": "أقل من {{count}}",
+    "fewerThan_two": "أقل من {{count}}",
+    "fewerThan_few": "أقل من {{count}}",
+    "fewerThan_many": "أقل من {{count}}",
+    "fewerThan_other": "أقل من {{count}}"
   },
   "outcome": {
     "title": "النتائج والقرار",

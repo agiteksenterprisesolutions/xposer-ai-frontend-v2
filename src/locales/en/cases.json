@@ -1019,8 +1019,14 @@
       "actionsByStatus": "Actions by status",
       "feedback": "Feedback to reporters",
       "feedbackSent": "Feedback sent",
-      "feedbackUnreachable": "Reporter unreachable"
-    }
+      "feedbackUnreachable": "Reporter unreachable",
+      "actionsByTypeHidden": "Actions by type (total: {{fewer}})",
+      "introHidden": "Outcomes of the cases you can open. Covers all cases, not only open ones; the filters above don't apply. Test cases are left out.",
+      "suppressedNote_one": "Counts below {{count}} show as “<{{count}}” so a small group can't point at someone.",
+      "suppressedNote_other": "Counts below {{count}} show as “<{{count}}” so a small group can't point at someone."
+    },
+    "fewerThan_one": "fewer than {{count}}",
+    "fewerThan_other": "fewer than {{count}}"
   },
   "outcome": {
     "title": "Findings and outcome",
