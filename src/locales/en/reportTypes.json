@@ -106,7 +106,9 @@
       "updated": "updated",
       "ownerHint": "Owner columns must name one of your roles, by code or name. Change the file, or create the role first.",
       "openRoles": "Open Roles & Permissions →",
-      "unknownOwnerAsk": "Owner columns must name one of your roles, by code or name. Change the file to use an existing role, or ask an admin to create the role first."
+      "unknownOwnerAsk": "Owner columns must name one of your roles, by code or name. Change the file to use an existing role, or ask an admin to create the role first.",
+      "updatedVersion": "updated, now version {{version}}",
+      "unchanged": "unchanged (already matches the file)"
     }
   },
   "create": {

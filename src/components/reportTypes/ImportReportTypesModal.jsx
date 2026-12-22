@@ -103,7 +103,7 @@ const ImportReportTypesModal = ({ initialFile = null, onClose, onImported, roles
               <p className="mt-3 text-base font-semibold text-ink">{t('list.import.done')}</p>
               {done.message && <p className="mx-auto mt-1 max-w-md text-sm text-ink-secondary">{done.message}</p>}
             </div>
-            {[...done.created, ...done.updated].length > 0 && (
+            {[...done.created, ...done.updated, ...(done.unchanged || [])].length > 0 && (
               <ul className="space-y-1 text-sm text-ink-secondary">
                 {done.created.map((item, index) => (
                   <li key={`c${index}`} className="flex items-center gap-2">
@@ -116,7 +116,16 @@ const ImportReportTypesModal = ({ initialFile = null, onClose, onImported, roles
                   <li key={`u${index}`} className="flex items-center gap-2">
                     <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" />
                     <span dir="auto">{nameOf(item)}</span>
-                    <span className="text-xs text-ink-subtle">{t('list.import.updated')}</span>
+                    <span className="text-xs text-ink-subtle">
+                      {item?.version != null ? t('list.import.updatedVersion', { version: item.version }) : t('list.import.updated')}
+                    </span>
+                  </li>
+                ))}
+                {(done.unchanged || []).map((item, index) => (
+                  <li key={`n${index}`} className="flex items-center gap-2">
+                    <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" />
+                    <span dir="auto">{nameOf(item)}</span>
+                    <span className="text-xs text-ink-subtle">{t('list.import.unchanged')}</span>
                   </li>
                 ))}
               </ul>

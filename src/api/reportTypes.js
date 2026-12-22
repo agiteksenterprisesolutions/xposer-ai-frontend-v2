@@ -27,7 +27,7 @@ const flattenProblems = (problems) =>
 const normalizeImportResult = (data) => {
   const detail = data?.detail ?? data ?? {};
   if (typeof detail === 'string') {
-    return { message: detail, imported: 0, problems: [], warnings: [], created: [], updated: [] };
+    return { message: detail, imported: 0, problems: [], warnings: [], created: [], updated: [], unchanged: [] };
   }
   const list = (value) => (Array.isArray(value) ? value : []);
   return {
@@ -39,7 +39,10 @@ const normalizeImportResult = (data) => {
     // e.g. header.unknown_column. These never stop an import.
     warnings: flattenProblems(list(detail.warnings)),
     created: list(detail.created),
+    // `updated` items carry the new `version`; `unchanged` are types the
+    // file matched exactly, so nothing was written (XPAI-94).
     updated: list(detail.updated),
+    unchanged: list(detail.unchanged),
     // A dry run's counts.
     willCreate: detail.will_create ?? null,
     willUpdate: detail.will_update ?? null,
