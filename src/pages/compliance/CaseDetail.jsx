@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Card from "../../components/ui/Card";
 import RequestInfoModal from "../../components/reports/RequestInfoModal";
+import InterviewsCard from "../../components/interviews/InterviewsCard";
 import Skeleton from '../../components/ui/Skeleton';
 import Button from "../../components/ui/Button";
 import Badge, { StatusBadge, PriorityBadge } from "../../components/ui/Badge";
@@ -786,6 +787,15 @@ const CaseDetail = () => {
             <TasksCard
               report={report}
               users={users}
+              canManage={can(PERM.reportManage)}
+              onChanged={() => setHistoryBump((n) => n + 1)}
+            />
+          )}
+
+          {/* Interview records (XPAI-165): investigation material, staff only. */}
+          {canInvestigate && can(PERM.messageReadInternal) && (
+            <InterviewsCard
+              report={report}
               canManage={can(PERM.reportManage)}
               onChanged={() => setHistoryBump((n) => n + 1)}
             />

@@ -8,6 +8,7 @@
 // that page needs. The reporter portal stays at /:orgSlug/reporter.
 import {
   KeyRound,
+  MessagesSquare,
   History,
   HeartHandshake,
   MessageSquareText,
@@ -99,6 +100,8 @@ export const STAFF_NAV = [
   { section: 'Organization', name: 'Organization Defaults', icon: SlidersHorizontal, path: 'tenant-settings', access: ACCESS.tenantSettings },
   // Messages to reporters (XPAI-211).
   { section: 'Organization', name: 'Reporter Messages', icon: MessageSquareText, path: 'message-templates', access: ACCESS.messageTemplates },
+  // Interview templates (XPAI-165).
+  { section: 'Organization', name: 'Interview Templates', icon: MessagesSquare, path: 'interview-templates', access: ACCESS.tenantSettings },
   { section: 'Organization', name: 'Legal Entities', icon: Building, path: 'entities', access: ACCESS.entities },
   { section: 'Organization', name: 'Jurisdiction', icon: Landmark, path: 'jurisdiction', access: ACCESS.jurisdiction },
   // The reporter portal: its addresses and look, and printable QR posters.

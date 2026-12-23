@@ -598,7 +598,15 @@
     "reassignedRoleQueue": "{{from}} left the {{role}} role; the case is waiting in the queue",
     "hrConcern_one": "An HR check {{count}} month after closing raised a concern",
     "hrConcern_other": "An HR check {{count}} months after closing raised a concern",
-    "hrConcernNoMonths": "An HR check raised a concern"
+    "hrConcernNoMonths": "An HR check raised a concern",
+    "interviewRecorded": "Interview of {{date}} recorded",
+    "interviewRecordedNoDate": "Interview recorded",
+    "interviewFinalised": "Interview of {{date}} finalised",
+    "interviewFinalisedNoDate": "Interview finalised",
+    "interviewAddendum": "Addendum added to the interview of {{date}}",
+    "interviewAddendumNoDate": "Addendum added to an interview",
+    "interviewDeleted": "Draft interview of {{date}} deleted",
+    "interviewDeletedNoDate": "Draft interview deleted"
   },
   "testCase": {
     "badge": "TEST",
@@ -1319,6 +1327,109 @@
       "case_closed": "This case is closed, so the reporter can't be asked for more.",
       "disposed": "This case has been disposed of.",
       "message_failed": "The message couldn't be sent. Try again in a moment."
+    }
+  },
+  "interviews": {
+    "title": "Interviews",
+    "description": "Interview records for this investigation. Staff only: the reporter never sees them. A finalised record can't change; corrections are added as addenda.",
+    "new": "New interview",
+    "none": "No interviews recorded.",
+    "someone": "someone",
+    "col": {
+      "date": "Date",
+      "template": "Template",
+      "interviewee": "Interviewee",
+      "status": "Status"
+    },
+    "status": {
+      "draft": "Draft",
+      "final": "Final"
+    },
+    "lang": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "parts": {
+      "interviewer": "Interviewer",
+      "interviewee": "Interviewee",
+      "witness": "Witness",
+      "representative": "Representative",
+      "interpreter": "Interpreter",
+      "note_taker": "Note taker"
+    },
+    "form": {
+      "newTitle": "New interview",
+      "editTitle": "Edit draft interview",
+      "intro": "Record who was there, when and where, and what was said. Save it as a draft; finalise it when the record is complete.",
+      "template": "Template",
+      "templateHint": "The interview keeps its own copy, so later changes to the template don't affect it.",
+      "heldAt": "Date and time",
+      "heldAtRequired": "Choose when it was held.",
+      "location": "Location",
+      "language": "Language of the interview",
+      "attendees": "Attendees",
+      "attendeeName": "Attendee {{n}}: name",
+      "attendeePart": "Attendee {{n}}: part",
+      "removeAttendee": "Remove attendee {{n}}",
+      "addAttendee": "Add attendee",
+      "attendeesRequired": "Name at least one attendee.",
+      "saveDraft": "Save draft"
+    },
+    "view": {
+      "title": "Interview, {{date}}",
+      "finalisedBy": "Finalised {{date}} by {{name}}",
+      "notRecorded": "Nothing recorded.",
+      "files": "Files",
+      "noFiles": "No files."
+    },
+    "addenda": {
+      "title": "Addenda",
+      "none": "No addenda.",
+      "by": "Added {{date}} by {{name}}",
+      "add": "Add addendum",
+      "text": "Addendum",
+      "save": "Save addendum",
+      "tooShort": "Write at least 3 characters."
+    },
+    "actions": {
+      "edit": "Edit",
+      "finalise": "Finalise",
+      "attach": "Attach files",
+      "attachAddendum": "Attach files as an addendum",
+      "delete": "Delete draft"
+    },
+    "file": {
+      "view": "View",
+      "download": "Download",
+      "viewAria": "View {{name}}",
+      "downloadAria": "Download {{name}}",
+      "refused": "{{name}} can't be attached: its type or size isn't allowed."
+    },
+    "confirm": {
+      "finaliseTitle": "Finalise this interview?",
+      "finaliseBody": "It can't be edited afterwards; corrections are added as addenda.",
+      "deleteTitle": "Delete this draft interview?",
+      "deleteBody": "The draft is deleted. The timeline keeps a note that it existed."
+    },
+    "toast": {
+      "created": "Draft interview saved.",
+      "saved": "Draft saved.",
+      "finalised": "Interview finalised.",
+      "addendum": "Addendum added.",
+      "deleted": "Draft deleted.",
+      "filesAdded": "Files attached.",
+      "filesAddendum": "Files added as an addendum."
+    },
+    "errors": {
+      "interview_final": "This interview is final and can't be changed. Add an addendum instead.",
+      "interview_draft": "This interview is still a draft. Edit it instead of adding an addendum.",
+      "interview_has_files": "A draft with files can't be deleted: files are evidence.",
+      "case_disposed": "This case has been disposed of.",
+      "interview_empty": "Write at least one section before finalising.",
+      "unknown_section": "A section doesn't belong to the template.",
+      "too_many_files": "An interview can have at most 10 files.",
+      "built_in_template": "The standard template can't be changed. Create your own instead.",
+      "not_found": "Not found. It may have been deleted."
     }
   }
 }

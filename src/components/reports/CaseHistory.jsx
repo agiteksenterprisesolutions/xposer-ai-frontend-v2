@@ -5,7 +5,7 @@
 // is an English sentence, so known event types are worded here from
 // `details`; an unknown type falls back to that summary.
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUp, ArrowRightLeft, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, ListTodo, MessageSquarePlus, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
+import { ArrowDownUp, ArrowRightLeft, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, ListTodo, MessageSquarePlus, MessagesSquare, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
 import { aiFeatureLabel, aiLevelLabel } from '../../utils/aiSwitches';
 import { formatDate, formatDateTime } from '../../utils/formatters';
@@ -52,6 +52,10 @@ const ICONS = {
   information_requested: MessageSquarePlus,
   case_reassigned: UserPlus,
   hr_concern: ShieldAlert,
+  interview_recorded: MessagesSquare,
+  interview_finalised: MessagesSquare,
+  interview_addendum: MessagesSquare,
+  interview_deleted: MessagesSquare,
   task_added: ListTodo,
   task_updated: ListTodo,
   task_done: ListTodo,
@@ -134,6 +138,14 @@ const useEventText = (item, nameFor) => {
       return d.level
         ? t('history.aiSkipped', { feature: aiFeatureLabel(d.feature), reason: aiLevelLabel(d.level) })
         : item.summary || t('history.aiSkippedNoReason', { feature: aiFeatureLabel(d.feature) });
+    // XPAI-165: never the interview's content or who was there.
+    case 'interview_recorded':
+    case 'interview_finalised':
+    case 'interview_addendum':
+    case 'interview_deleted': {
+      const key = { interview_recorded: 'interviewRecorded', interview_finalised: 'interviewFinalised', interview_addendum: 'interviewAddendum', interview_deleted: 'interviewDeleted' }[item.type];
+      return d.held_at ? t(`history.${key}`, { date: formatDate(d.held_at) }) : t(`history.${key}NoDate`);
+    }
     // XPAI-131: the checklist itself stays with HR; only this line shows.
     case 'hr_concern':
       return d.months ? t('history.hrConcern', { count: d.months }) : t('history.hrConcernNoMonths');

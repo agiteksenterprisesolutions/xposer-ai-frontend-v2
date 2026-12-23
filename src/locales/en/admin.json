@@ -638,5 +638,53 @@
       "required": "Write this message in both languages.",
       "unknownPlaceholder": "Unknown placeholder: {{found}}. You can use: {{allowed}}"
     }
+  },
+  "interviewTemplates": {
+    "title": "Interview templates",
+    "intro": "The sections an interview record is written in, with guidance such as a rights statement to read out. The standard template can't be changed; copy it to make your own. Changing a template never changes an interview already recorded.",
+    "new": "New template",
+    "newTitle": "New interview template",
+    "editTitle": "Edit interview template",
+    "save": "Save template",
+    "name": "Name",
+    "inLang": "{{label}} ({{lang}})",
+    "lang": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "bothHint": "Fill in both languages: investigators see the one for the interview's language.",
+    "section": "Section {{n}}",
+    "key": "Key",
+    "keyHint": "Lowercase letters, digits and _, starting with a letter. Unique in the template.",
+    "sectionTitle": "Title",
+    "guidance": "Guidance (optional)",
+    "moveUp": "Move section {{n}} up",
+    "moveDown": "Move section {{n}} down",
+    "removeSection": "Remove section {{n}}",
+    "addSection": "Add section",
+    "sectionsCount_one": "{{count}} section",
+    "sectionsCount_other": "{{count}} sections",
+    "builtIn": "Built in",
+    "builtInHint": "The standard template can't be changed. Copy it to make your own.",
+    "active": "In use",
+    "off": "Switched off",
+    "edit": "Edit",
+    "copy": "Copy",
+    "copyName": "{{name}} (copy)",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "toast": {
+      "created": "Template created.",
+      "saved": "Template saved.",
+      "off": "Template switched off. It can't be picked for new interviews.",
+      "on": "Template switched on."
+    },
+    "errors": {
+      "nameRequired": "Give the template a name in English or Arabic.",
+      "titleRequired": "Give the section a title in English or Arabic.",
+      "keyPattern": "Use lowercase letters, digits and _, starting with a letter.",
+      "keyDuplicate": "Another section already has this key.",
+      "noSections": "Add at least one section."
+    }
   }
 }

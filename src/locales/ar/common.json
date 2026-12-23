@@ -185,7 +185,8 @@
     "my-tasks": "مهامي",
     "message-templates": "رسائل المُبلّغين",
     "hr-checks": "فحوصات الموارد البشرية",
-    "sla-history": "سجل مستوى الخدمة"
+    "sla-history": "سجل مستوى الخدمة",
+    "interview-templates": "قوالب المقابلات"
   },
   "tags": {
     "placeholder": "اكتب ثم اضغط Enter",

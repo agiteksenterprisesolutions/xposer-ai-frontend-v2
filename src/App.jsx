@@ -60,6 +60,7 @@ import SsoConnections from './pages/admin/SsoConnections';
 import RoutingRules from './pages/admin/RoutingRules';
 import TenantSettings from './pages/admin/TenantSettings';
 import MessageTemplates from './pages/admin/MessageTemplates'
+import InterviewTemplates from './pages/admin/InterviewTemplates'
 import ChangeRequests from './pages/admin/ChangeRequests';
 import AiRegister from './pages/admin/AiRegister';
 import Posters from './pages/admin/Posters';
@@ -247,6 +248,7 @@ function App() {
           <Route path="hierarchy" element={gate(ACCESS.hierarchy, <Hierarchy />)} />
           <Route path="tenant-settings" element={gate(ACCESS.tenantSettings, <TenantSettings />)} />
           <Route path="message-templates" element={gate(ACCESS.messageTemplates, <MessageTemplates />)} />
+          <Route path="interview-templates" element={gate(ACCESS.tenantSettings, <InterviewTemplates />)} />
           <Route path="change-requests" element={gate(ACCESS.changeRequests, <ChangeRequests />)} />
           <Route path="ai-register" element={gate(ACCESS.aiRegister, <AiRegister />)} />
           <Route path="entities" element={gate(ACCESS.entities, <Entities />)} />
