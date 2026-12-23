@@ -36,6 +36,20 @@ const SORT_COLUMNS = {
   details: { defaultOrder: 'asc', value: byText('details') },
 };
 
+// Details may come as an object. A blocked access attempt (XPAI-152) shows
+// the case and the path tried; anything else as compact key: value pairs.
+const detailsText = (log) => {
+  const d = log?.details;
+  if (d == null || typeof d !== 'object') return d ?? '';
+  if (log.action === 'access_blocked_excluded') {
+    return [log.report_number || d.report_number, [d.method, d.path].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  }
+  return Object.entries(d)
+    .filter(([, v]) => v != null && typeof v !== 'object')
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(', ');
+};
+
 const AuditLogs = () => {
   const { t } = useTranslation('admin');
   useSEO({
@@ -80,7 +94,7 @@ const AuditLogs = () => {
 
   const getLogVariant = (action) => {
     const actionLower = action.toLowerCase();
-    if (actionLower.includes('delete') || actionLower.includes('remove') || actionLower.includes('error')) return 'danger';
+    if (actionLower.includes('delete') || actionLower.includes('remove') || actionLower.includes('error') || actionLower.includes('blocked')) return 'danger';
     if (actionLower.includes('create') || actionLower.includes('add')) return 'success';
     if (actionLower.includes('update') || actionLower.includes('change')) return 'warning';
     return 'info';
@@ -166,8 +180,8 @@ const AuditLogs = () => {
                     </span>
                   </Table.Cell>
                   <Table.Cell>
-                    <p className="text-sm text-ink-muted max-w-md truncate" title={log.details} dir="auto">
-                      {log.details}
+                    <p className="text-sm text-ink-muted max-w-md truncate" title={detailsText(log)} dir="auto">
+                      {detailsText(log)}
                     </p>
                   </Table.Cell>
                 </Table.Row>

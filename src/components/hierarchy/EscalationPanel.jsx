@@ -53,6 +53,23 @@ const fieldClass =
 // Labels: escalation.routes.<value> (and triage_queueHint).
 const ROUTES = [{ value: 'triage_queue' }, { value: 'role' }, { value: 'level' }];
 
+// The reporter's answers to "Does this involve someone senior to you?" and
+// where each can send a case when nobody could be identified (XPAI-152).
+// Labels: escalation.answers.<key> and escalation.answerDest.<value>.
+const ANSWERS = ['line_manager', 'function_head', 'executive', 'control_function', 'audit_committee_member', 'unsure'];
+const ANSWER_DESTINATIONS = ['owner', 'backup_owner', 'senior_route', 'board_route', 'triage'];
+const DEFAULT_ANSWER_ROUTES = {
+  line_manager: 'owner',
+  function_head: 'backup_owner',
+  executive: 'senior_route',
+  control_function: 'senior_route',
+  audit_committee_member: 'board_route',
+  unsure: 'triage',
+};
+// Destinations that keep the report type's owner role off the case (unless
+// they also receive it): the owner may be the person meant, or answer to them.
+const OWNER_LOCKED_OUT = new Set(['senior_route', 'board_route', 'triage']);
+
 const tierLabel = (tier) => CONFIDENTIALITY_TIERS.find((t) => t.value === tier)?.label || tier;
 
 const editableOf = (settings) => ({
@@ -67,6 +84,13 @@ const editableOf = (settings) => ({
     target: settings?.retaliation_route?.target || 'triage_queue',
     target_ref: settings?.retaliation_route?.target_ref || null,
   },
+  // XPAI-152: the board route and the answer table.
+  audit_committee_level: settings?.audit_committee_level || null,
+  board_route: {
+    target: settings?.board_route?.target || 'triage_queue',
+    target_ref: settings?.board_route?.target_ref || null,
+  },
+  answer_routes: { ...DEFAULT_ANSWER_ROUTES, ...(settings?.answer_routes || {}) },
 });
 
 /** A route as sent: no target_ref for triage. */
@@ -76,6 +100,7 @@ const routeBody = (route) => ({
 });
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const errorField = (error) => (error?.response?.data ?? error)?.detail?.field || null;
 
 /**
  * The PUT body: only what changed. Clearing the senior level sends null
@@ -91,6 +116,14 @@ const changesOf = (saved, draft) => {
     if (saved.senior_tier !== draft.senior_tier) body.senior_tier = draft.senior_tier;
   }
   if (!same(saved.retaliation_route, draft.retaliation_route)) body.retaliation_route = routeBody(draft.retaliation_route);
+  if (saved.audit_committee_level !== draft.audit_committee_level) body.audit_committee_level = draft.audit_committee_level;
+  if (!same(saved.board_route, draft.board_route)) body.board_route = routeBody(draft.board_route);
+  // Partial is fine: answers left out keep their destination.
+  const answers = {};
+  Object.entries(draft.answer_routes).forEach(([answer, dest]) => {
+    if (saved.answer_routes[answer] !== dest) answers[answer] = dest;
+  });
+  if (Object.keys(answers).length) body.answer_routes = answers;
   return body;
 };
 
@@ -205,7 +238,12 @@ const RoutePicker = ({ name, legend, route, onChange, roles, levels, readOnly, m
           );
         })}
       </div>
-      {route.target === 'triage_queue' && <p className="text-[11px] text-ink-subtle">{t('escalation.routes.triage_queueHint')}</p>}
+      {route.target === 'triage_queue' && (
+        <>
+          <p className="text-[11px] text-ink-subtle">{t('escalation.routes.triage_queueHint')}</p>
+          <FieldError>{fieldError}</FieldError>
+        </>
+      )}
 
       {route.target === 'role' && (
         <div className="sm:max-w-sm">
@@ -268,6 +306,8 @@ const OUTCOMES = {
   senior_route: { variant: 'purple' },
   triage: { variant: 'warning' },
   retaliation_route: { variant: 'purple' },
+  board_route: { variant: 'purple' },
+  answer_route: { variant: 'info' },
 };
 
 const OutcomeBadge = ({ outcome }) => {
@@ -378,6 +418,7 @@ export const PreviewResult = ({ label, result, roleName, stepsOpen = false, note
                   {e.name}
                   {e.reason === 'direct_report' && <span className="text-ink-muted"> {t('escalation.preview.reportsTo', { name: subjectName(e.of) })}</span>}
                   {e.reason === 'possible_subject' && <span className="text-ink-muted"> {t('escalation.preview.uncertain')}</span>}
+                  {e.reason === 'bypassed_owner' && <span className="text-ink-muted"> {t('escalation.preview.bypassedOwner')}</span>}
                 </span>
               ))}
         </dd>
@@ -488,6 +529,8 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
   const roleRef = useRef(null);
   const routeLevelRef = useRef(null);
   const retRouteRef = useRef(null);
+  const acLevelRef = useRef(null);
+  const boardRouteRef = useRef(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -620,15 +663,42 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
   }
   const missingRetRef = retRoute.target !== 'triage_queue' && !retRoute.target_ref;
 
+  // Board route (XPAI-152): cases about an Audit Committee member, always
+  // restricted.
+  const boardRoute = draft.board_route;
+  const boardWarnings = [];
+  if (boardRoute.target === 'role' && boardRoute.target_ref) {
+    const role = roleByCode.get(boardRoute.target_ref);
+    if (role && role.can_handle_cases === false) boardWarnings.push(t('escalation.warn.roleNoCases', { role: role.name }));
+    if (role && !(role.cleared_tiers || []).includes('restricted')) {
+      boardWarnings.push(t('escalation.warn.boardNotCleared', { role: role.name }));
+    }
+  }
+  if (boardRoute.target === 'level' && boardRoute.target_ref) {
+    const level = levelByCode.get(boardRoute.target_ref);
+    if (level && level.can_receive_escalations === false) {
+      boardWarnings.push(t('escalation.warn.boardLevelNoEscalations', { level: level.title }));
+    }
+  }
+  const missingBoardRef = boardRoute.target !== 'triage_queue' && !boardRoute.target_ref;
+  // An answer sent to the senior route while nobody is senior still works
+  // (the server falls back), but say so.
+  const answerNote = (dest) => {
+    if (dest === 'senior_route' && !draft.senior_level) return t('escalation.answersNote.noSenior');
+    if (dest === 'board_route' && boardRoute.target === 'triage_queue') return t('escalation.answersNote.boardTriage');
+    return null;
+  };
+
   const set = (changes) => {
     setDraft((prev) => ({ ...prev, ...changes }));
     setSaveError(null);
   };
   const setRoute = (changes) => set({ senior_route: { ...route, ...changes } });
   const setRetRoute = (changes) => set({ retaliation_route: { ...retRoute, ...changes } });
+  const setBoardRoute = (changes) => set({ board_route: { ...boardRoute, ...changes } });
 
   const save = async () => {
-    if (!dirty || missingRef || missingRetRef) return;
+    if (!dirty || missingRef || missingRetRef || missingBoardRef) return;
     setSaving(true);
     setSaveError(null);
     setFieldErrors({});
@@ -650,12 +720,23 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
         setForbidden(true);
         setSaveError({ summary: t('escalation.forbidden'), problems: [] });
       } else if (code === 'unknown_level') {
-        setFieldErrors({ [route.target === 'level' && levelByCode.has(draft.senior_level) ? 'route_ref' : 'senior_level']: described.summary });
+        // `field` names the setting (XPAI-152); older answers don't have it.
+        const field = errorField(error);
+        const key = field === 'audit_committee_level' ? 'ac_level'
+          : field === 'board_route' ? 'board_ref'
+            : field === 'retaliation_route' ? 'ret_ref'
+              : route.target === 'level' && levelByCode.has(draft.senior_level) ? 'route_ref' : 'senior_level';
+        setFieldErrors({ [key]: described.summary });
         load();
       } else if (code === 'unknown_role') {
         // Whichever route changed to an unknown role.
+        const field = errorField(error);
         const retChanged = !same(saved.retaliation_route, draft.retaliation_route) && retRoute.target === 'role';
-        setFieldErrors({ [retChanged ? 'ret_ref' : 'route_ref']: described.summary });
+        const key = field === 'board_route' ? 'board_ref'
+          : field === 'retaliation_route' || (!field && retChanged) ? 'ret_ref' : 'route_ref';
+        setFieldErrors({ [key]: described.summary });
+      } else if (code === 'board_route_is_chain') {
+        setFieldErrors({ board_ref: t('escalation.board.isChain') });
       } else {
         setSaveError(described);
       }
@@ -690,11 +771,36 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
             {t('escalation.fix.setRetaliationRoute')}
           </button>
         );
+      case 'no_board_route':
+        return readOnly ? null : (
+          <button type="button" onClick={() => focus(boardRouteRef)} className={linkClass}>
+            {t('escalation.fix.setBoardRoute')}
+          </button>
+        );
+      case 'board_route_not_cleared':
+        return (
+          <Link
+            to={`${staffPath(orgSlug, 'roles')}${boardRoute.target === 'role' && boardRoute.target_ref ? `?role=${encodeURIComponent(boardRoute.target_ref)}` : ''}`}
+            className={linkClass}
+          >
+            {t('escalation.fix.rolesPermissions')}
+          </Link>
+        );
+      case 'no_triage_committee':
+        return (
+          <Link to={staffPath(orgSlug, 'users')} className={linkClass}>
+            {t('escalation.fix.giveTriageRole')}
+          </Link>
+        );
       case 'unknown_level':
         return (
           <button
             type="button"
-            onClick={() => focus(draft.senior_level && !levelByCode.has(draft.senior_level) ? levelRef : routeLevelRef)}
+            onClick={() => focus(
+              draft.audit_committee_level && !levelByCode.has(draft.audit_committee_level)
+                ? acLevelRef
+                : draft.senior_level && !levelByCode.has(draft.senior_level) ? levelRef : routeLevelRef,
+            )}
             className={linkClass}
           >
             {t('escalation.fix.level')}
@@ -926,6 +1032,94 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
             />
           </section>
 
+          {/* E. Cases about an Audit Committee member (XPAI-152) */}
+          <section className="space-y-3 border-t border-line-subtle pt-5">
+            <SectionTitle letter={t('escalation.letters.e')}>{t('escalation.board.title')}</SectionTitle>
+            <Fixed>{t('escalation.board.fixed')}</Fixed>
+            <div className="sm:max-w-sm">
+              <Select
+                id="esc-ac-level"
+                ref={acLevelRef}
+                label={t('escalation.board.level')}
+                value={draft.audit_committee_level || ''}
+                onChange={(e) => {
+                  set({ audit_committee_level: e.target.value || null });
+                  setFieldErrors((prev) => ({ ...prev, ac_level: undefined }));
+                }}
+                disabled={readOnly || levels.length === 0}
+                help={t('escalation.board.levelHelp')}
+                after={<FieldError>{fieldErrors.ac_level}</FieldError>}
+              >
+                <option value="">{t('escalation.board.noLevel')}</option>
+                {levels.map((level) => (
+                  <option key={level.code} value={level.code}>
+                    {t('escalation.c.levelAndAbove', { level: level.title, rank: level.rank })}
+                  </option>
+                ))}
+                {draft.audit_committee_level && !levelByCode.has(draft.audit_committee_level) && (
+                  <option value={draft.audit_committee_level}>{t('escalation.c.noLongerExists', { code: draft.audit_committee_level })}</option>
+                )}
+              </Select>
+            </div>
+            <RoutePicker
+              name="esc-board-route"
+              legend={t('escalation.board.goTo')}
+              route={boardRoute}
+              onChange={(changes) => {
+                setBoardRoute(changes);
+                setFieldErrors((prev) => ({ ...prev, board_ref: undefined }));
+              }}
+              roles={roles}
+              levels={levels}
+              readOnly={readOnly}
+              missingRef={missingBoardRef}
+              fieldError={fieldErrors.board_ref}
+              warnings={boardWarnings}
+              groupRef={boardRouteRef}
+            />
+            <p className="text-xs text-ink-muted">{t('escalation.board.hint')}</p>
+          </section>
+
+          {/* F. Nobody identified: the reporter's answer decides (XPAI-152) */}
+          <section className="space-y-3 border-t border-line-subtle pt-5">
+            <SectionTitle letter={t('escalation.letters.f')}>{t('escalation.answersTitle')}</SectionTitle>
+            <p className="text-sm text-ink-muted">{t('escalation.answersIntro')}</p>
+            <div className="divide-y divide-line-subtle rounded-lg border border-line">
+              {ANSWERS.map((answer) => {
+                const dest = draft.answer_routes[answer] || DEFAULT_ANSWER_ROUTES[answer];
+                const note = answerNote(dest);
+                return (
+                  <div key={answer} className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <label htmlFor={`esc-answer-${answer}`} className="text-sm font-medium text-ink">
+                        {t(`escalation.answers.${answer}`)}
+                      </label>
+                      <p className="mt-0.5 flex flex-wrap gap-1.5 text-xs text-ink-muted">
+                        <span>{dest === 'owner' ? t('escalation.answersTier.confidential') : t('escalation.answersTier.restricted')}</span>
+                        {OWNER_LOCKED_OUT.has(dest) && (
+                          <Badge size="small" variant="warning">{t('escalation.answersLockedOut')}</Badge>
+                        )}
+                      </p>
+                      {note && <p className="mt-1 text-xs text-ink-muted">{note}</p>}
+                    </div>
+                    <select
+                      id={`esc-answer-${answer}`}
+                      className={`${fieldClass} sm:w-56`}
+                      value={dest}
+                      onChange={(e) => set({ answer_routes: { ...draft.answer_routes, [answer]: e.target.value } })}
+                      disabled={readOnly}
+                    >
+                      {ANSWER_DESTINATIONS.map((value) => (
+                        <option key={value} value={value}>{t(`escalation.answerDest.${value}`)}</option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-xs text-ink-muted">{t('escalation.answersLockedOutHelp')}</p>
+          </section>
+
           {readOnly && (
             <p className="text-xs text-ink-subtle">
               <Badge size="small">{t('page.viewOnlyTitle')}</Badge> {t('escalation.viewOnly')}
@@ -937,7 +1131,7 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
       {/* D. Try it on a report — against the SAVED policy, so outside the form. */}
       <Card>
         <Card.Header>
-          <Card.Title>{t('escalation.d.title', { letter: t('escalation.letters.e') })}</Card.Title>
+          <Card.Title>{t('escalation.d.title', { letter: t('escalation.letters.g') })}</Card.Title>
           <Card.Description>
             {t('escalation.d.description')}
           </Card.Description>
@@ -993,7 +1187,9 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
                 ? t(route.target === 'role' ? 'escalation.bar.chooseRole' : 'escalation.bar.chooseLevel')
                 : missingRetRef
                   ? t(retRoute.target === 'role' ? 'escalation.bar.retChooseRole' : 'escalation.bar.retChooseLevel')
-                  : t('escalation.bar.unsaved')}
+                  : missingBoardRef
+                    ? t(boardRoute.target === 'role' ? 'escalation.bar.boardChooseRole' : 'escalation.bar.boardChooseLevel')
+                    : t('escalation.bar.unsaved')}
             </p>
             <div className="flex shrink-0 gap-2">
               <button
@@ -1011,7 +1207,7 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
               <button
                 type="button"
                 onClick={save}
-                disabled={saving || missingRef || missingRetRef}
+                disabled={saving || missingRef || missingRetRef || missingBoardRef}
                 className="h-9 rounded-lg bg-canvas px-4 text-sm font-semibold text-ink transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 {saving ? t('common:status.saving') : t('levelEditor.save')}

@@ -357,7 +357,9 @@
       "escalated": "Up the reporting line",
       "senior_route": "Senior route",
       "triage": "Triage",
-      "retaliation_route": "Retaliation route"
+      "retaliation_route": "Retaliation route",
+      "board_route": "Board route",
+      "answer_route": "Backup owner (by answer)"
     },
     "dest": {
       "role": "Anyone with the {{role}} role",
@@ -382,7 +384,8 @@
       "nothingChanged": "Nothing was changed on the report.",
       "notFound": "No report with that number in your organization.",
       "hasItNow": "Has it now",
-      "nobodyYet": "Nobody yet"
+      "nobodyYet": "Nobody yet",
+      "bypassedOwner": "(usual owner, kept off by the reporter's answer)"
     },
     "loadError": "Couldn't load the escalation policy",
     "warn": {
@@ -391,7 +394,9 @@
       "levelNoEscalations": "{{level}} is set not to receive escalations, so senior cases would end up in triage.",
       "juniorLevel": "This sends cases about senior people to a more junior level.",
       "retaliationNotCleared": "{{role}} can't open restricted cases, and retaliation concerns are always restricted. They would wait in triage. Pick another role, or clear this one for restricted cases.",
-      "retaliationLevelNoEscalations": "{{level}} is set not to receive escalations, so retaliation concerns would wait in triage."
+      "retaliationLevelNoEscalations": "{{level}} is set not to receive escalations, so retaliation concerns would wait in triage.",
+      "boardNotCleared": "{{role}} can't open restricted cases, and cases about an Audit Committee member are always restricted. They would go to the triage committee. Pick another role, or clear this one for restricted cases.",
+      "boardLevelNoEscalations": "{{level}} is set not to receive escalations, so these cases would go to the triage committee."
     },
     "saved": "Saved.",
     "forbidden": "You don't have permission to change the escalation policy.",
@@ -400,7 +405,9 @@
       "level": "Fix the level",
       "role": "Fix the role",
       "rolesPermissions": "Roles & permissions",
-      "setRetaliationRoute": "Set the route"
+      "setRetaliationRoute": "Set the route",
+      "setBoardRoute": "Set the board route",
+      "giveTriageRole": "Give someone the role"
     },
     "emptyDirectory": "Nobody is in the directory yet, so no report can be matched to a person.",
     "intro": "When a report is about someone in your directory, they never see it, and it goes to someone independent of them.",
@@ -413,7 +420,9 @@
       "b": "B",
       "c": "C",
       "d": "D",
-      "e": "E"
+      "e": "E",
+      "f": "F",
+      "g": "G"
     },
     "a": {
       "title": "Finding who a report is about",
@@ -461,12 +470,51 @@
       "retChooseRole": "Choose a role for retaliation concerns before saving.",
       "retChooseLevel": "Choose a level for retaliation concerns before saving.",
       "unsaved": "Unsaved changes to the escalation policy.",
-      "discard": "Discard"
+      "discard": "Discard",
+      "boardChooseRole": "Choose a role for cases about the Audit Committee before saving.",
+      "boardChooseLevel": "Choose a level for cases about the Audit Committee before saving."
     },
     "r": {
       "title": "Retaliation concerns",
       "fixed": "A case flagged as a retaliation concern is raised to restricted, and the reporter's whole management chain is kept off it. It never goes to the usual owner or up the reporting line.",
       "goTo": "Retaliation concerns go to"
+    },
+    "board": {
+      "title": "Cases about an Audit Committee member",
+      "fixed": "A case about an Audit Committee member never reaches the Audit Committee. It is always restricted.",
+      "level": "Audit Committee members",
+      "levelHelp": "People at this level or above are Audit Committee members.",
+      "noLevel": "None",
+      "goTo": "Cases about an Audit Committee member go to",
+      "hint": "The Board Chair or a designated independent director. Unset, or nobody on it able to take the case: it goes to the triage committee.",
+      "isChain": "A case about an Audit Committee member must go to the Board Chair or an independent director, not up a reporting line. Choose triage, a level or a role."
+    },
+    "answersTitle": "When nobody could be identified",
+    "answersIntro": "If the report doesn't name anyone the directory knows, the reporter's answer to \"Does this involve someone senior to you?\" decides where the case goes.",
+    "answers": {
+      "line_manager": "My line manager",
+      "function_head": "A function head",
+      "executive": "An executive",
+      "control_function": "Someone in a control function",
+      "audit_committee_member": "An Audit Committee member",
+      "unsure": "I am not sure"
+    },
+    "answerDest": {
+      "owner": "Usual owner",
+      "backup_owner": "Backup owner",
+      "senior_route": "Senior route",
+      "board_route": "Board route",
+      "triage": "Triage committee"
+    },
+    "answersTier": {
+      "confidential": "Raised to at least Confidential",
+      "restricted": "Raised to Restricted"
+    },
+    "answersLockedOut": "Usual owner kept off",
+    "answersLockedOutHelp": "\"Usual owner kept off\": everyone with the report type's owner role is kept off the case, unless they also receive it. The owner may be the person the reporter means, or answer to them. A tier is never lowered.",
+    "answersNote": {
+      "noSenior": "No senior level is set; the senior route still applies to these cases.",
+      "boardTriage": "The board route is set to triage, so these cases go to the triage committee."
     }
   },
   "chart": {

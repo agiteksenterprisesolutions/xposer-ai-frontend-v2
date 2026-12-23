@@ -288,7 +288,10 @@
     "emptyTitle": "No activity logs found",
     "emptyDescription": "Activity within the system will appear here",
     "noDate": "N/A",
-    "system": "System"
+    "system": "System",
+    "actions": {
+      "access_blocked_excluded": "Blocked access attempt"
+    }
   },
   "jurisdiction": {
     "title": "Jurisdiction",

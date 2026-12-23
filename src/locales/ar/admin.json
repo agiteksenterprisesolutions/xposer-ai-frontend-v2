@@ -320,7 +320,10 @@
     "emptyTitle": "لا توجد سجلات نشاط",
     "emptyDescription": "سيظهر النشاط داخل النظام هنا",
     "noDate": "غير متوفر",
-    "system": "النظام"
+    "system": "النظام",
+    "actions": {
+      "access_blocked_excluded": "محاولة وصول محظورة"
+    }
   },
   "jurisdiction": {
     "title": "الاختصاص القضائي",
