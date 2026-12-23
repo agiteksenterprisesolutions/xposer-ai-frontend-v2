@@ -40,6 +40,7 @@ import { reportsAPI } from '../../api/reports';
 import { useReportAckStore } from '../../store/reportAckStore';
 import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
+import { contentLang } from '../../utils/contentLang';
 
 const ICONS = {
   clarify_concern: ClipboardCheck,
@@ -96,7 +97,7 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
       {notice && (
         <div role="alert" className="flex items-start gap-3 rounded-lg border border-warning-line bg-warning-soft p-3 text-sm text-warning-fg">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p dir="auto">{notice}</p>
+          <p dir="auto" lang={typeof notice === 'string' ? contentLang(notice) : undefined}>{notice}</p>
         </div>
       )}
 
@@ -122,7 +123,7 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
       {status === 'ready' && page && (
         <>
           {compact ? (
-            <header dir="auto" className="flex flex-col gap-2">
+            <header dir="auto" lang={contentLang(page.title)} className="flex flex-col gap-2">
               <h2 id={titleId} className={`${headingSize} font-bold text-ink`}>{page.title}</h2>
               {page.intro && <p className="text-ink-secondary leading-relaxed">{page.intro}</p>}
             </header>
@@ -132,8 +133,8 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
             // follows it when it says something different.
             <header className="flex flex-col gap-2">
               <h1 id={titleId} className={`${headingSize} font-bold text-ink tracking-[-0.02em]`}>{pageName}</h1>
-              {showOwnTitle && <h2 dir="auto" className="text-lg font-semibold text-ink">{page.title}</h2>}
-              {page.intro && <p dir="auto" className="text-ink-secondary leading-relaxed">{page.intro}</p>}
+              {showOwnTitle && <h2 dir="auto" lang={contentLang(page.title)} className="text-lg font-semibold text-ink">{page.title}</h2>}
+              {page.intro && <p dir="auto" lang={contentLang(page.intro)} className="text-ink-secondary leading-relaxed">{page.intro}</p>}
             </header>
           )}
 
@@ -141,7 +142,7 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
             {(page.sections || []).map((section, index) => {
               const Icon = ICONS[section.key] || Info;
               return (
-                <li key={section.key || index} dir="auto" className="flex gap-3 rounded-xl border border-line bg-surface p-4">
+                <li key={section.key || index} dir="auto" lang={contentLang(section.heading)} className="flex gap-3 rounded-xl border border-line bg-surface p-4">
                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-fg">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
@@ -171,7 +172,7 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
                 onChange={(e) => setTicked(e.target.checked)}
                 className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--xp-accent)]"
               />
-              <span dir="auto">{page.acknowledgement}</span>
+              <span dir="auto" lang={contentLang(page.acknowledgement)}>{page.acknowledgement}</span>
             </label>
             <div className={`flex gap-3 ${compact ? 'flex-col-reverse' : 'flex-col-reverse sm:flex-row sm:justify-end'}`}>
               {onBack && (

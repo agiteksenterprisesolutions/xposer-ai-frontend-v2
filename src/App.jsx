@@ -81,6 +81,8 @@ import Pricing from './pages/public/Pricing'
 import Checkout from './pages/public/Checkout'
 import Contact from './pages/public/Contact'
 import { ToastContainer } from 'react-toastify'
+import { X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import SEO from './components/seo/SEO'
 import { RequireAccess } from './components/auth/ProtectedRoute'
 import { ACCESS } from './utils/permissions'
@@ -100,6 +102,7 @@ const gate = (access, element) => <RequireAccess access={access}>{element}</Requ
 
 function App() {
   useToastsOutOfTabOrder()
+  const { t } = useTranslation('common')
   // Permissions are resolved per request on the server; the copy persisted
   // with the session may predate a role edit, so refetch it on every start.
   useEffect(() => {
@@ -272,8 +275,25 @@ function App() {
         <Route path="/:orgSlug/reviewer/*" element={<LegacyStaffRedirect />} />
       </Routes>
 
+      {/* The library's own labels are English: the region ("Notifications
+          Alt+T"), the close button ("close") and the progress bar
+          ("notification timer", not configurable, so the bar is hidden).
+          XPAI-229. */}
       <ToastContainer
         position="top-right"
+        aria-label={t('toast.region')}
+        closeButton={({ closeToast }) => (
+          // react-toastify's own button is labelled "close" in English only (XPAI-229).
+          <button
+            type="button"
+            onClick={closeToast}
+            aria-label={t('toast.close')}
+            className="Toastify__close-button flex h-6 w-6 shrink-0 items-center justify-center self-start rounded opacity-70 hover:opacity-100 focus-visible:opacity-100"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+        hideProgressBar
 
 
       />

@@ -217,5 +217,9 @@
     },
     "disabled": "The AI assistant is switched off here. You can still file your report with the form.",
     "disabledAt": "The AI assistant isn't available ({{reason}}). You can still file your report with the form."
+  },
+  "toast": {
+    "region": "Notifications (Alt+T)",
+    "close": "Close notification"
   }
 }

@@ -18,6 +18,7 @@ import Skeleton from '../ui/Skeleton';
 import Button from '../ui/Button';
 import Modal from '../ui/Modal';
 import { localized } from '../../api/jurisdiction';
+import { contentLang, isolate } from '../../utils/contentLang';
 
 // Pack text is `{ en, ar }`; show the interface language when the pack has it.
 const pick = (text, lang) => (text && typeof text === 'object' && text[lang]) || localized(text);
@@ -77,11 +78,11 @@ const TypeRow = ({ type, onSelect, disabled, showCategory }) => {
   const { t } = useTranslation('submit');
   return (
     <RowButton onClick={() => onSelect(type)} disabled={disabled}>
-      <span dir="auto" className="block font-semibold leading-snug text-ink">{type.name}</span>
-      <span dir="auto" className="mt-1 block text-sm leading-relaxed text-ink-muted">
-        {type.description || t('picker.defaultDescription')}
+      <span className="block font-semibold leading-snug text-ink"><bdi lang={contentLang(type.name)}>{type.name}</bdi></span>
+      <span className="mt-1 block text-sm leading-relaxed text-ink-muted">
+        {type.description ? <bdi lang={contentLang(type.description)}>{type.description}</bdi> : t('picker.defaultDescription')}
       </span>
-      {showCategory && type.category && <span dir="auto" className="mt-1.5 block text-xs text-ink-subtle">{type.category}</span>}
+      {showCategory && type.category && <span className="mt-1.5 block text-xs text-ink-subtle"><bdi lang={contentLang(type.category)}>{type.category}</bdi></span>}
     </RowButton>
   );
 };
@@ -113,10 +114,10 @@ export const DeflectionExits = ({ exits }) => {
       const body = (
         <>
           <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-            <span dir="auto">{label}</span>
+            <span dir="auto" lang={exit.labelKey ? undefined : contentLang(label)}>{label}</span>
             {url && <ExternalLink className="h-3.5 w-3.5 shrink-0 text-ink-subtle" aria-hidden="true" />}
           </span>
-          {description && <span dir="auto" className="mt-0.5 block text-sm text-ink-muted">{description}</span>}
+          {description && <span className="mt-0.5 block text-sm text-ink-muted"><bdi lang={exit.descriptionKey ? undefined : contentLang(description)}>{description}</bdi></span>}
         </>
       );
       return (
@@ -211,7 +212,7 @@ const PickerBody = ({ types, loading = false, error = null, onSelect, disabled =
         >
           {t('picker.allCategories')}
         </BackLink>
-        <h2 dir="auto" className="text-xl font-semibold text-ink">{title}</h2>
+        <h2 className="text-xl font-semibold text-ink"><bdi lang={contentLang(title)}>{title}</bdi></h2>
         <p className="mt-1 mb-4 text-sm text-ink-muted">{t('picker.chooseHint')}</p>
         <div className="grid gap-3 md:grid-cols-2">
           {list.map((type) => (
@@ -286,13 +287,13 @@ const PickerBody = ({ types, loading = false, error = null, onSelect, disabled =
         <div className={grid}>
           {categories.map((c) => (
             <RowButton key={c.name} onClick={() => openCategory(c.name, c.types)} disabled={disabled}>
-              <span dir="auto" className="block font-semibold leading-snug text-ink">{c.name}</span>
-              <span dir="auto" className="mt-1 block text-sm text-ink-muted line-clamp-2">
+              <span className="block font-semibold leading-snug text-ink"><bdi lang={contentLang(c.name)}>{c.name}</bdi></span>
+              <span className="mt-1 block text-sm text-ink-muted line-clamp-2">
                 {c.types.length === 1
-                  ? c.types[0].description || c.types[0].name
+                  ? <bdi lang={contentLang(c.types[0].description || c.types[0].name)}>{c.types[0].description || c.types[0].name}</bdi>
                   : c.types.length > 2
-                    ? t('picker.andMore', { names: c.types.slice(0, 2).map((type) => type.name).join(t('picker.listSeparator')), count: c.types.length - 2 })
-                    : c.types.map((type) => type.name).join(t('picker.listSeparator'))}
+                    ? t('picker.andMore', { names: c.types.slice(0, 2).map((type) => isolate(type.name)).join(t('picker.listSeparator')), count: c.types.length - 2 })
+                    : c.types.map((type) => isolate(type.name)).join(t('picker.listSeparator'))}
               </span>
             </RowButton>
           ))}

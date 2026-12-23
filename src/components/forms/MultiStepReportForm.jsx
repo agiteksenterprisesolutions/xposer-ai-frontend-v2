@@ -55,6 +55,7 @@ import {
 import { answerErrors, describeError } from "../../utils/errors";
 import { organizationAPI } from "../../api/jurisdiction";
 import { intlLocale } from "../../utils/locale";
+import { contentLang, isolate } from "../../utils/contentLang";
 
 /**
  * Don't offer "anonymous" on the identity question when the server would
@@ -175,7 +176,7 @@ const AttachmentsPanel = ({ reportNumber, password, isAnonymous, organizationSlu
     setIsUploading(true);
     setUploadProgress(0);
     try {
-      const result = await reportsAPI.uploadAttachments(
+      await reportsAPI.uploadAttachments(
         reportNumber,
         valid,
         isAnonymous ? password : null,
@@ -184,7 +185,8 @@ const AttachmentsPanel = ({ reportNumber, password, isAnonymous, organizationSlu
       );
       // Refresh list
       await fetchAttachments();
-      toast.success(result.message || t("panel.uploaded"));
+      // Not the response's message: the server words it in English only (XPAI-229).
+      toast.success(t("panel.uploaded"));
     } catch (err) {
       const msg = err.response?.data?.detail || t("panel.uploadFailed");
       toast.error(msg);
@@ -350,11 +352,11 @@ const MultiStepReportForm = ({
   password,
   organizationSlug = null,
   onSuccess,
-  onCancel,
-  // Called with the server's message when POST /reports/init refuses a stale
   // "Submit another report" on the confirmation. Without it, the button
   // navigates to the submit page.
   onStartAnother,
+  onCancel,
+  // Called with the server's message when POST /reports/init refuses a stale
   // "Before you report" acknowledgement (409 ack_outdated).
   onAckOutdated,
   isAnonymous = false,
@@ -605,7 +607,7 @@ const MultiStepReportForm = ({
               isAnonymous ? (anonymousOrgSlug || undefined) : (organizationSlug || undefined),
               { quiet: true },
             );
-            toast.success(t("load.typeSelected", { name: type.name }));
+            toast.success(t("load.typeSelected", { name: isolate(type.name) }));
           } catch (err) {
             // 403 anonymous_not_allowed: this type needs a signed-in reporter
             // (an old link, say). Nothing else can be filed on it.
@@ -1395,7 +1397,7 @@ const MultiStepReportForm = ({
               </div>
             )}
           </div>
-          <h1 ref={reportHeadingRef} tabIndex={-1} dir="auto" className="text-xl sm:text-2xl font-bold text-ink capitalize tracking-[-0.02em] outline-none">{reportType.name}</h1>
+          <h1 ref={reportHeadingRef} tabIndex={-1} className="text-xl sm:text-2xl font-bold text-ink capitalize tracking-[-0.02em] outline-none"><bdi lang={contentLang(reportType.name)}>{reportType.name}</bdi></h1>
           <p className="text-sm text-ink-muted mt-1">
             {t("formStage.sectionStep", { section: section.title, current: currentStep + 1, total: totalSteps })}
           </p>
@@ -1450,9 +1452,9 @@ const MultiStepReportForm = ({
 
         <Card>
           <div className="mb-8">
-            <h2 ref={stepHeadingRef} tabIndex={-1} dir="auto" className="text-xl font-bold text-ink capitalize outline-none">{section.title}</h2>
+            <h2 ref={stepHeadingRef} tabIndex={-1} className="text-xl font-bold text-ink capitalize outline-none"><bdi lang={contentLang(section.title)}>{section.title}</bdi></h2>
             {section?.description && (
-              <p dir="auto" className="text-ink-muted mt-2">{section.description}</p>
+              <p className="text-ink-muted mt-2"><bdi lang={contentLang(section.description)}>{section.description}</bdi></p>
             )}
           </div>
 
@@ -1512,8 +1514,8 @@ const MultiStepReportForm = ({
                 return (
                   <div key={question.id || idx} className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <label id={labelId} dir="auto" className="block text-sm font-medium text-ink">
-                        {question.label}
+                      <label id={labelId} className="block text-sm font-medium text-ink">
+                        <bdi lang={contentLang(question.label)}>{question.label}</bdi>
                         {isRequired && <span className="text-danger-fg ms-1">*</span>}
                       </label>
                     </div>
@@ -1568,7 +1570,7 @@ const MultiStepReportForm = ({
                                 className="rounded border-line-strong text-accent-fg focus:ring-accent-ring"
                                 disabled={isLoading || isSaving}
                               />
-                              <span dir="auto" className="ms-2 text-sm text-ink-secondary">{optionLabel}</span>
+                              <span dir="auto" lang={contentLang(optionLabel)} className="ms-2 text-sm text-ink-secondary">{optionLabel}</span>
                             </label>
                           );
                         })}
@@ -1710,7 +1712,7 @@ const MultiStepReportForm = ({
                     )}
 
                     {question.help_text && (
-                      <p dir="auto" className="text-xs text-ink-muted">{question.help_text}</p>
+                      <p className="text-xs text-ink-muted"><bdi lang={contentLang(question.help_text)}>{question.help_text}</bdi></p>
                     )}
                   </div>
                 );
