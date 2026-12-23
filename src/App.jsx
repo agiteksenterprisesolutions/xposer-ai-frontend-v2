@@ -24,6 +24,7 @@ import Operations from './pages/staff/Operations'
 import ProgrammeKpis from './pages/staff/ProgrammeKpis'
 import AllReports from './pages/compliance/AllReports'
 import MyCases from './pages/compliance/MyCases'
+import MyTasks from './pages/compliance/MyTasks'
 import Team from './pages/compliance/Team'
 import Analytics from './pages/compliance/Analytics'
 import CaseDetail from './pages/compliance/CaseDetail'
@@ -221,6 +222,7 @@ function App() {
           <Route path="reports" element={gate(ACCESS.caseReports, <AllReports />)} />
           <Route path="cases/:id" element={gate(ACCESS.caseReports, <CaseDetail />)} />
           <Route path="my-cases" element={gate(ACCESS.caseReports, <MyCases />)} />
+          <Route path="my-tasks" element={gate(ACCESS.myTasks, <MyTasks />)} />
           <Route path="messages" element={gate(ACCESS.messagesInternal, <ComplianceMessages />)} />
           <Route path="team" element={gate(ACCESS.team, <Team />)} />
           <Route path="analytics" element={gate(ACCESS.analytics, <Analytics />)} />

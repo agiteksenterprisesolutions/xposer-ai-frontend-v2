@@ -15,6 +15,7 @@ import {
   ShieldAlert,
   EyeOff,
   Building2,
+  Scale,
 } from "lucide-react";
 import Card from "../../components/ui/Card";
 import Skeleton from '../../components/ui/Skeleton';
@@ -38,6 +39,8 @@ import EscalationRecord, { hasEscalationRecord } from '../../components/reports/
 import { staffPath } from '../../utils/navigation';
 import LinkedCasesCard from '../../components/reports/LinkedCasesCard';
 import EvidenceFile from '../../components/reports/EvidenceFile';
+import TasksCard from '../../components/reports/TasksCard';
+import Modal from '../../components/ui/Modal';
 import ExclusionsCard from '../../components/reports/ExclusionsCard';
 import RetaliationCard from '../../components/reports/RetaliationCard';
 import TransferCaseModal from '../../components/reports/TransferCaseModal';
@@ -212,6 +215,10 @@ const CaseDetail = () => {
   const [usersLoading, setUsersLoading] = useState(true);
   const [messageText, setMessageText] = useState("");
   const [isInternal, setIsInternal] = useState(false);
+  // Legally privileged internal note (XPAI-162): note:privileged holders only.
+  const [isPrivileged, setIsPrivileged] = useState(false);
+  const [privilegeOff, setPrivilegeOff] = useState(null); // the note whose mark is being removed
+  const [privilegeBusy, setPrivilegeBusy] = useState(null);
   const [loading, setLoading] = useState(true);
   // A 404 is an ordinary "not found". It is also what a person locked out of
   // a case by an escalation rule gets, so nothing here may hint otherwise.
@@ -231,6 +238,28 @@ const CaseDetail = () => {
   // the outcome or the evidence locker; the server refuses them with 403
   // investigation_only.
   const canInvestigate = can(PERM.caseInvestigate);
+  const canPrivileged = can(PERM.notePrivileged);
+
+  // Mark a note privileged, or remove the mark (asked to confirm first: it
+  // makes the note visible to everyone who reads internal notes).
+  const setNotePrivilege = async (msg, value) => {
+    const noteId = msg?.id || msg?._id || msg?.message_id;
+    if (!noteId || !report?.report_number) return;
+    setPrivilegeBusy(noteId);
+    try {
+      const saved = await messagesAPI.setPrivilege(report.report_number, noteId, value);
+      setMessages((prev) =>
+        prev.map((m) => ((m?.id || m?._id || m?.message_id) === noteId ? { ...m, ...(saved || {}), is_privileged: value } : m)),
+      );
+      toast.success(value ? t("timeline.privilege.marked") : t("timeline.privilege.removed"));
+      setPrivilegeOff(null);
+    } catch (error) {
+      const code = error?.response?.data?.detail?.code;
+      toast.error(code === "privilege_required" ? t("timeline.privilege.required") : errorSummary(error));
+    } finally {
+      setPrivilegeBusy(null);
+    }
+  };
   const currentUserId = useAuthStore((s) => s.user?.id);
   const canAssignReports = can(PERM.reportManage);
   const canUpdateStatus = can(PERM.reportManage);
@@ -413,6 +442,7 @@ const CaseDetail = () => {
         content: messageText.trim(),
         report_number: report.report_number,
         is_internal: isInternal,
+        ...(isInternal && isPrivileged && canPrivileged ? { is_privileged: true } : {}),
       };
       const created = await messagesAPI.sendMessage(payload, { quiet: true });
       setMessages((prev) =>
@@ -421,6 +451,7 @@ const CaseDetail = () => {
         ),
       );
       setMessageText("");
+      setIsPrivileged(false);
       toast.success(isInternal ? t("timeline.noteAdded") : t("timeline.messageSent"));
       // The first reply to the reporter records the acknowledgement; fetch
       // the case again so the deadline shows as met.
@@ -725,6 +756,16 @@ const CaseDetail = () => {
           </Card>
 
           {/* Findings, actions and feedback to the reporter (XPAI-166). */}
+          {/* Investigation tasks (XPAI-162): investigators who read internal notes. */}
+          {canInvestigate && can(PERM.messageReadInternal) && (
+            <TasksCard
+              report={report}
+              users={users}
+              canManage={can(PERM.reportManage)}
+              onChanged={() => setHistoryBump((n) => n + 1)}
+            />
+          )}
+
           {canInvestigate && (
             <OutcomeCard
               ref={outcomeRef}
@@ -765,9 +806,11 @@ const CaseDetail = () => {
                           ) : (
                           <div className="relative flex gap-3">
                             <div>
-                              <span className={`h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-surface ${msg.is_internal ? 'bg-warning-soft' : 'bg-accent-soft'
+                              <span className={`h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-surface ${msg.is_privileged ? 'bg-danger-soft' : msg.is_internal ? 'bg-warning-soft' : 'bg-accent-soft'
                                 }`}>
-                                {msg.is_internal ? (
+                                {msg.is_privileged ? (
+                                  <Scale className="h-4 w-4 text-danger-fg" aria-hidden="true" />
+                                ) : msg.is_internal ? (
                                   <Lock className="h-4 w-4 text-warning-fg" />
                                 ) : (
                                   <MessageSquare className="h-4 w-4 text-accent-fg" />
@@ -790,17 +833,32 @@ const CaseDetail = () => {
                                         {t("timeline.internalBadge")}
                                       </span>
                                     )}
+                                    {msg.is_privileged && (
+                                      <span className="ms-1.5 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-danger-soft text-danger-fg">
+                                        {t("timeline.privilege.badge")}
+                                      </span>
+                                    )}
                                   </div>
                                   <p className="mt-0.5 text-xs text-ink-muted">
                                     {formatDateTime(resolveMessageTimestamp(msg))}
                                   </p>
                                 </div>
                               </div>
-                              <div className="mt-2 text-sm text-ink-secondary">
+                              <div className={`mt-2 text-sm text-ink-secondary ${msg.is_privileged ? 'rounded-lg border border-danger-line bg-danger-soft px-3 py-2' : ''}`}>
                                 <p className="whitespace-pre-wrap wrap-break-word" dir="auto">
                                   {msg.content || msg.text || t("timeline.noContent")}
                                 </p>
                               </div>
+                              {msg.is_internal && canPrivileged && (
+                                <button
+                                  type="button"
+                                  className="mt-1.5 min-h-6 text-xs font-medium text-link hover:underline disabled:opacity-60"
+                                  disabled={privilegeBusy === (msg?.id || msg?._id || msg?.message_id)}
+                                  onClick={() => (msg.is_privileged ? setPrivilegeOff(msg) : setNotePrivilege(msg, true))}
+                                >
+                                  {msg.is_privileged ? t("timeline.privilege.remove") : t("timeline.privilege.mark")}
+                                </button>
+                              )}
                             </div>
                           </div>
                           )}
@@ -846,6 +904,20 @@ const CaseDetail = () => {
                       value={messageText}
                       onChange={(e) => setMessageText(e.target.value)}
                     />
+                    {isInternal && canPrivileged && (
+                      <label className="mt-2 flex items-start gap-2 text-xs font-medium text-ink-secondary cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5 h-4 w-4 rounded border-line-strong text-accent-fg focus:ring-accent-ring"
+                          checked={isPrivileged}
+                          onChange={(e) => setIsPrivileged(e.target.checked)}
+                        />
+                        <span>
+                          {t("timeline.privilege.checkbox")}
+                          <span className="block font-normal text-ink-muted">{t("timeline.privilege.checkboxHint")}</span>
+                        </span>
+                      </label>
+                    )}
                     {!isInternal && ackOutstanding && (
                       <p className="mt-1.5 text-xs text-ink-muted">
                         {t("timeline.firstReplyAck")}
@@ -1118,6 +1190,26 @@ const CaseDetail = () => {
           </Card>
         </div>
       )}
+      {/* Removing the privileged mark shows the note to everyone who reads
+          internal notes (XPAI-162), so it's confirmed first. */}
+      <Modal
+        isOpen={Boolean(privilegeOff)}
+        onClose={privilegeBusy ? () => {} : () => setPrivilegeOff(null)}
+        title={t("timeline.privilege.removeTitle")}
+        size="small"
+        footer={
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
+            <Button variant="secondary" onClick={() => setPrivilegeOff(null)} disabled={Boolean(privilegeBusy)}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button variant="danger" onClick={() => setNotePrivilege(privilegeOff, false)} isLoading={Boolean(privilegeBusy)}>
+              {t("timeline.privilege.remove")}
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-sm text-ink-secondary">{t("timeline.privilege.removeBody")}</p>
+      </Modal>
     </div>
   );
 };

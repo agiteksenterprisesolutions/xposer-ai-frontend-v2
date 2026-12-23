@@ -5,9 +5,10 @@
 // is an English sentence, so known event types are worded here from
 // `details`; an unknown type falls back to that summary.
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUp, ArrowRightLeft, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
+import { ArrowDownUp, ArrowRightLeft, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, ListTodo, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
 import { aiFeatureLabel, aiLevelLabel } from '../../utils/aiSwitches';
+import { formatDateTime } from '../../utils/formatters';
 
 const tierLabel = (tier) => CONFIDENTIALITY_TIERS.find((option) => option.value === tier)?.label || tier;
 const TIER_RANK = { standard: 0, confidential: 1, restricted: 2 };
@@ -48,6 +49,10 @@ const ICONS = {
   case_action_removed: ClipboardCheck,
   feedback_sent: ClipboardCheck,
   feedback_unreachable: ClipboardCheck,
+  task_added: ListTodo,
+  task_updated: ListTodo,
+  task_done: ListTodo,
+  task_cancelled: ListTodo,
 };
 
 // Events whose `details.reason` is shown under the sentence.
@@ -126,6 +131,17 @@ const useEventText = (item, nameFor) => {
       return d.level
         ? t('history.aiSkipped', { feature: aiFeatureLabel(d.feature), reason: aiLevelLabel(d.level) })
         : item.summary || t('history.aiSkippedNoReason', { feature: aiFeatureLabel(d.feature) });
+    // XPAI-162: investigation tasks. The task's title isn't in the event.
+    case 'task_added':
+    case 'task_updated':
+    case 'task_done':
+    case 'task_cancelled': {
+      const owner = d.owner?.name || d.owner_name || (typeof d.owner === 'string' && !/^[0-9a-f-]{20,}$/i.test(d.owner) ? d.owner : null);
+      const key = { task_added: 'taskAdded', task_updated: 'taskUpdated', task_done: 'taskDone', task_cancelled: 'taskCancelled' }[item.type];
+      if (!owner) return t(`history.${key}NoOwner`);
+      if (item.type === 'task_added' && d.due_at) return t('history.taskAddedDue', { owner, due: formatDateTime(d.due_at) });
+      return t(`history.${key}`, { owner });
+    }
     default:
       return item?.summary || t('history.other');
   }

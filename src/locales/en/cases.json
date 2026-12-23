@@ -238,7 +238,19 @@
     "messagePlaceholder": "Send a message to the reporter…",
     "firstReplyAck": "Your first reply to the reporter counts as the acknowledgement.",
     "addNote": "Add note",
-    "sendMessage": "Send message"
+    "sendMessage": "Send message",
+    "privilege": {
+      "badge": "Legally privileged",
+      "checkbox": "Legally privileged",
+      "checkboxHint": "Only people who can read privileged notes will see this note.",
+      "mark": "Mark privileged",
+      "remove": "Remove privilege",
+      "marked": "Note marked legally privileged.",
+      "removed": "Privilege removed from the note.",
+      "required": "Only people who can read legally privileged notes can do this.",
+      "removeTitle": "Remove legal privilege?",
+      "removeBody": "Everyone who can read internal notes on this case will be able to read this note. Legal advice can lose its protection once it is shared more widely."
+    }
   },
   "assign": {
     "notCleared": {
@@ -561,7 +573,16 @@
     "feedbackSent": "Feedback on the outcome sent to the reporter.",
     "feedbackUnreachable": "Recorded that the reporter can't be reached for feedback.",
     "statusChanged": "Status changed from {{from}} to {{to}}.",
-    "statusChangedTo": "Status changed to {{to}}."
+    "statusChangedTo": "Status changed to {{to}}.",
+    "taskAdded": "Task added for {{owner}}",
+    "taskAddedDue": "Task added for {{owner}}, due {{due}}",
+    "taskAddedNoOwner": "Task added",
+    "taskUpdated": "Task for {{owner}} updated",
+    "taskUpdatedNoOwner": "Task updated",
+    "taskDone": "Task for {{owner}} marked done",
+    "taskDoneNoOwner": "Task marked done",
+    "taskCancelled": "Task for {{owner}} cancelled",
+    "taskCancelledNoOwner": "Task cancelled"
   },
   "testCase": {
     "badge": "TEST",
@@ -1196,5 +1217,72 @@
     "agent": "AI agent",
     "unknownActor": "Unknown",
     "addedByStaff": "Added by staff"
+  },
+  "tasks": {
+    "title": "Investigation tasks",
+    "add": "Add task",
+    "none": "No tasks on this case yet.",
+    "noneOpen": "No open tasks.",
+    "meta": "{{owner}} · due {{due}}",
+    "noOwner": "No owner",
+    "overdue": "Overdue",
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "start": "Start",
+    "markDone": "Mark done",
+    "edit": "Edit",
+    "cancel": "Cancel task",
+    "reopen": "Reopen",
+    "showFinished_one": "Show finished ({{count}})",
+    "showFinished_other": "Show finished ({{count}})",
+    "hideFinished": "Hide finished",
+    "toast": {
+      "added": "Task added.",
+      "saved": "Task saved.",
+      "open": "Task reopened.",
+      "in_progress": "Task started.",
+      "done": "Task marked done.",
+      "cancelled": "Task cancelled."
+    },
+    "form": {
+      "addTitle": "Add a task",
+      "editTitle": "Edit task",
+      "title": "Task",
+      "description": "Details (optional)",
+      "owner": "Owner",
+      "ownerPick": "Choose who does it",
+      "ownerHint": "Only people who can investigate cases can own a task. They get reminder emails.",
+      "ownerRequired": "Choose an owner.",
+      "due": "Due",
+      "dueHint": "The owner gets a reminder a day before, and another when it's overdue.",
+      "dueRequired": "Choose when it's due.",
+      "save": "Save task",
+      "add": "Add task"
+    },
+    "errors": {
+      "owner_cannot_work": "That person can't work on this case. Choose someone else.",
+      "title_required": "A task needs a title.",
+      "task_closed": "This task is finished. Reopen it before changing it.",
+      "case_disposed": "This case has been disposed of, so tasks can't be added."
+    }
+  },
+  "myTasks": {
+    "title": "My tasks",
+    "subtitle": "Tasks you own across your cases, soonest due first.",
+    "includeFinished": "Show finished tasks",
+    "none": "You have no open tasks.",
+    "noneAll": "You have no tasks.",
+    "overdueCount_one": "{{count}} overdue",
+    "overdueCount_other": "{{count}} overdue",
+    "case": "Case",
+    "task": "Task",
+    "due": "Due",
+    "status": "Status",
+    "noAccess": "My tasks is for people who investigate cases.",
+    "loadFailed": "Couldn't load your tasks."
   }
 }

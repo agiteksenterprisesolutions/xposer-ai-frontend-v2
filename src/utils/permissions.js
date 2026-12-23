@@ -90,6 +90,8 @@ export const PERM = {
   // investigation material; case:intake marks the receiving unit.
   caseInvestigate: 'case:investigate',
   caseIntake: 'case:intake',
+  // Write and read legally privileged notes (XPAI-162).
+  notePrivileged: 'note:privileged',
   // The entity admin's own entity: its branding, posters and settings
   // (XPAI-232). Only the fixed entity_admin role can hold it.
   entityManageOwn: 'entity:manage_own',
@@ -158,6 +160,7 @@ const PERMISSION_INFO_EN = {
   'config:approve': "Approve other people's changes to protected settings",
   'case:investigate': 'Investigate cases (evidence, interviews, findings)',
   'case:intake': 'Receiving unit (receives and triages new reports)',
+  'note:privileged': 'Write and read legally privileged notes',
 };
 
 /** A line under a permission whose label alone doesn't say what it changes. */
@@ -321,6 +324,8 @@ export const ACCESS = {
   // to see and withdraw their own; the menu entry is for approvers.
   changeRequests: { staff: true },
   changeRequestsMenu: { all: [PERM.configApprove] },
+  // Investigation tasks (XPAI-162): the caller's own, across their cases.
+  myTasks: { all: [PERM.caseInvestigate] },
   // The AI register export (XPAI-144).
   aiRegister: { all: [PERM.tenantManage] },
   routingRules: { all: [PERM.routingManage] },

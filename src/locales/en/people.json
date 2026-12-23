@@ -81,6 +81,9 @@
     "case": {
       "investigate": "Investigate cases (evidence, interviews, findings)",
       "intake": "Receiving unit (receives and triages new reports)"
+    },
+    "note": {
+      "privileged": "Write and read legally privileged notes"
     }
   },
   "permHint": {

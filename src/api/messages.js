@@ -12,6 +12,17 @@ export const messagesAPI = {
     return response.data;
   },
 
+  // Mark an internal note legally privileged, or remove the mark (XPAI-162).
+  // Only note:privileged holders; returns the note.
+  setPrivilege: async (reportNumber, messageId, isPrivileged) => {
+    const response = await api.put(
+      `/messages/report/${encodeURIComponent(reportNumber)}/notes/${encodeURIComponent(messageId)}/privilege`,
+      { is_privileged: isPrivileged },
+      { skipErrorToast: true },
+    );
+    return response.data;
+  },
+
   // Send message from reporter
   sendReporterMessage: async (data) => {
     // Backend uses unified POST /messages/ for both staff and reporters

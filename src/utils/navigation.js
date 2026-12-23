@@ -8,6 +8,7 @@
 // that page needs. The reporter portal stays at /:orgSlug/reporter.
 import {
   KeyRound,
+  ListTodo,
   Route,
   SlidersHorizontal,
   Globe,
@@ -63,6 +64,8 @@ export const STAFF_NAV = [
   // Day-to-day case work
   { section: 'Overview', name: 'Dashboard', icon: Home, path: 'dashboard', access: ACCESS.caseReports },
   // Open cases right now, by risk, age, tier, entity and channel (XPAI-175).
+  // The caller's own investigation tasks (XPAI-162).
+  { section: 'Overview', name: 'My Tasks', icon: ListTodo, path: 'my-tasks', access: ACCESS.myTasks },
   { section: 'Overview', name: 'Operations', icon: Gauge, path: 'operations', access: ACCESS.caseReports },
   // Quarterly programme effectiveness KPIs (XPAI-180).
   { section: 'Overview', name: 'Programme KPIs', icon: TrendingUp, path: 'kpis', access: ACCESS.caseReports },

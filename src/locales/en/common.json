@@ -177,7 +177,8 @@
     "operations": "Operations",
     "ai-register": "AI register",
     "kpis": "Programme KPIs",
-    "change-requests": "Change requests"
+    "change-requests": "Change requests",
+    "my-tasks": "My tasks"
   },
   "tags": {
     "placeholder": "Type and press Enter",

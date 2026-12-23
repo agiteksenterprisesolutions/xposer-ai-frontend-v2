@@ -181,7 +181,8 @@
     "operations": "العمليات",
     "ai-register": "سجل الذكاء الاصطناعي",
     "kpis": "مؤشرات أداء البرنامج",
-    "change-requests": "طلبات التغيير"
+    "change-requests": "طلبات التغيير",
+    "my-tasks": "مهامي"
   },
   "tags": {
     "placeholder": "اكتب ثم اضغط Enter",
