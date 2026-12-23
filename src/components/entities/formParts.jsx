@@ -3,6 +3,7 @@
 // Small form pieces shared by the legal entity form and the organization
 // defaults page (ENTITIES.md).
 import { useId } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { localized } from '../../api/jurisdiction';
 import { monthsText } from '../../utils/checkins';
@@ -26,7 +27,7 @@ export const packMinimumMessage = (t, detail, fallback) => {
 };
 
 /** A labelled field with its hint or error, linked for screen readers. */
-export const Field = ({ label, htmlFor, hint, error, required, badge, children }) => {
+export const Field = ({ label, htmlFor, hint, error, warning, required, badge, children }) => {
   const id = useId();
   const describedBy = error || hint ? `${id}-desc` : undefined;
   return (
@@ -45,6 +46,14 @@ export const Field = ({ label, htmlFor, hint, error, required, badge, children }
         <p id={describedBy} className="text-xs text-danger-fg">{error}</p>
       ) : (
         hint && <p id={describedBy} className="text-xs text-ink-muted">{hint}</p>
+      )}
+      {/* A standing problem with the saved value, e.g. retention under the
+          pack minimum (XPAI-232). It never blocks saving. */}
+      {warning && (
+        <p role="note" className="flex items-start gap-1.5 text-xs text-warning-fg">
+          <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{warning}</span>
+        </p>
       )}
     </div>
   );

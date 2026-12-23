@@ -66,7 +66,9 @@
     "add": "Add entity",
     "settingsHeading": "Settings",
     "settingsIntro": "Each setting follows your organization defaults unless you override it here.",
-    "arabicMissing": "This entity has no Arabic name. Both names are now required, so add it before saving."
+    "arabicMissing": "This entity has no Arabic name. Both names are now required, so add it before saving.",
+    "belowPackMinimum_one": "Keep cases is {{count}} year, below the {{minimum}} years the {{pack}} jurisdiction pack requires. Cases are kept for {{minimum}} years; change this to {{minimum}} or more to match.",
+    "belowPackMinimum_other": "Keep cases is {{count}} years, below the {{minimum}} years the {{pack}} jurisdiction pack requires. Cases are kept for {{minimum}} years; change this to {{minimum}} or more to match."
   },
   "errors": {
     "identifier": "Use lowercase letters, digits, _ and - only.",

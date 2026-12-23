@@ -20,6 +20,7 @@
 //
 // Entities are never deleted (filed cases point at them), and a case's entity
 // comes only from the portal address the reporter used (§3).
+import { isolate } from '../../utils/contentLang';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -84,7 +85,17 @@ const initialInherit = (entity, tenant) =>
   );
 
 // ─── One inheritable setting: inherited (greyed + Override) or own (+ Reset) ──
-const InheritableField = ({ field, state, onChange, error, packs, locked = false, current = null, onOpenHistory }) => {
+// The backend words entity warnings in English only, so the known one is
+// built here from its facts; anything else falls back to the server's text.
+const warningText = (w, t) => {
+  if (!w) return undefined;
+  if (w.code === 'below_pack_minimum' && w.minimum_years != null && w.years != null) {
+    return t('form.belowPackMinimum', { count: w.years, minimum: w.minimum_years, pack: isolate(w.pack_code || '') });
+  }
+  return w.message;
+};
+
+const InheritableField = ({ field, state, onChange, error, warning, packs, locked = false, current = null, onOpenHistory }) => {
   const { t } = useTranslation('entities');
   const id = useId();
   const { overridden, value, inherited } = state;
@@ -151,7 +162,7 @@ const InheritableField = ({ field, state, onChange, error, packs, locked = false
 
   if (!overridden) {
     return (
-      <Field label={label} htmlFor={id} badge={badge} hint={hint}>
+      <Field label={label} htmlFor={id} badge={badge} hint={hint} warning={warning}>
         <div id={id} className="flex h-10 items-center gap-2 rounded-lg border border-line bg-sunken px-3 text-sm text-ink-muted">
           <span dir="auto" className="min-w-0 truncate" title={inheritedText(field, inherited, t, packs)}>{inheritedText(field, inherited, t, packs)}</span>
           <Badge size="small" variant="default" className="shrink-0">{t('inherit.short')}</Badge>
@@ -192,7 +203,7 @@ const InheritableField = ({ field, state, onChange, error, packs, locked = false
     );
   }
   return (
-    <Field label={label} htmlFor={id} badge={badge} error={error} hint={hint}>
+    <Field label={label} htmlFor={id} badge={badge} error={error} hint={hint} warning={warning}>
       {control}
     </Field>
   );
@@ -433,6 +444,7 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
                 state={inherit[field]}
                 onChange={(v) => setInh(field, v)}
                 error={errors[field]}
+                warning={warningText((entity?.warnings || []).find((w) => w?.field === field || (field === 'retention_years' && w?.code === 'below_pack_minimum')), t)}
                 packs={packs}
                 locked={editing && PACK_FIELDS.includes(field)}
                 current={entity}

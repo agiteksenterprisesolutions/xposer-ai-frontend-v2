@@ -31,6 +31,8 @@ import { noTypeLabel, useReportTypeNames } from '../../hooks/useReportTypeNames'
 import { useTranslation } from 'react-i18next';
 import { isRtl } from '../../utils/locale';
 import WaitingForPersonCard from '../../components/agents/WaitingForPersonCard';
+import { useCan } from '../../hooks/useCan';
+import { PERM } from '../../utils/permissions';
 
 // Tour placements are written for left-to-right; Arabic mirrors the sidebar.
 const side = (placement) =>
@@ -64,6 +66,9 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { t, i18n } = useTranslation('dashboards');
+  // User figures are for user:read_all only; an entity admin gets none
+  // (null), so the tile is left out rather than showing 0 (XPAI-232).
+  const canSeeUsers = useCan()(PERM.userReadAll);
 
   useSEO({
     title: t('admin.seo.title'),
@@ -128,7 +133,8 @@ const AdminDashboard = () => {
       trend: 'up',
       icon: Users,
       color: 'green',
-      to: `${basePath}/users?status=active`
+      to: `${basePath}/users?status=active`,
+      hidden: !canSeeUsers || (stats?.summary && stats.summary.find((s) => s.label === 'Active Users')?.value == null),
     },
     {
       title: t('admin.cards.pending'),
@@ -287,7 +293,7 @@ const AdminDashboard = () => {
 
       {/* Stat Cards — 2-up on phones so the row stays scannable */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" data-tour="admin-stats">
-        {statCards.map((stat, idx) => (
+        {statCards.filter((stat) => !stat.hidden).map((stat, idx) => (
           <Card
             key={idx}
             hover
