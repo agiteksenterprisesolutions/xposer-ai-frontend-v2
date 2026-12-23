@@ -559,7 +559,9 @@
     "actionRemoved": "Action removed: {{type}}.",
     "actionRemovedNoType": "Action removed.",
     "feedbackSent": "Feedback on the outcome sent to the reporter.",
-    "feedbackUnreachable": "Recorded that the reporter can't be reached for feedback."
+    "feedbackUnreachable": "Recorded that the reporter can't be reached for feedback.",
+    "statusChanged": "Status changed from {{from}} to {{to}}.",
+    "statusChangedTo": "Status changed to {{to}}."
   },
   "testCase": {
     "badge": "TEST",
@@ -635,7 +637,14 @@
       "dismissLabel": "Dismiss the suggestion {{number}}",
       "dismissed": "Suggestion {{number}} dismissed. It won't be suggested for this case again.",
       "duplicateHint": "As a duplicate, the newer case ({{newer}}) is marked as a duplicate of {{older}}."
-    }
+    },
+    "caseSearch": "Other case: number or words from its title",
+    "caseSearchHint": "Type at least 2 characters and pick a case, or enter its full number.",
+    "caseSearchResults": "Matching cases",
+    "searching": "Searching…",
+    "noMatches": "No matching case you can open.",
+    "resultCount_one": "{{count}} case found",
+    "resultCount_other": "{{count}} cases found"
   },
   "exclusions": {
     "title": "Kept off this case",

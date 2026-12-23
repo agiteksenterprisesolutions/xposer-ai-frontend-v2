@@ -5,7 +5,7 @@
 // is an English sentence, so known event types are worded here from
 // `details`; an unknown type falls back to that summary.
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUp, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
+import { ArrowDownUp, ArrowRightLeft, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
 import { aiFeatureLabel, aiLevelLabel } from '../../utils/aiSwitches';
 
@@ -13,6 +13,7 @@ const tierLabel = (tier) => CONFIDENTIALITY_TIERS.find((option) => option.value 
 const TIER_RANK = { standard: 0, confidential: 1, restricted: 2 };
 
 const ICONS = {
+  status_changed: ArrowRightLeft,
   tier_changed: ArrowDownUp,
   unassigned_on_tier_change: UserMinus,
   routed: Route,
@@ -57,7 +58,15 @@ const useEventText = (item, nameFor) => {
   const { t } = useTranslation('cases');
   const d = item?.details || {};
   const actor = item?.actor?.name || t('timeline.system');
+  // Staff status names; an unknown status reads as itself.
+  const status = (s) => t(`reportStatus.${s}`, { ns: 'common', defaultValue: String(s || '').replace(/_/g, ' ') });
   switch (item?.type) {
+    // XPAI-167: every status change, including the automatic move to In
+    // progress on assignment. The actor is the row's heading.
+    case 'status_changed':
+      if (d.from && d.to) return t('history.statusChanged', { from: status(d.from), to: status(d.to) });
+      if (d.to) return t('history.statusChangedTo', { to: status(d.to) });
+      return item.summary || t('history.other');
     case 'tier_changed': {
       const raised = (TIER_RANK[d.to] ?? 0) > (TIER_RANK[d.from] ?? 0);
       return t(raised ? 'history.tierRaised' : 'history.tierLowered', { from: tierLabel(d.from), to: tierLabel(d.to) });

@@ -20,7 +20,8 @@ import Card from '../ui/Card';
 import Button from '../ui/Button';
 import Alert from '../ui/Alert';
 import Skeleton from '../ui/Skeleton';
-import Input, { Select, Textarea } from '../ui/Input';
+import { Select, Textarea } from '../ui/Input';
+import CaseSearchField from './CaseSearchField';
 import { StatusBadge } from '../ui/Badge';
 import { ConfirmationModal } from '../ui/Modal';
 import { reportsAPI } from '../../api/reports';
@@ -192,15 +193,13 @@ const LinkedCasesCard = ({ report, orgSlug, canManage, onChanged }) => {
         )}
         {canManage && adding && (
           <form className="space-y-3 border-t border-line-subtle pt-3" onSubmit={add} noValidate>
-            <Input
-              label={t('links.caseNumber')}
+            <CaseSearchField
               value={form.to}
-              onChange={(e) => {
-                setForm((f) => ({ ...f, to: e.target.value }));
+              onChange={(to) => {
+                setForm((f) => ({ ...f, to }));
                 setFormError(null);
               }}
-              dir="ltr"
-              required
+              excludeIds={[report.id, ...(links || []).map((l) => l.case?.id).filter(Boolean)]}
               autoFocus
             />
             <Select

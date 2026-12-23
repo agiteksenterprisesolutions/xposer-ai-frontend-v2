@@ -623,7 +623,9 @@
     "actionRemoved": "أُزيل إجراء: {{type}}.",
     "actionRemovedNoType": "أُزيل إجراء.",
     "feedbackSent": "أُرسل إلى المبلّغ رد على النتيجة.",
-    "feedbackUnreachable": "سُجِّل تعذّر الوصول إلى المبلّغ لتقديم الرد."
+    "feedbackUnreachable": "سُجِّل تعذّر الوصول إلى المبلّغ لتقديم الرد.",
+    "statusChanged": "تغيّرت الحالة من {{from}} إلى {{to}}.",
+    "statusChangedTo": "تغيّرت الحالة إلى {{to}}."
   },
   "testCase": {
     "badge": "اختبار",
@@ -703,7 +705,18 @@
       "dismissLabel": "تجاهل اقتراح البلاغ {{number}}",
       "dismissed": "تم تجاهل اقتراح البلاغ {{number}}. لن يُقترح لهذا البلاغ مرة أخرى.",
       "duplicateHint": "عند الربط كتكرار، يُعلَّم البلاغ الأحدث ({{newer}}) على أنه مكرر للبلاغ {{older}}."
-    }
+    },
+    "caseSearch": "القضية الأخرى: رقمها أو كلمات من عنوانها",
+    "caseSearchHint": "اكتب حرفين على الأقل واختر قضية، أو أدخل رقمها كاملًا.",
+    "caseSearchResults": "القضايا المطابقة",
+    "searching": "جارٍ البحث…",
+    "noMatches": "لا توجد قضية مطابقة يمكنك فتحها.",
+    "resultCount_zero": "لم يُعثر على قضايا",
+    "resultCount_one": "عُثر على قضية واحدة",
+    "resultCount_two": "عُثر على قضيتين",
+    "resultCount_few": "عُثر على {{count}} قضايا",
+    "resultCount_many": "عُثر على {{count}} قضية",
+    "resultCount_other": "عُثر على {{count}} قضية"
   },
   "exclusions": {
     "title": "المستبعَدون من هذه الحالة",
