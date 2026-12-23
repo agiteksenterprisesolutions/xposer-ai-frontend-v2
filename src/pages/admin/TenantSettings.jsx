@@ -32,6 +32,8 @@ import TestLinkCard from '../../components/entities/TestLinkCard';
 import AiSwitchesCard from '../../components/entities/AiSwitchesCard';
 import { useAuthStore } from '../../store/authStore';
 import { formatMonths, parseMonths } from '../../utils/checkins';
+import { isApprovalRequired } from '../../utils/approval';
+import PendingApprovalNotice from '../../components/settings/PendingApprovalNotice';
 
 const BASE_FIELDS = ['default_language', 'default_currency', 'default_retention_years', 'checkin_schedule_months'];
 // Newer settings, shown only once the backend sends them:
@@ -124,6 +126,12 @@ const TenantSettings = () => {
       setForm(toForm(saved));
       toast.success(t('tenant.saved'));
     } catch (err) {
+      // A retention change held for approval (XPAI-212): the whole save waits,
+      // so show the settings as they still are.
+      if (isApprovalRequired(err)) {
+        setForm(toForm(settings));
+        return;
+      }
       const { summary, problems } = describeError(err);
       const field = problems?.[0]?.field?.split('.').pop();
       const code = err?.response?.data?.detail?.code || problems?.[0]?.code;
@@ -149,6 +157,8 @@ const TenantSettings = () => {
       </div>
 
       {loadError && <Alert variant="error">{loadError}</Alert>}
+
+      <PendingApprovalNotice kinds={['tenant_defaults']} />
 
       {missing.length > 0 && (
         <Alert variant="warning" title={t('tenant.missingTitle')}>

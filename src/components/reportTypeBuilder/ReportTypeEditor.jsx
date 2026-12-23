@@ -73,6 +73,7 @@ const ReportTypeEditor = ({
   canApprove = true,
   liveLocked = false,
   version = null,
+  notice = null,
 }) => {
   const draft = useReportTypeDraft(initialData);
   const { t, i18n } = useTranslation('builder');
@@ -356,6 +357,8 @@ const ReportTypeEditor = ({
           )}
         </div>
       </header>
+
+      {notice && <div className="border-b border-line px-4 py-3 sm:px-6">{notice}</div>}
 
       {liveLocked && (
         <p className="flex items-start gap-2 border-b border-line bg-warning-soft px-4 py-2 text-xs text-warning-fg sm:px-6" role="status">

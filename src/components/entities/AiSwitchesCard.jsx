@@ -18,6 +18,8 @@ import Card from '../ui/Card';
 import Alert from '../ui/Alert';
 import Badge from '../ui/Badge';
 import Skeleton from '../ui/Skeleton';
+import { isApprovalRequired } from '../../utils/approval';
+import PendingApprovalNotice from '../settings/PendingApprovalNotice';
 import { tenantSettingsAPI } from '../../api/entities';
 import { describeError } from '../../utils/errors';
 import { aiFeatureLabel, aiLevelLabel } from '../../utils/aiSwitches';
@@ -58,6 +60,9 @@ const AiSwitchesCard = () => {
         }),
       );
     } catch (err) {
+      // Held for a second person's approval (XPAI-212): nothing changed, the
+      // switch stays as it was and the toast has said why.
+      if (isApprovalRequired(err)) return;
       setError(describeError(err).summary);
     } finally {
       setBusy(null);
@@ -76,6 +81,7 @@ const AiSwitchesCard = () => {
       </Card.Header>
       <Card.Content className="space-y-3">
         <p className="text-sm text-ink-muted">{t('aiSwitches.intro')}</p>
+        <PendingApprovalNotice kinds={['ai_tenant', 'ai_entity']} />
         {error && <Alert variant="error">{error}</Alert>}
         {!grid && !error && <Skeleton className="h-24 w-full" />}
         {grid && (

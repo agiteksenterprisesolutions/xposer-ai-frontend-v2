@@ -17,6 +17,7 @@ import Button from '../ui/Button';
 import Alert from '../ui/Alert';
 import LogicEditor from '../reportTypeBuilder/LogicEditor';
 import ChipPicker from './ChipPicker';
+import { isApprovalRequired } from '../../utils/approval';
 import { routingRulesAPI } from '../../api/routingRules';
 import { localized } from '../../api/jurisdiction';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
@@ -140,6 +141,12 @@ const RuleEditor = ({ isOpen, rule, onClose, onSaved, types = [], entities = [],
       onSaved?.(saved);
       onClose();
     } catch (err) {
+      // Held for approval (XPAI-212): nothing saved yet; the rules page shows
+      // it as waiting.
+      if (isApprovalRequired(err)) {
+        onClose();
+        return;
+      }
       const described = describeError(err);
       const list = (described.problems || []).map((p) => ({ severity: 'error', ...p }));
       // 422 from the schema points at body.* paths; keep only the field part.

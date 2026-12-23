@@ -19,6 +19,8 @@ import { canApproveReportTypes } from '../../utils/permissions';
 import ReportTypeEditor from '../../components/reportTypeBuilder/ReportTypeEditor';
 import ReportTypeEditorSkeleton from '../../components/reportTypeBuilder/ReportTypeEditorSkeleton';
 import { fromLoaded } from '../../components/reportTypeBuilder/model';
+import PendingApprovalNotice from '../../components/settings/PendingApprovalNotice';
+import { isApprovalRequired } from '../../utils/approval';
 
 const EditReportType = () => {
   const { id } = useParams();
@@ -66,34 +68,47 @@ const EditReportType = () => {
   const save = async (form) => {
     setSaving(true);
     try {
-      const status = reportTypeStatus(form);
-      // Every field survives the round trip — governance fields, core-field
-      // flags, option labels and section keys included.
-      const payload = liveLocked
-        ? { name: form.name?.trim(), description: form.description || '', ...(status !== 'active' ? { status } : {}) }
-        : toReportTypePayload(form, { keepIds: true });
-      const saved = await reportTypesAPI.updateReportType(id, payload);
-      // Changing the questions saves a new version; nothing else does.
-      const before = reportType?.version;
-      toast.success(
-        savedStatus !== 'active' && status === 'active'
-          ? t('edit.approved', { name: form.name?.trim() })
-          : saved?.version != null && before != null && saved.version > before
-            ? t('edit.savedVersion', { version: saved.version })
-            : t('edit.saved'),
-      );
-      // governance_problems reflect the settings just saved; fetch them if
-      // the save didn't send them back.
-      const fresh =
-        saved?.sections && Array.isArray(saved.governance_problems)
-          ? saved
-          : await reportTypesAPI.getReportType(id).catch(() => saved);
-      if (fresh?.sections) {
-        setReportType(fresh);
-        setVersion((v) => v + 1);
-      }
+      await saveNow(form);
+    } catch (err) {
+      // Held for a second person's approval (XPAI-212): an active type's tier,
+      // owners or retention changed, and the whole save waits. Show the type
+      // as it still is; the notice says what is waiting.
+      if (!isApprovalRequired(err)) throw err;
+      const fresh = await reportTypesAPI.getReportType(id).catch(() => null);
+      if (fresh?.sections) setReportType(fresh);
+      setVersion((v) => v + 1);
     } finally {
       setSaving(false);
+    }
+  };
+
+  // The save itself; `save` above wraps it for the four-eyes case.
+  const saveNow = async (form) => {
+    const status = reportTypeStatus(form);
+    // Every field survives the round trip — governance fields, core-field
+    // flags, option labels and section keys included.
+    const payload = liveLocked
+      ? { name: form.name?.trim(), description: form.description || '', ...(status !== 'active' ? { status } : {}) }
+      : toReportTypePayload(form, { keepIds: true });
+    const saved = await reportTypesAPI.updateReportType(id, payload);
+    // Changing the questions saves a new version; nothing else does.
+    const before = reportType?.version;
+    toast.success(
+      savedStatus !== 'active' && status === 'active'
+        ? t('edit.approved', { name: form.name?.trim() })
+        : saved?.version != null && before != null && saved.version > before
+          ? t('edit.savedVersion', { version: saved.version })
+          : t('edit.saved'),
+    );
+    // governance_problems reflect the settings just saved; fetch them if
+    // the save didn't send them back.
+    const fresh =
+      saved?.sections && Array.isArray(saved.governance_problems)
+        ? saved
+        : await reportTypesAPI.getReportType(id).catch(() => saved);
+    if (fresh?.sections) {
+      setReportType(fresh);
+      setVersion((v) => v + 1);
     }
   };
 
@@ -123,6 +138,7 @@ const EditReportType = () => {
       canApprove={canApprove}
       liveLocked={liveLocked}
       onSave={save}
+      notice={<PendingApprovalNotice kinds={['report_type']} target={reportType.id || reportType._id} />}
       onExit={() => navigate(listPath)}
       initialStep={stepRef.current}
       onStepChange={(step) => {

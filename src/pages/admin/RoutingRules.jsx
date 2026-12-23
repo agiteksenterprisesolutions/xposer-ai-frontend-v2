@@ -22,6 +22,8 @@ import FlagBadge from '../../components/reports/FlagBadge';
 import RuleEditor, { ProblemList } from '../../components/routing/RuleEditor';
 import RoutingPreview from '../../components/routing/RoutingPreview';
 import { caseRoles, errorsOf, warningsOf } from '../../components/routing/ruleUtils';
+import { isApprovalRequired } from '../../utils/approval';
+import PendingApprovalNotice from '../../components/settings/PendingApprovalNotice';
 import { routingRulesAPI } from '../../api/routingRules';
 import { reportTypesAPI } from '../../api/reportTypes';
 import { entitiesAPI } from '../../api/entities';
@@ -105,7 +107,7 @@ const RoutingRules = () => {
       if (items.length) setRules(items);
     } catch (err) {
       setRules(previous);
-      toast.error(describeError(err).summary);
+      if (!isApprovalRequired(err)) toast.error(describeError(err).summary);
     }
   };
 
@@ -117,7 +119,7 @@ const RoutingRules = () => {
       if (saved?.id) setRules((list) => list.map((r) => (r.id === saved.id ? saved : r)));
     } catch (err) {
       setRules((list) => list.map((r) => (r.id === rule.id ? { ...r, active: !active } : r)));
-      toast.error(describeError(err).summary);
+      if (!isApprovalRequired(err)) toast.error(describeError(err).summary);
     }
   };
 
@@ -128,8 +130,10 @@ const RoutingRules = () => {
       toast.success(t('toast.deleted', { name: deleting.name }));
       setDeleting(null);
       load();
-    } catch {
-      // The interceptor has shown why.
+    } catch (err) {
+      // The interceptor has shown why; a delete held for approval (XPAI-212)
+      // leaves the rule in place until it is approved.
+      if (isApprovalRequired(err)) setDeleting(null);
     } finally {
       setBusy(false);
     }
@@ -148,6 +152,8 @@ const RoutingRules = () => {
       </div>
 
       <p className="sr-only" aria-live="polite">{announce}</p>
+
+      <PendingApprovalNotice kinds={['routing_rule_create', 'routing_rule_update', 'routing_rule_delete', 'routing_rule_order']} />
 
       {loadError ? (
         <Alert variant="error">{loadError}</Alert>

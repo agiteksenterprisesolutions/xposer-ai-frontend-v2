@@ -7,6 +7,8 @@ import i18n from '../i18n';
 const te = (key) => i18n.t(`errors.${key}`, { ns: 'common' });
 import { normaliseError } from '../utils/errors';
 import { SET_PASSWORD_PATH } from '../utils/passwordPolicy';
+import { toast } from 'react-toastify';
+import { ApprovalRequiredError, isApprovalResponse } from '../utils/approval';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://demo.agiteks.com/wbbe';
 
@@ -55,7 +57,19 @@ api.interceptors.request.use(
 //
 // Response interceptor for error handling
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Four-eyes (XPAI-212): a protected settings save answers 202 and is held
+    // as a change request, not applied. Reject it so no screen shows the new
+    // value as saved; the screen puts the old value back. One toast says why,
+    // and the pending list is refreshed so the "Waiting for approval" notice
+    // appears on the setting.
+    if (isApprovalResponse(response)) {
+      toast.info(i18n.t('approval.sent', { ns: 'common' }), { toastId: 'approval-required' });
+      import('../store/pendingChangesStore').then(({ usePendingChanges }) => usePendingChanges.getState().refresh());
+      return Promise.reject(new ApprovalRequiredError(response));
+    }
+    return response;
+  },
   (error) => {
     if (error.response) {
       const { status, data } = error.response;

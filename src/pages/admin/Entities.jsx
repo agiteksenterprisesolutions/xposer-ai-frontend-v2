@@ -21,6 +21,8 @@
 // Entities are never deleted (filed cases point at them), and a case's entity
 // comes only from the portal address the reporter used (§3).
 import { isolate } from '../../utils/contentLang';
+import { isApprovalRequired } from '../../utils/approval';
+import PendingApprovalNotice from '../../components/settings/PendingApprovalNotice';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -362,6 +364,11 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
       onSaved(saved);
       onClose();
     } catch (err) {
+      // A retention change held for approval (XPAI-212): nothing saved yet.
+      if (isApprovalRequired(err)) {
+        onClose();
+        return;
+      }
       const { summary, problems } = describeError(err);
       const detail = err?.response?.data?.detail || {};
       const code = detail.code || problems?.[0]?.code;
@@ -406,6 +413,7 @@ const EntityForm = ({ isOpen, onClose, entity, settingsOnly, tenant, packs, regu
     >
       <div className="space-y-5">
         {arabicMissing && <Alert variant="warning">{t('form.arabicMissing')}</Alert>}
+        {editing && <PendingApprovalNotice kinds={['entity_settings']} target={entity.id} />}
 
         {!settingsOnly && (
           <>

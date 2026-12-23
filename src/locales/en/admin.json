@@ -450,5 +450,105 @@
     "generatedAt": "Generated {{when}}",
     "yes": "Yes",
     "no": "No"
+  },
+  "changeRequests": {
+    "title": "Change requests",
+    "intro": "Changes you made to protected settings that are waiting for another person's approval. You can withdraw a request while it waits.",
+    "introApprover": "Changes to protected settings wait here until someone other than the person who asked approves or rejects them. Approving applies the change exactly as it was asked. Requests expire after 7 days.",
+    "fourEyesOff": "Approval by a second person is switched off for this organization, so protected settings save at once. Requests already waiting can still be decided.",
+    "filterLabel": "Which requests to show",
+    "filter": {
+      "pending": "Waiting",
+      "all": "All"
+    },
+    "emptyPending": "Nothing is waiting for approval.",
+    "empty": "No change requests yet.",
+    "someone": "Someone",
+    "askedBy": "Asked by {{name}} on {{date}}",
+    "askedByYou": "You asked on {{date}}",
+    "expires": "expires {{date}}",
+    "decided": {
+      "approved": "Approved by {{name}} on {{date}}",
+      "rejected": "Rejected by {{name}} on {{date}}",
+      "withdrawn": "Withdrawn on {{date}}",
+      "failed": "Approved by {{name}} on {{date}}, but it could not be applied",
+      "expired": "Expired on {{date}}"
+    },
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn",
+      "expired": "Expired",
+      "failed": "Failed"
+    },
+    "reason": "Reason:",
+    "failedBecause": "Not applied:",
+    "valuesCaption": "What the change would set",
+    "col": {
+      "field": "Setting",
+      "before": "Before",
+      "after": "Change to",
+      "now": "Now"
+    },
+    "withdraw": "Withdraw",
+    "reject": "Reject",
+    "approve": "Approve and apply",
+    "rejectTitle": "Reject this change?",
+    "rejectBody": "The change to {{setting}} won't be applied. The person who asked will see your reason.",
+    "rejectReason": "Reason (optional)",
+    "rejectReasonHint": "Recorded in the audit log.",
+    "toast": {
+      "approved": "Approved. The change to {{setting}} is applied.",
+      "rejected": "Rejected. The change to {{setting}} won't be applied.",
+      "withdrawn": "Withdrawn. The change to {{setting}} won't be applied."
+    },
+    "errors": {
+      "own_request": "You can't approve your own change. Another approver has to.",
+      "approver_only": "Only someone who approves settings changes can do this.",
+      "not_found": "This change request no longer exists.",
+      "not_pending": "This request has already been decided.",
+      "expired": "This request expired after 7 days. Make the change again.",
+      "change_failed": "The change could not be applied as things stand now, so nothing changed.",
+      "change_failedWhy": "The change could not be applied as things stand now, so nothing changed: {{error}}"
+    },
+    "notice": {
+      "title": "Waiting for approval",
+      "body": "A change to {{setting}}, asked by {{name}} on {{date}}, isn't applied until another approver approves it. The values shown are the current ones.",
+      "link": "See the request"
+    },
+    "kind": {
+      "escalation_policy": "Escalation policy",
+      "routing_rule_create": "New routing rule",
+      "routing_rule_update": "Routing rule",
+      "routing_rule_delete": "Deleting a routing rule",
+      "routing_rule_order": "Order of routing rules",
+      "report_type": "Report type",
+      "tenant_defaults": "Organization defaults",
+      "entity_settings": "Legal entity settings",
+      "ai_tenant": "AI switches",
+      "ai_entity": "AI switches for an entity"
+    },
+    "kindWithTarget": "{{kind}}: {{target}}",
+    "on": "On",
+    "off": "Off",
+    "field": {
+      "retention_years": "Keep cases (years)",
+      "default_retention_years": "Keep cases (years)",
+      "confidentiality_tier": "Confidentiality tier",
+      "default_owner_role": "Owner role",
+      "alternate_owner_role": "Backup owner role",
+      "senior_tier": "Tier for senior cases",
+      "senior_level": "Senior level",
+      "senior_route": "Route for senior cases",
+      "retaliation_route": "Route for retaliation",
+      "name": "Name",
+      "priority": "Priority",
+      "active": "Active",
+      "match": "When",
+      "actions": "Then",
+      "rule_ids": "Order",
+      "features": "AI features"
+    }
   }
 }

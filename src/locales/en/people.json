@@ -74,6 +74,9 @@
     },
     "retention": {
       "review": "Review cases due for deletion"
+    },
+    "config": {
+      "approve": "Approve other people's changes to protected settings"
     }
   },
   "permHint": {

@@ -84,6 +84,8 @@ export const PERM = {
   portalManage: 'portal:manage',
   // The tenant's defaults every legal entity inherits (XPAI-222).
   tenantManage: 'tenant:manage',
+  // Approve other people's changes to protected settings (four-eyes, XPAI-212).
+  configApprove: 'config:approve',
   // The entity admin's own entity: its branding, posters and settings
   // (XPAI-232). Only the fixed entity_admin role can hold it.
   entityManageOwn: 'entity:manage_own',
@@ -149,6 +151,7 @@ const PERMISSION_INFO_EN = {
   'routing:manage': 'Manage routing rules',
   'sso:manage': 'Manage reporter sign-in',
   'tenant:manage': 'Manage tenant settings',
+  'config:approve': "Approve other people's changes to protected settings",
 };
 
 /** A line under a permission whose label alone doesn't say what it changes. */
@@ -308,6 +311,10 @@ export const ACCESS = {
   // Portal addresses are tenant-admin only; branding and posters are also
   // open to an entity admin for their own entity (ENTITY_ADMIN.md §3).
   tenantSettings: { all: [PERM.tenantManage] },
+  // Change requests (four-eyes, XPAI-212): any staff member may open the page
+  // to see and withdraw their own; the menu entry is for approvers.
+  changeRequests: { staff: true },
+  changeRequestsMenu: { all: [PERM.configApprove] },
   // The AI register export (XPAI-144).
   aiRegister: { all: [PERM.tenantManage] },
   routingRules: { all: [PERM.routingManage] },

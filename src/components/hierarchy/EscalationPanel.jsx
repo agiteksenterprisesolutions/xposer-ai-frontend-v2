@@ -35,6 +35,8 @@ import Button from '../ui/Button';
 import Alert from '../ui/Alert';
 import Badge from '../ui/Badge';
 import Skeleton from '../ui/Skeleton';
+import { isApprovalRequired } from '../../utils/approval';
+import PendingApprovalNotice from '../settings/PendingApprovalNotice';
 import { orgEscalationAPI } from '../../api/orgEscalation';
 import { reportsAPI } from '../../api/reports';
 import { normalizeListResponse } from '../../utils/pagination';
@@ -636,6 +638,12 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
       setDraft(editableOf(data));
       toast.success(t('escalation.saved'));
     } catch (error) {
+      // Held for a second person's approval (XPAI-212): show the policy as it
+      // still is; the notice above says what is waiting.
+      if (isApprovalRequired(error)) {
+        setDraft(saved);
+        return;
+      }
       const described = describeError(error);
       const code = (error?.response?.data ?? error)?.detail?.code;
       if (described.status === 403) {
@@ -717,6 +725,7 @@ const EscalationPanel = ({ canManage, onGoTo, onDirtyChange }) => {
 
   return (
     <div className="space-y-5 pb-20">
+      <PendingApprovalNotice kinds={['escalation_policy']} />
       <Card>
         <Card.Content className="space-y-6">
           <div className="flex items-start gap-4">

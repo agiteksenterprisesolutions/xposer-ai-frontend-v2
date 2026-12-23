@@ -303,6 +303,8 @@ export const useAuthStore = create(
         // so signing a reporter out never loads the SDK.
         const { authVia, token } = get();
         if (authVia === 'firebase' || (!authVia && token)) signOutOfFirebase();
+        // The next person mustn't see this one's pending change requests (XPAI-212).
+        import('./pendingChangesStore').then(({ usePendingChanges }) => usePendingChanges.getState().reset());
 
         set({
           user: null,
