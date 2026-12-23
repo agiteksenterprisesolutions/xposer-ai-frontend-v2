@@ -179,7 +179,8 @@
     "kpis": "Programme KPIs",
     "change-requests": "Change requests",
     "my-tasks": "My tasks",
-    "message-templates": "Reporter messages"
+    "message-templates": "Reporter messages",
+    "hr-checks": "HR checks"
   },
   "tags": {
     "placeholder": "Type and press Enter",

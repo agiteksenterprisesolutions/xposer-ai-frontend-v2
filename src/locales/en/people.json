@@ -84,6 +84,9 @@
     },
     "note": {
       "privileged": "Write and read legally privileged notes"
+    },
+    "hr": {
+      "detriment": "Do HR detriment checks and keep the protective-measures register"
     }
   },
   "permHint": {

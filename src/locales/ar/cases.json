@@ -659,7 +659,14 @@
     "reassignedDeactivated": "عُطّل حساب {{from}}؛ أُعيد إسنادها إلى {{to}}",
     "reassignedDeactivatedQueue": "عُطّل حساب {{from}}؛ القضية تنتظر في قائمة الانتظار",
     "reassignedRole": "غادر {{from}} دور {{role}}؛ أُعيد إسنادها إلى {{to}}",
-    "reassignedRoleQueue": "غادر {{from}} دور {{role}}؛ القضية تنتظر في قائمة الانتظار"
+    "reassignedRoleQueue": "غادر {{from}} دور {{role}}؛ القضية تنتظر في قائمة الانتظار",
+    "hrConcern_zero": "أثار فحص للموارد البشرية مخاوف",
+    "hrConcern_one": "أثار فحص للموارد البشرية بعد شهر من الإغلاق مخاوف",
+    "hrConcern_two": "أثار فحص للموارد البشرية بعد شهرين من الإغلاق مخاوف",
+    "hrConcern_few": "أثار فحص للموارد البشرية بعد {{count}} أشهر من الإغلاق مخاوف",
+    "hrConcern_many": "أثار فحص للموارد البشرية بعد {{count}} شهرًا من الإغلاق مخاوف",
+    "hrConcern_other": "أثار فحص للموارد البشرية بعد {{count}} شهر من الإغلاق مخاوف",
+    "hrConcernNoMonths": "أثار فحص للموارد البشرية مخاوف"
   },
   "testCase": {
     "badge": "اختبار",

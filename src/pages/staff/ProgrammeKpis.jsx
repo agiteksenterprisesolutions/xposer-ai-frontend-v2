@@ -26,6 +26,10 @@ import { reportsAPI } from '../../api/reports';
 import { describeError } from '../../utils/errors';
 import { intlLocale } from '../../utils/locale';
 import useSEO from '../../hooks/useSEO';
+import { recentQuarters } from '../../utils/quarters';
+import HrStatsCard from '../../components/hr/HrStatsCard';
+import { useCan } from '../../hooks/useCan';
+import { ACCESS } from '../../utils/permissions';
 
 // The seven KPIs, in the order of their definitions, with how each is shown.
 const KNOWN = {
@@ -110,22 +114,6 @@ const normalise = (data, lang) => {
   };
 };
 
-/** The last eight quarters, newest first: "2026-Q4", … */
-const recentQuarters = () => {
-  const now = new Date();
-  let year = now.getFullYear();
-  let q = Math.floor(now.getMonth() / 3) + 1;
-  const out = [];
-  for (let i = 0; i < 8; i += 1) {
-    out.push(`${year}-Q${q}`);
-    q -= 1;
-    if (q === 0) {
-      q = 4;
-      year -= 1;
-    }
-  }
-  return out;
-};
 
 const useFormat = () => {
   const { t } = useTranslation('dashboards');
@@ -198,6 +186,7 @@ const ProgrammeKpis = () => {
   useSEO({ title: t('kpis.title'), description: t('kpis.intro'), noIndex: true });
   const lang = i18n.resolvedLanguage === 'ar' ? 'ar' : 'en';
   const quarters = useMemo(recentQuarters, []);
+  const canHrStats = useCan()(ACCESS.hrStats);
   const [quarter, setQuarter] = useState(quarters[0]);
   const [entityCode, setEntityCode] = useState('');
   const [raw, setRaw] = useState(null);
@@ -349,6 +338,9 @@ const ProgrammeKpis = () => {
           </Card.Content>
         </Card>
       )}
+
+      {/* HR detriment checks for the same quarter (XPAI-131): counts only. */}
+      {canHrStats && <HrStatsCard quarter={quarter} />}
     </div>
   );
 };

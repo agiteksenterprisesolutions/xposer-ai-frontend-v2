@@ -595,7 +595,10 @@
     "reassignedDeactivated": "{{from}}'s account was deactivated; reassigned to {{to}}",
     "reassignedDeactivatedQueue": "{{from}}'s account was deactivated; the case is waiting in the queue",
     "reassignedRole": "{{from}} left the {{role}} role; reassigned to {{to}}",
-    "reassignedRoleQueue": "{{from}} left the {{role}} role; the case is waiting in the queue"
+    "reassignedRoleQueue": "{{from}} left the {{role}} role; the case is waiting in the queue",
+    "hrConcern_one": "An HR check {{count}} month after closing raised a concern",
+    "hrConcern_other": "An HR check {{count}} months after closing raised a concern",
+    "hrConcernNoMonths": "An HR check raised a concern"
   },
   "testCase": {
     "badge": "TEST",

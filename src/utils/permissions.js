@@ -92,6 +92,9 @@ export const PERM = {
   caseIntake: 'case:intake',
   // Write and read legally privileged notes (XPAI-162).
   notePrivileged: 'note:privileged',
+  // HR detriment checks and protective measures (XPAI-131). No role has it by
+  // default; an admin can tick it on a role without holding it.
+  hrDetriment: 'hr:detriment',
   // The entity admin's own entity: its branding, posters and settings
   // (XPAI-232). Only the fixed entity_admin role can hold it.
   entityManageOwn: 'entity:manage_own',
@@ -161,6 +164,7 @@ const PERMISSION_INFO_EN = {
   'case:investigate': 'Investigate cases (evidence, interviews, findings)',
   'case:intake': 'Receiving unit (receives and triages new reports)',
   'note:privileged': 'Write and read legally privileged notes',
+  'hr:detriment': 'Do HR detriment checks and keep the protective-measures register',
 };
 
 /** A line under a permission whose label alone doesn't say what it changes. */
@@ -329,6 +333,10 @@ export const ACCESS = {
   changeRequestsMenu: { all: [PERM.configApprove] },
   // Investigation tasks (XPAI-162): the caller's own, across their cases.
   myTasks: { all: [PERM.caseInvestigate] },
+  // HR checks (XPAI-131): the queue and case views need hr:detriment; the
+  // counts are also open to the tenant admin.
+  hrChecks: { all: [PERM.hrDetriment] },
+  hrStats: { any: [PERM.hrDetriment, PERM.tenantManage] },
   // The AI register export (XPAI-144).
   aiRegister: { all: [PERM.tenantManage] },
   routingRules: { all: [PERM.routingManage] },

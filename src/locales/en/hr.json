@@ -1,0 +1,125 @@
+{
+  "queue": {
+    "title": "HR checks",
+    "intro": "After a named or confidential reporter's case closes, HR checks at each check-in that they weren't disadvantaged for speaking up: pay, promotion, appraisal, dismissal or discipline. You see the case number and dates only, never what was reported.",
+    "dueTitle": "Checks due",
+    "dueDescription": "The check-in date has passed and the check isn't done yet. Oldest first.",
+    "case": "Case",
+    "entity": "Entity",
+    "closed": "Closed",
+    "checkin": "Check-in",
+    "due": "Due since",
+    "checkinMonths_one": "{{count}} month after closing",
+    "checkinMonths_other": "{{count}} months after closing",
+    "none": "No HR checks are due."
+  },
+  "stats": {
+    "title": "HR checks this quarter",
+    "description": "Checks whose check-in fell due in {{quarter}}, per entity. Test cases aren't counted.",
+    "caption": "HR checks per entity, {{quarter}}",
+    "quarter": "Quarter",
+    "entity": "Entity",
+    "due": "Due",
+    "completed": "Completed",
+    "concern": "With a concern",
+    "rate": "Completion",
+    "total": "Total",
+    "tenant": "Tenant",
+    "hidden": "<{{n}}",
+    "hiddenTitle": "Fewer than {{n}}: hidden to protect reporters",
+    "note": "Counts below {{n}} are hidden to protect reporters.",
+    "none": "No HR checks fell due in this quarter."
+  },
+  "case": {
+    "seoTitle": "HR check #{{number}}",
+    "title": "HR checks for case",
+    "back": "Back to HR checks",
+    "meta": "Entity: {{entity}} · Closed {{date}}",
+    "privacy": "What was reported isn't shown here. Notes and measures are encrypted. A concern adds one line to the case timeline and emails the case handler with the case number only.",
+    "notFound": "This case isn't available for HR checks. It may be anonymous, or you may be kept off it.",
+    "noCheckins": "This case has no check-ins, so there are no HR checks."
+  },
+  "items": {
+    "pay": "Pay",
+    "promotion": "Promotion",
+    "appraisal": "Appraisal",
+    "dismissal_discipline": "Dismissal or discipline"
+  },
+  "status": {
+    "no_concern": "No concern",
+    "concern": "Concern",
+    "not_applicable": "Not applicable"
+  },
+  "state": {
+    "not_due": "Not due yet",
+    "due": "Due",
+    "completed": "Completed"
+  },
+  "checklist": {
+    "title_one": "Check {{count}} month after closing",
+    "title_other": "Check {{count}} months after closing",
+    "dueOn": "Due {{date}}",
+    "concern": "Concern raised",
+    "notDue": "This check can be done from {{date}}.",
+    "note": "Note (optional)",
+    "chooseOne": "Choose one.",
+    "save": "Save HR check",
+    "locksHint": "Locked once saved.",
+    "confirmTitle": "Save this HR check?",
+    "confirmBody": "It can't be changed afterwards.",
+    "confirm": "Save",
+    "saved": "HR check saved.",
+    "savedConcern": "HR check saved. The case handler has been told a concern was raised.",
+    "completedBy": "Completed by {{name}}, {{date}}",
+    "someone": "someone",
+    "errors": {
+      "already_completed": "This check has already been completed.",
+      "not_due_yet": "This check isn't due yet."
+    }
+  },
+  "measures": {
+    "title": "Protective measures",
+    "description": "What has been put in place to protect the reporter. Measures are never deleted; an ended measure can't be changed.",
+    "add": "Add measure",
+    "none": "No protective measures recorded.",
+    "owner": "Owner: {{owner}}",
+    "since": "Since {{from}}",
+    "period": "{{from}} to {{to}}",
+    "end": "End",
+    "editAria": "Edit measure: {{measure}}",
+    "status": {
+      "active": "Active",
+      "ended": "Ended"
+    },
+    "confirmEnd": {
+      "title": "End this measure?",
+      "body": "It ends today and can't be changed afterwards. It stays in the register."
+    },
+    "toast": {
+      "added": "Measure added.",
+      "saved": "Measure saved.",
+      "ended": "Measure ended."
+    },
+    "errors": {
+      "measure_ended": "This measure has ended and can't be changed."
+    },
+    "form": {
+      "addTitle": "Add a protective measure",
+      "editTitle": "Edit protective measure",
+      "measure": "Measure",
+      "measureHint": "For example: reports to a different manager.",
+      "measureRequired": "Describe the measure (at least 3 characters).",
+      "owner": "Owner",
+      "ownerHint": "Who is responsible for it, for example Head of HR.",
+      "ownerRequired": "Say who owns it.",
+      "start": "Start date",
+      "startRequired": "Choose a start date.",
+      "end": "End date (optional)",
+      "endHint": "Leave empty while it continues.",
+      "endBeforeStart": "The end can't be before the start.",
+      "note": "Note (optional)",
+      "save": "Save",
+      "add": "Add measure"
+    }
+  }
+}

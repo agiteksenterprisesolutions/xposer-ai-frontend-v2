@@ -51,6 +51,7 @@ const ICONS = {
   feedback_unreachable: ClipboardCheck,
   information_requested: MessageSquarePlus,
   case_reassigned: UserPlus,
+  hr_concern: ShieldAlert,
   task_added: ListTodo,
   task_updated: ListTodo,
   task_done: ListTodo,
@@ -133,6 +134,9 @@ const useEventText = (item, nameFor) => {
       return d.level
         ? t('history.aiSkipped', { feature: aiFeatureLabel(d.feature), reason: aiLevelLabel(d.level) })
         : item.summary || t('history.aiSkippedNoReason', { feature: aiFeatureLabel(d.feature) });
+    // XPAI-131: the checklist itself stays with HR; only this line shows.
+    case 'hr_concern':
+      return d.months ? t('history.hrConcern', { count: d.months }) : t('history.hrConcernNoMonths');
     // XPAI-151: moved because someone left a role, was deactivated or is away.
     case 'case_reassigned': {
       const who = (p) => (p && typeof p === 'object' ? p.name || p.full_name || p.username : p) || null;

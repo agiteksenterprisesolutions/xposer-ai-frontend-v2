@@ -183,7 +183,8 @@
     "kpis": "مؤشرات أداء البرنامج",
     "change-requests": "طلبات التغيير",
     "my-tasks": "مهامي",
-    "message-templates": "رسائل المُبلّغين"
+    "message-templates": "رسائل المُبلّغين",
+    "hr-checks": "فحوصات الموارد البشرية"
   },
   "tags": {
     "placeholder": "اكتب ثم اضغط Enter",
