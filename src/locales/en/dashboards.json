@@ -365,5 +365,65 @@
       "mailbox_engagement": "Of the cases where staff wrote to the reporter, the share where the reporter replied.",
       "retaliation_reports": "Retaliation concerns raised in the quarter."
     }
+  },
+  "slaHistory": {
+    "title": "SLA history",
+    "intro": "How past cases met their deadlines, to show a regulator. Counts cases received in the period, per category (as filed) and entity (at the end of the period). Drafts, test cases and duplicates aren't counted, and the figures for a past period don't change.",
+    "period": "Period",
+    "custom": "Custom dates",
+    "from": "From",
+    "to": "To (included)",
+    "show": "Show",
+    "range": "{{from}} to {{to}}",
+    "tableTitle": "Cases received: {{period}}",
+    "caption": "SLA performance per category and entity, {{period}}",
+    "asOf": "Worked out {{date}}",
+    "asOfFrozen": "Frozen figures, stored {{date}}",
+    "col": {
+      "category": "Category",
+      "entity": "Entity",
+      "received": "Received",
+      "acknowledge": "Acknowledge",
+      "triage": "Triage",
+      "escalated": "Escalated"
+    },
+    "state": {
+      "met": "Met",
+      "breached": "Breached",
+      "open": "Open"
+    },
+    "uncategorised": "Uncategorised",
+    "tenant": "Tenant",
+    "total": "Total",
+    "none": "No cases were received in this period.",
+    "hidden": "fewer than {{n}}",
+    "hiddenTitle": "Fewer than {{n}}: hidden to protect reporters",
+    "note": "Met + breached + open + no deadline = received, for each step. Counts below {{n}} are hidden, together across rows and the total, to protect reporters. Escalated: routed up the reporting line because someone in it was implicated.",
+    "frozen": {
+      "title": "Frozen on {{date}} by {{name}}",
+      "someone": "someone",
+      "fingerprint": "Fingerprint (SHA-256):",
+      "copy": "Copy",
+      "copied": "Fingerprint copied.",
+      "copyFailed": "Couldn't copy. Select the fingerprint and copy it.",
+      "mismatch": "This frozen report no longer matches its fingerprint."
+    },
+    "freeze": {
+      "button": "Freeze as official record",
+      "notOver": "Only a period that has ended can be frozen.",
+      "confirmTitle": "Freeze {{period}}?",
+      "confirmBody": "The figures for the whole organization will be stored as the official record and can't be changed or deleted.",
+      "done": "{{period}} frozen.",
+      "errors": {
+        "period_not_over": "Only a period that has ended can be frozen.",
+        "already_frozen": "This period has already been frozen. Frozen reports can't be changed."
+      }
+    },
+    "frozenList": {
+      "title": "Frozen reports",
+      "description": "Official records. Opening one shows its stored figures.",
+      "by": "Frozen {{date}} by {{name}}",
+      "open": "Open"
+    }
   }
 }

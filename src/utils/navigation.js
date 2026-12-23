@@ -8,6 +8,7 @@
 // that page needs. The reporter portal stays at /:orgSlug/reporter.
 import {
   KeyRound,
+  History,
   HeartHandshake,
   MessageSquareText,
   ListTodo,
@@ -71,6 +72,8 @@ export const STAFF_NAV = [
   { section: 'Overview', name: 'Operations', icon: Gauge, path: 'operations', access: ACCESS.caseReports },
   // Quarterly programme effectiveness KPIs (XPAI-180).
   { section: 'Overview', name: 'Programme KPIs', icon: TrendingUp, path: 'kpis', access: ACCESS.caseReports },
+  // Past SLA performance for regulators (XPAI-176).
+  { section: 'Overview', name: 'SLA History', icon: History, path: 'sla-history', access: ACCESS.caseReports },
   { section: 'Overview', name: 'All Reports', icon: FileText, path: 'reports', access: ACCESS.caseReports },
   // HR detriment checks (XPAI-131): hr:detriment only.
   { section: 'Overview', name: 'HR Checks', icon: HeartHandshake, path: 'hr-checks', access: ACCESS.hrChecks },

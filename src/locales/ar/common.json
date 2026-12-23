@@ -184,7 +184,8 @@
     "change-requests": "طلبات التغيير",
     "my-tasks": "مهامي",
     "message-templates": "رسائل المُبلّغين",
-    "hr-checks": "فحوصات الموارد البشرية"
+    "hr-checks": "فحوصات الموارد البشرية",
+    "sla-history": "سجل مستوى الخدمة"
   },
   "tags": {
     "placeholder": "اكتب ثم اضغط Enter",

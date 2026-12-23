@@ -180,7 +180,8 @@
     "change-requests": "Change requests",
     "my-tasks": "My tasks",
     "message-templates": "Reporter messages",
-    "hr-checks": "HR checks"
+    "hr-checks": "HR checks",
+    "sla-history": "SLA history"
   },
   "tags": {
     "placeholder": "Type and press Enter",
