@@ -156,7 +156,8 @@ const ImportReportTypesModal = ({ initialFile = null, onClose, onImported, roles
               }}
             />
 
-            {checking && <p role="status" className="text-sm text-ink-muted">{t('list.import.checking')}</p>}
+            {checking && <p role="status" className="text-sm text-ink-muted">{t('list.import.checking')} {t('list.import.mayTakeMinutes')}</p>}
+            {importing && <p role="status" className="text-sm text-ink-muted">{t('list.import.importing')} {t('list.import.mayTakeMinutes')}</p>}
 
             {counts && (
               <Alert variant="success" title={t('list.import.valid')}>

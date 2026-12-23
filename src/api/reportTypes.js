@@ -24,6 +24,8 @@ const flattenProblems = (problems) =>
     return [{ ...p, message: p?.message || JSON.stringify(p) }];
   });
 
+const countOf = (value) => (Array.isArray(value) ? value.length : typeof value === 'number' ? value : null);
+
 const normalizeImportResult = (data) => {
   const detail = data?.detail ?? data ?? {};
   if (typeof detail === 'string') {
@@ -43,9 +45,10 @@ const normalizeImportResult = (data) => {
     // file matched exactly, so nothing was written (XPAI-94).
     updated: list(detail.updated),
     unchanged: list(detail.unchanged),
-    // A dry run's counts.
-    willCreate: detail.will_create ?? null,
-    willUpdate: detail.will_update ?? null,
+    // A dry run: will_create / will_update are lists of { name, code } now
+    // (XPAI-105), counts before. Either way the screen wants a count.
+    willCreate: countOf(detail.will_create),
+    willUpdate: countOf(detail.will_update),
   };
 };
 
