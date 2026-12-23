@@ -50,6 +50,7 @@ const ICONS = {
   feedback_sent: ClipboardCheck,
   feedback_unreachable: ClipboardCheck,
   information_requested: MessageSquarePlus,
+  case_reassigned: UserPlus,
   task_added: ListTodo,
   task_updated: ListTodo,
   task_done: ListTodo,
@@ -132,6 +133,18 @@ const useEventText = (item, nameFor) => {
       return d.level
         ? t('history.aiSkipped', { feature: aiFeatureLabel(d.feature), reason: aiLevelLabel(d.level) })
         : item.summary || t('history.aiSkippedNoReason', { feature: aiFeatureLabel(d.feature) });
+    // XPAI-151: moved because someone left a role, was deactivated or is away.
+    case 'case_reassigned': {
+      const who = (p) => (p && typeof p === 'object' ? p.name || p.full_name || p.username : p) || null;
+      const from = who(d.from) || who(d.on_behalf_of);
+      const to = who(d.to);
+      if (!from) return item.summary || t('history.other');
+      const role = d.role ? nameFor(d.role) : null;
+      if (d.reason === 'holiday_cover') return to ? t('history.reassignedCover', { from, to }) : item.summary || t('history.other');
+      if (d.reason === 'deactivated') return to ? t('history.reassignedDeactivated', { from, to }) : t('history.reassignedDeactivatedQueue', { from });
+      if (d.reason === 'role_changed' && role) return to ? t('history.reassignedRole', { from, role, to }) : t('history.reassignedRoleQueue', { from, role });
+      return item.summary || t('history.other');
+    }
     // XPAI-211: asked the reporter for more; reply_by is a plain date.
     case 'information_requested':
       return d.reply_by ? t('history.infoRequestedBy', { date: formatDate(`${d.reply_by}T12:00:00`) }) : t('history.infoRequested');

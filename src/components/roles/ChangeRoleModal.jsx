@@ -65,7 +65,8 @@ const ChangeRoleModal = ({ user, isSelf = false, onClose, onChanged }) => {
       if (isSelf) useAuthStore.getState().refreshUser();
       // `warnings` — e.g. assigned_cases_stranded: open cases they can no
       // longer work. The page shows them, since this modal closes.
-      onChanged?.(role, Array.isArray(result?.warnings) ? result.warnings : []);
+      // XPAI-151: `reassigned_cases` says what happened to their open cases.
+      onChanged?.(role, Array.isArray(result?.warnings) ? result.warnings : [], result?.reassigned_cases || null);
     } catch (err) {
       const described = describeError(err);
       const code = err?.response?.data?.detail?.code || described.problems?.[0]?.code;

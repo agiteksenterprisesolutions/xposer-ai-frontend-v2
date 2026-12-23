@@ -28,8 +28,9 @@ import i18n from '../../i18n';
 import { PASSWORD_RULES, changePasswordSchema } from '../../utils/passwordPolicy';
 import { describeError } from '../../utils/errors';
 import { useCan } from '../../hooks/useCan';
-import { PERM } from '../../utils/permissions';
 import useSEO from '../../hooks/useSEO';
+import HolidayCover from '../../components/users/HolidayCover';
+import { ACCESS, PERM } from '../../utils/permissions';
 
 // Google and Microsoft are names; "Password" is a word to translate.
 const authProviderLabel = (provider) =>
@@ -339,7 +340,10 @@ const Account = () => {
   const user = useAuthStore((state) => state.user);
   const { nameFor } = useOrgRoles();
   // Only admins (user:update) may edit their own name and email.
-  const canEditProfile = useCan()(PERM.userUpdate);
+  const can = useCan();
+  const canEditProfile = can(PERM.userUpdate);
+  // Holiday cover is for people who work cases (XPAI-151).
+  const worksCases = can(ACCESS.caseReports);
   if (!user) return null;
 
   return (
@@ -358,6 +362,7 @@ const Account = () => {
       )}
       <Password user={user} />
       {canEditProfile && <SignInMethod key={user.auth_provider || 'password'} user={user} />}
+      {worksCases && <HolidayCover user={user} />}
 
       <Card>
         <Card.Content className="space-y-2">

@@ -37,6 +37,8 @@ import { PERM, permissionLabels, togglePermissionIn } from '../../utils/permissi
 import { codeHint, CODE_PATTERN, suggestCode } from '../../utils/codes';
 import PermissionPicker, { Checkbox, catalogEntries, localPrerequisiteErrors } from './PermissionPicker';
 import { describeError } from '../../utils/errors';
+import { useCan } from '../../hooks/useCan';
+import { RoleHoldersOn } from './RoleHistory';
 
 // Structural codes an organization cannot define for itself.
 const RESERVED_CODES = ['admin', 'reporter'];
@@ -191,6 +193,7 @@ const RoleEditorModal = ({ role = null, catalog, readOnly: viewOnly = false, onC
   const { t } = useTranslation('people');
   const isCreate = !role;
   const isFixed = Boolean(role?.is_fixed);
+  const canSeeHolders = useCan()(PERM.userUpdate);
   // Name, permissions and active state. A fixed role's level stays editable.
   const readOnly = isFixed || viewOnly;
 
@@ -612,6 +615,16 @@ const RoleEditorModal = ({ role = null, catalog, readOnly: viewOnly = false, onC
               count: serverResult.not_grantable.length,
             })}
           </p>
+        )}
+
+        {/* Who held this role on a given day (XPAI-151); tenant admin. */}
+        {!isCreate && role.code !== 'reporter' && canSeeHolders && (
+          <details className="rounded-lg border border-line px-4 py-3">
+            <summary className="cursor-pointer text-sm font-semibold text-ink">{t('roleHistory.heldOnTitle')}</summary>
+            <div className="mt-3">
+              <RoleHoldersOn roleCode={role.code} />
+            </div>
+          </details>
         )}
       </div>
     </Modal>

@@ -226,7 +226,8 @@
     "assigned": "Assigned {{when}}",
     "assignedBy": "Assigned {{when}} by {{name}}",
     "flags": "Flags",
-    "closedMessaged": "Case closed. The reporter has been sent the closing message."
+    "closedMessaged": "Case closed. The reporter has been sent the closing message.",
+    "coveringFor": "Covering for {{name}}"
   },
   "timeline": {
     "noteAdded": "Internal note added",
@@ -589,7 +590,12 @@
     "taskCancelled": "Task for {{owner}} cancelled",
     "taskCancelledNoOwner": "Task cancelled",
     "infoRequested": "More information requested from the reporter",
-    "infoRequestedBy": "More information requested from the reporter, reply by {{date}}"
+    "infoRequestedBy": "More information requested from the reporter, reply by {{date}}",
+    "reassignedCover": "{{from}} is away; the case went to {{to}}, who is covering",
+    "reassignedDeactivated": "{{from}}'s account was deactivated; reassigned to {{to}}",
+    "reassignedDeactivatedQueue": "{{from}}'s account was deactivated; the case is waiting in the queue",
+    "reassignedRole": "{{from}} left the {{role}} role; reassigned to {{to}}",
+    "reassignedRoleQueue": "{{from}} left the {{role}} role; the case is waiting in the queue"
   },
   "testCase": {
     "badge": "TEST",

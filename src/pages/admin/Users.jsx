@@ -13,6 +13,7 @@ import {
   Upload,
   AlertTriangle,
   KeyRound,
+  History,
 } from 'lucide-react';
 import DirectoryLinkModal from '../../components/users/DirectoryLinkModal';
 import ImportUsersModal from '../../components/users/ImportUsersModal';
@@ -37,6 +38,8 @@ import { useCan } from '../../hooks/useCan';
 import { ACCESS, PERM } from '../../utils/permissions';
 import { staffPath } from '../../utils/navigation';
 import { DEFAULT_PAGE_SIZE, normalizeListResponse } from '../../utils/pagination';
+import { movedCases } from '../../utils/roleHolders';
+import { RoleHistoryModal } from '../../components/roles/RoleHistory';
 import TableSortControl from '../../components/ui/TableSortControl';
 import { useTableSort, byDate, byText } from '../../hooks/useTableSort';
 import { useOrgRoles, REPORTER_ROLE } from '../../hooks/useOrgRoles';
@@ -132,6 +135,7 @@ const Users = () => {
     return user.entity_code ? t('users.roleWithEntity', { role, entity: entityNames[user.entity_code] || user.entity_code }) : role;
   };
   const [roleChangeUser, setRoleChangeUser] = useState(null);
+  const [historyUser, setHistoryUser] = useState(null); // XPAI-151
   // After a role change or deactivation: open cases the person can no longer work.
   const [stranded, setStranded] = useState(null);
 
@@ -309,7 +313,8 @@ const Users = () => {
     try {
       if (user.is_active) {
         const result = await usersAPI.deleteUser(user.id);
-        if (result?.warnings?.length) setStranded({ user, warnings: result.warnings });
+        const reassigned = movedCases(result?.reassigned_cases);
+        if (result?.warnings?.length || reassigned) setStranded({ user, warnings: result?.warnings || [], reassigned });
       } else {
         await usersAPI.activateUser(user.id);
       }
@@ -464,6 +469,18 @@ const Users = () => {
               <Shield className="h-4 w-4" aria-hidden="true" />
             </Button>
           )}
+          {/* Dated role history (XPAI-151); tenant admin. */}
+          {canChangeRoles && (
+            <Button
+              variant="ghost"
+              size="small"
+              title={t('roleHistory.button')}
+              aria-label={t('roleHistory.title', { name: user.full_name || user.username })}
+              onClick={() => setHistoryUser(user)}
+            >
+              <History className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="small"
@@ -577,12 +594,20 @@ const Users = () => {
 
       {stranded && (
         <Alert
-          variant="warning"
-          title={t('users.stranded.title', { name: stranded.user.full_name || stranded.user.username })}
+          variant={stranded.warnings.length || stranded.reassigned?.unassigned ? 'warning' : 'info'}
+          title={
+            stranded.warnings.length
+              ? t('users.stranded.title', { name: stranded.user.full_name || stranded.user.username })
+              : t('users.reassigned.title', { name: stranded.user.full_name || stranded.user.username })
+          }
           dismissible
           onDismiss={() => setStranded(null)}
         >
           <ul className="list-disc space-y-1 ps-4">
+            {/* XPAI-151: where their open cases went. */}
+            {stranded.reassigned?.reassigned > 0 && <li>{t('users.reassigned.moved', { count: stranded.reassigned.reassigned })}</li>}
+            {stranded.reassigned?.unassigned > 0 && <li>{t('users.reassigned.waiting', { count: stranded.reassigned.unassigned })}</li>}
+            {stranded.reassigned?.kept > 0 && <li>{t('users.reassigned.kept', { count: stranded.reassigned.kept })}</li>}
             {stranded.warnings.map((warning, i) => (
               <li key={i}>{warning.message}</li>
             ))}
@@ -863,13 +888,16 @@ const Users = () => {
         />
       )}
 
+      <RoleHistoryModal user={historyUser} onClose={() => setHistoryUser(null)} />
+
       {roleChangeUser && (
         <ChangeRoleModal
           user={roleChangeUser}
           isSelf={roleChangeUser.id === currentUserId}
           onClose={() => setRoleChangeUser(null)}
-          onChanged={(_role, warnings) => {
-            if (warnings?.length) setStranded({ user: roleChangeUser, warnings });
+          onChanged={(_role, warnings, reassignedCases) => {
+            const reassigned = movedCases(reassignedCases);
+            if (warnings?.length || reassigned) setStranded({ user: roleChangeUser, warnings: warnings || [], reassigned });
             // My own role changed: my permissions did too.
             if (roleChangeUser.id === currentUserId) useAuthStore.getState().refreshUser();
             setRoleChangeUser(null);

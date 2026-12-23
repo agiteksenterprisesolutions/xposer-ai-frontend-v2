@@ -258,7 +258,8 @@
     "assigned": "أُسندت {{when}}",
     "assignedBy": "أسندها {{name}} {{when}}",
     "flags": "العلامات",
-    "closedMessaged": "أُغلقت القضية. أُرسلت رسالة الإغلاق إلى المُبلّغ."
+    "closedMessaged": "أُغلقت القضية. أُرسلت رسالة الإغلاق إلى المُبلّغ.",
+    "coveringFor": "ينوب عن {{name}}"
   },
   "timeline": {
     "noteAdded": "تمت إضافة الملاحظة الداخلية",
@@ -653,7 +654,12 @@
     "taskCancelled": "أُلغيت مهمة {{owner}}",
     "taskCancelledNoOwner": "أُلغيت مهمة",
     "infoRequested": "طُلبت معلومات إضافية من المُبلّغ",
-    "infoRequestedBy": "طُلبت معلومات إضافية من المُبلّغ، الرد قبل {{date}}"
+    "infoRequestedBy": "طُلبت معلومات إضافية من المُبلّغ، الرد قبل {{date}}",
+    "reassignedCover": "{{from}} في إجازة؛ ذهبت القضية إلى {{to}} الذي ينوب عنه",
+    "reassignedDeactivated": "عُطّل حساب {{from}}؛ أُعيد إسنادها إلى {{to}}",
+    "reassignedDeactivatedQueue": "عُطّل حساب {{from}}؛ القضية تنتظر في قائمة الانتظار",
+    "reassignedRole": "غادر {{from}} دور {{role}}؛ أُعيد إسنادها إلى {{to}}",
+    "reassignedRoleQueue": "غادر {{from}} دور {{role}}؛ القضية تنتظر في قائمة الانتظار"
   },
   "testCase": {
     "badge": "اختبار",

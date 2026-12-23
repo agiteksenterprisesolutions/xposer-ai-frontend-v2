@@ -519,7 +519,16 @@
       "activateBody": "Are you sure you want to activate {{name}}?"
     },
     "roleWithEntity": "{{role}} — {{entity}}",
-    "imported": "Imported"
+    "imported": "Imported",
+    "reassigned": {
+      "title": "Saved: {{name}}'s open cases were handed over",
+      "moved_one": "{{count}} open case was reassigned.",
+      "moved_other": "{{count}} open cases were reassigned.",
+      "waiting_one": "{{count}} is waiting in the queue: nobody else could take it.",
+      "waiting_other": "{{count}} are waiting in the queue: nobody else could take them.",
+      "kept_one": "{{count}} stays with them: they can still work it.",
+      "kept_other": "{{count}} stay with them: they can still work them."
+    }
   },
   "roles": {
     "savedWarnings": {
@@ -611,6 +620,83 @@
       "title": "Admin only",
       "message": "Only the tenant admin has these. They can't be given to another role.",
       "cell": "Only the tenant admin can have this"
+    }
+  },
+  "roleHistory": {
+    "button": "Role history",
+    "title": "Role history: {{name}}",
+    "intro": "Every role this person has held, newest first.",
+    "none": "No role history yet.",
+    "current": "Current",
+    "since": "Since {{from}}",
+    "between": "{{from}} to {{to}}",
+    "startedBy": "Given by {{name}}",
+    "endedBy": "Ended by {{name}}",
+    "heldOnTitle": "Who held this role on…",
+    "heldOn": "Date",
+    "nobody": "Nobody held this role then."
+  },
+  "cover": {
+    "title": "Away / holiday cover",
+    "description": "While you're away, your new cases and your open cases go to the person covering you. When the cover ends, the cases stay with them.",
+    "add": "Set up cover",
+    "everyone": "Everyone's cover",
+    "includePast": "Show past cover",
+    "none": "No cover set up.",
+    "youAway": "You're away; {{delegate}} covers you",
+    "youCover": "You cover {{name}}",
+    "someoneAway": "{{name}} is away; {{delegate}} covers",
+    "period": "{{from}} to {{to}}",
+    "casesMoved_one": "{{count}} case moved",
+    "casesMoved_other": "{{count}} cases moved",
+    "endNow": "End now",
+    "cancel": "Cancel cover",
+    "status": {
+      "scheduled": "Scheduled",
+      "active": "Running",
+      "ended": "Ended",
+      "cancelled": "Cancelled"
+    },
+    "confirm": {
+      "endTitle": "End this cover now?",
+      "endBody": "New cases go back to the usual person from now. Cases already moved stay with the person covering; reassign them from the case page if needed.",
+      "cancelTitle": "Cancel this cover?",
+      "cancelBody": "It hasn't started, so no cases have moved."
+    },
+    "toast": {
+      "created": "Cover set up.",
+      "ended": "Cover ended.",
+      "cancelled": "Cover cancelled."
+    },
+    "form": {
+      "title": "Set up holiday cover",
+      "intro": "Choose who takes your cases and for how long. They must be able to work cases; a case they can't take goes to someone else as usual.",
+      "person": "Person away",
+      "me": "Me ({{name}})",
+      "delegate": "Covered by",
+      "delegatePick": "Choose someone",
+      "delegateHint": "Only people whose role handles cases are listed.",
+      "delegateRequired": "Choose who covers.",
+      "start": "From",
+      "end": "Until",
+      "startRequired": "Choose when it starts.",
+      "endRequired": "Choose when it ends.",
+      "startHint": "A start in the past starts the cover now.",
+      "reason": "Reason (optional)",
+      "save": "Set up cover"
+    },
+    "errors": {
+      "admin_only": "Only an admin can set cover for someone else.",
+      "unknown_person": "That person isn't in this organization.",
+      "unknown_delegate": "That person isn't in this organization.",
+      "person_cannot_handle_cases": "That person's role doesn't handle cases.",
+      "delegate_cannot_handle_cases": "That person's role doesn't handle cases.",
+      "delegate_is_self": "Choose someone else to cover you.",
+      "bad_period": "The end must be after the start, and not in the past.",
+      "delegation_overlap": "This person already has cover in that period.",
+      "delegate_away": "The person covering is away themselves in that period.",
+      "delegation_over": "This cover has already ended.",
+      "not_found": "No such cover."
     }
   }
 }

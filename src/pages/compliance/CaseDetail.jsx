@@ -1031,6 +1031,12 @@ const CaseDetail = () => {
                         : t("detail.assigned", { when: formatRelativeTime(report.assigned_at) })}
                   </p>
                 )}
+                {/* Holiday cover (XPAI-151): taken for someone who's away. */}
+                {report.assigned_on_behalf_of?.name && (
+                  <p className="mt-1 inline-flex items-center rounded bg-info-soft px-1.5 py-0.5 text-xs font-medium text-info-fg">
+                    {t("detail.coveringFor", { name: report.assigned_on_behalf_of.name })}
+                  </p>
+                )}
                 {/* Why routing did what it did — unassigned, or sent to the backup
                     owner. With rules_routing the note is in "Why is this case here?". */}
                 {report.routing_note && !hasRoutingReason(report) && <p className="text-xs text-ink-muted" dir="auto">{report.routing_note}</p>}
