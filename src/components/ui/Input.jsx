@@ -125,6 +125,8 @@ const Input = forwardRef(({
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           aria-invalid={error ? 'true' : undefined}
+          // Required is announced, not just shown by the asterisk (WCAG 3.3.2, XPAI-111).
+          aria-required={required || undefined}
           // The error or hint under the field is read with it (WCAG 3.3.1, 1.3.1).
           aria-describedby={error || helperText ? `${id}-hint` : undefined}
           className={[
@@ -203,6 +205,8 @@ export const Textarea = forwardRef(({
           rows={rows}
           placeholder=" "
           aria-invalid={error ? 'true' : undefined}
+          // Required is announced, not just shown by the asterisk (WCAG 3.3.2, XPAI-111).
+          aria-required={required || undefined}
           // The error or hint under the field is read with it (WCAG 3.3.1, 1.3.1).
           aria-describedby={error || helperText ? `${id}-hint` : undefined}
           className={[
@@ -292,6 +296,8 @@ export const Select = forwardRef(({
           ref={ref}
           disabled={disabled}
           aria-invalid={error ? 'true' : undefined}
+          // Required is announced, not just shown by the asterisk (WCAG 3.3.2, XPAI-111).
+          aria-required={required || undefined}
           // The error or hint under the field is read with it (WCAG 3.3.1, 1.3.1).
           aria-describedby={error || helperText ? `${id}-hint` : undefined}
           className={[

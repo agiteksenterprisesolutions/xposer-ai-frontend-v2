@@ -84,11 +84,11 @@ const SubmitReport = () => {
     setStage('multiStepForm');
   };
 
-  const handleSuccess = () => {
-    setTimeout(() => {
-      setStage('beforeYouReport');
-      setSelectedType(null);
-    }, 3000);
+  // The confirmation stays until the reporter leaves it (WCAG 2.2.1,
+  // XPAI-111); "Submit another report" starts over here.
+  const startAnother = () => {
+    setStage('beforeYouReport');
+    setSelectedType(null);
   };
 
   if (!isAuthenticated) {
@@ -179,7 +179,7 @@ const SubmitReport = () => {
       ) : selectedType ? (
         <MultiStepReportForm
           reportTypeId={selectedType.id}
-          onSuccess={handleSuccess}
+          onStartAnother={startAnother}
           onCancel={() => {
             // A started report used the acknowledgement; the next one reads the page again.
             setStage(currentAckHash(user?.organization_slug) ? 'typeSelection' : 'beforeYouReport');

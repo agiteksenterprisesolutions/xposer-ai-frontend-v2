@@ -16,6 +16,10 @@ const isShown = (el) =>
 export function focusMainHeading() {
   const main = document.getElementById('main-content');
   if (!main) return false;
+  // A dialog that opened with the new content keeps focus: it is what the
+  // reporter must deal with first, and taking focus behind it would leave
+  // them outside the modal (signed-in "Is this the right place?", XPAI-111).
+  if (document.querySelector('[role="dialog"][aria-modal="true"]')) return false;
   const candidates = [...main.querySelectorAll('[data-step-heading], h1')];
   const target = candidates.find(isShown) || main.querySelector('h1');
   if (!target) return false;

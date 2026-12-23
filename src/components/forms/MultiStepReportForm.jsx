@@ -352,6 +352,9 @@ const MultiStepReportForm = ({
   onSuccess,
   onCancel,
   // Called with the server's message when POST /reports/init refuses a stale
+  // "Submit another report" on the confirmation. Without it, the button
+  // navigates to the submit page.
+  onStartAnother,
   // "Before you report" acknowledgement (409 ack_outdated).
   onAckOutdated,
   isAnonymous = false,
@@ -1864,7 +1867,7 @@ const MultiStepReportForm = ({
               <Button variant="secondary" onClick={() => navigate(`/${user?.organization_slug}/reporter/dashboard`)}>
                 {t("success.dashboard")}
               </Button>
-              <Button onClick={() => navigate(`/${user?.organization_slug}/reporter/submit`)} variant="secondary">
+              <Button onClick={() => (onStartAnother ? onStartAnother() : navigate(`/${user?.organization_slug}/reporter/submit`))} variant="secondary">
                 {t("success.another")}
               </Button>
             </div>

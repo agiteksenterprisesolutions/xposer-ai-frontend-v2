@@ -110,7 +110,7 @@ const Navbar = ({ onMenuClick }) => {
 
   return (
     <>
-      <nav className={`${isHome ? 'fixed' : 'sticky'} top-0 start-0 end-0 z-100 h-16 px-4 sm:px-5 flex items-center justify-between bg-canvas border-b border-line font-sans box-border`}>
+      <nav className={`${isHome ? 'fixed' : 'sticky'} top-0 start-0 end-0 z-100 h-16 px-4 sm:px-5 flex items-center justify-between gap-2 bg-canvas border-b border-line font-sans box-border`}>
         {/* Left Side */}
         <div className="flex items-center gap-2 min-w-0">
           {/* Mobile sidebar toggle (only for authenticated dashboard users) */}
@@ -141,7 +141,9 @@ const Navbar = ({ onMenuClick }) => {
 
           {/* Logo */}
           <Link to={orgSlug ? `/${currentPortalPath(orgSlug) || orgSlug}` : '/'} className="flex items-center no-underline min-w-0" data-tour="tour-logo" aria-label={t('layout.homeLink')}>
-            <XposerLogo className="h-6 sm:h-7 w-auto shrink-0" aria-hidden="true" />
+            {/* Smaller on the narrowest phones, so it never runs into the
+                icons beside it at 320 px (WCAG 1.4.10, XPAI-111). */}
+            <XposerLogo className="h-5 min-[360px]:h-6 sm:h-7 w-auto shrink-0" aria-hidden="true" />
           </Link>
         </div>
 
@@ -209,7 +211,7 @@ const Navbar = ({ onMenuClick }) => {
         </div>
 
         {/* Right Side - Mobile */}
-        <div className="flex items-center md:hidden gap-1.5">
+        <div className="flex shrink-0 items-center md:hidden gap-1.5">
           {startTour && (
             <button
               type="button"
