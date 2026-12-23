@@ -67,8 +67,9 @@ const ReviewerDashboard = () => {
     fetchDashboardData();
   }, []);
 
-  // Each card opens the reports list on the status it counts. Resolved/Closed
-  // spans two statuses and the list filters on one, so it lands on Resolved.
+  // Each card opens the reports list on the status it counts, without test
+  // cases, which the counts leave out too (XPAI-213). Resolved/Closed spans
+  // two statuses and the list filters on one, so it lands on Resolved.
   const reportsPath = `/${user?.organization_slug || ''}/staff/reports`;
   const statCards = [
     {
@@ -77,7 +78,7 @@ const ReviewerDashboard = () => {
       icon: FileText,
       color: 'blue',
       description: t('reviewer.cards.total.description'),
-      to: reportsPath
+      to: `${reportsPath}?test=false`
     },
     {
       title: t('compliance.cards.pending.title'),
@@ -85,7 +86,7 @@ const ReviewerDashboard = () => {
       icon: ShieldAlert,
       color: 'orange',
       description: t('reviewer.cards.pending.description'),
-      to: `${reportsPath}?status=pending`
+      to: `${reportsPath}?status=pending&test=false`
     },
     {
       title: t('compliance.cards.active.title'),
@@ -93,7 +94,7 @@ const ReviewerDashboard = () => {
       icon: Clock,
       color: 'indigo',
       description: t('compliance.cards.active.description'),
-      to: `${reportsPath}?status=in_progress`
+      to: `${reportsPath}?status=in_progress&test=false`
     },
     {
       title: t('compliance.cards.resolved.title'),
@@ -101,7 +102,7 @@ const ReviewerDashboard = () => {
       icon: CheckCircle,
       color: 'green',
       description: t('compliance.cards.resolved.description'),
-      to: `${reportsPath}?status=resolved`
+      to: `${reportsPath}?status=resolved&test=false`
     }
   ];
 
