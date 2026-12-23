@@ -5,10 +5,10 @@
 // is an English sentence, so known event types are worded here from
 // `details`; an unknown type falls back to that summary.
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUp, ArrowRightLeft, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, ListTodo, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
+import { ArrowDownUp, ArrowRightLeft, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, ListTodo, MessageSquarePlus, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
 import { aiFeatureLabel, aiLevelLabel } from '../../utils/aiSwitches';
-import { formatDateTime } from '../../utils/formatters';
+import { formatDate, formatDateTime } from '../../utils/formatters';
 
 const tierLabel = (tier) => CONFIDENTIALITY_TIERS.find((option) => option.value === tier)?.label || tier;
 const TIER_RANK = { standard: 0, confidential: 1, restricted: 2 };
@@ -49,6 +49,7 @@ const ICONS = {
   case_action_removed: ClipboardCheck,
   feedback_sent: ClipboardCheck,
   feedback_unreachable: ClipboardCheck,
+  information_requested: MessageSquarePlus,
   task_added: ListTodo,
   task_updated: ListTodo,
   task_done: ListTodo,
@@ -131,6 +132,9 @@ const useEventText = (item, nameFor) => {
       return d.level
         ? t('history.aiSkipped', { feature: aiFeatureLabel(d.feature), reason: aiLevelLabel(d.level) })
         : item.summary || t('history.aiSkippedNoReason', { feature: aiFeatureLabel(d.feature) });
+    // XPAI-211: asked the reporter for more; reply_by is a plain date.
+    case 'information_requested':
+      return d.reply_by ? t('history.infoRequestedBy', { date: formatDate(`${d.reply_by}T12:00:00`) }) : t('history.infoRequested');
     // XPAI-162: investigation tasks. The task's title isn't in the event.
     case 'task_added':
     case 'task_updated':

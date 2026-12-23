@@ -23,7 +23,9 @@
     "editAria": "Edit {{name}}",
     "deactivate": "Deactivate",
     "reactivate": "Reactivate",
-    "settings": "Settings"
+    "settings": "Settings",
+    "messages": "Messages to reporters",
+    "messagesAria": "Messages to reporters for {{name}}"
   },
   "fields": {
     "code": "Entity identifier",

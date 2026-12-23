@@ -550,5 +550,90 @@
       "rule_ids": "Order",
       "features": "AI features"
     }
+  },
+  "messageTemplates": {
+    "title": "Messages to reporters",
+    "subtitle": "The messages the platform sends reporters, in English and Arabic. Each reporter gets the one in their case's language. An entity can have its own text; where it doesn't, it uses the organization's, and where that's missing, the platform default.",
+    "scope": {
+      "label": "Text for",
+      "tenant": "The organization (every entity without its own text)",
+      "entityOnly": "Text for {{name}}.",
+      "yourEntity": "your entity",
+      "tenantHint": "Entities without their own text use this.",
+      "entityHint": "Only this entity's cases use this text."
+    },
+    "noEntity": "Your account isn't linked to an entity, so there are no templates to edit.",
+    "source": {
+      "ownTenant": "Organization's own text",
+      "ownEntity": "This entity's own text",
+      "tenant": "Inherited from the organization",
+      "default": "Platform default"
+    },
+    "kinds": {
+      "acknowledgement": {
+        "label": "Acknowledgement",
+        "when": "Sent when a case is acknowledged with a message to the reporter, one by one or in bulk."
+      },
+      "request_information": {
+        "label": "Request for information",
+        "when": "Sent with Request information on a case when staff don't write their own text."
+      },
+      "feedback": {
+        "label": "Feedback",
+        "when": "Pre-fills Send feedback once the findings are recorded."
+      },
+      "closure": {
+        "label": "Closure",
+        "when": "Sent automatically when a case is closed, unless the reporter was recorded as unreachable."
+      },
+      "checkin": {
+        "label": "Check-in",
+        "when": "Pre-fills the check-in message sent after a case is closed."
+      }
+    },
+    "lang": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "count": "{{n}} / {{max}}",
+    "insert": "Insert a placeholder (filled in for each case):",
+    "placeholders": {
+      "case_ref": "The report number",
+      "portal_link": "The reporter portal address",
+      "entity_name": "The entity's name, or the organization's",
+      "received_date": "The date the report was received",
+      "due_date": "The deadline: triage, the reply-by date, or feedback",
+      "outcome_category": "The outcome, once recorded"
+    },
+    "save": "Save",
+    "discard": "Discard changes",
+    "previewButton": "Preview",
+    "versionsButton": "Versions",
+    "useInherited": "Use inherited text",
+    "updated": "Last changed by {{name}}, {{date}}",
+    "preview": {
+      "title": "Preview: {{label}}",
+      "note": "Filled in with sample values. Unsaved changes are included."
+    },
+    "versions": {
+      "title": "Versions: {{label}}",
+      "none": "No changes yet. The inherited text is in use.",
+      "saved": "Version {{version}} saved by {{name}}, {{date}}",
+      "reset": "Version {{version}}: {{name}} went back to the inherited text, {{date}}",
+      "someone": "Someone"
+    },
+    "resetConfirm": {
+      "title": "Use inherited text for {{label}}?",
+      "bodyTenant": "The organization's own text is removed and the platform default is used again. The removed text stays in Versions.",
+      "bodyEntity": "This entity's own text is removed and the organization's text is used again. The removed text stays in Versions."
+    },
+    "toast": {
+      "saved": "{{label}} saved.",
+      "reset": "{{label}} now uses the inherited text."
+    },
+    "errors": {
+      "required": "Write this message in both languages.",
+      "unknownPlaceholder": "Unknown placeholder: {{found}}. You can use: {{allowed}}"
+    }
   }
 }

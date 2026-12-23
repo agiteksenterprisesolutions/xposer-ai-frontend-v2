@@ -13,7 +13,7 @@
 // Nothing here works out a deadline or a deletion date; the server sends both
 // and these display them.
 import { useState } from 'react';
-import { ArrowLeft, Archive, CalendarClock, CheckCircle2, FlaskConical, Gavel, Info, Landmark, Mic } from 'lucide-react';
+import { ArrowLeft, Archive, CalendarClock, CheckCircle2, FlaskConical, Gavel, Info, Landmark, Mic, Send } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
@@ -121,7 +121,7 @@ const ClockRow = ({ clock, label, note, length }) => {
  */
 export const DeadlinesCard = ({ report, canAcknowledge, onUpdated }) => {
   const { t } = useTranslation('cases');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(null);
   const ack = slaClock(report, 'acknowledge');
   const sla = report?.sla || {};
   const calendar = sla.calendar || null;
@@ -129,16 +129,22 @@ export const DeadlinesCard = ({ report, canAcknowledge, onUpdated }) => {
   const feedbackLength = deadlineLength(sla, 'feedback_days', 'feedback_basis');
   const showAcknowledge = canAcknowledge && !ack?.done_at;
 
-  const acknowledge = async () => {
-    setBusy(true);
+  // XPAI-211: with sendMessage, the acknowledgement template also goes to
+  // the reporter, so the caller reloads the messages.
+  const acknowledge = async (sendMessage = false) => {
+    setBusy(sendMessage ? 'message' : 'record');
     try {
-      const result = await reportsAPI.acknowledgeReport(report.id);
-      toast.success(result?.acknowledgement_recorded === false ? t('deadlines.alreadyAcknowledged') : t('deadlines.acknowledged'));
-      onUpdated?.(result);
+      const result = await reportsAPI.acknowledgeReport(report.id, { sendMessage });
+      toast.success(
+        result?.acknowledgement_recorded === false
+          ? t('deadlines.alreadyAcknowledged')
+          : sendMessage ? t('deadlines.acknowledgedMessaged') : t('deadlines.acknowledged'),
+      );
+      onUpdated?.(result, { messaged: sendMessage });
     } catch (err) {
       toast.error(errorSummary(err));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -185,7 +191,11 @@ export const DeadlinesCard = ({ report, canAcknowledge, onUpdated }) => {
         )}
         {showAcknowledge && (
           <div className="space-y-1.5 border-t border-line-subtle pt-4">
-            <Button variant="secondary" size="small" startIcon={CheckCircle2} onClick={acknowledge} isLoading={busy} fullWidth>
+            <Button size="small" startIcon={Send} onClick={() => acknowledge(true)} isLoading={busy === 'message'} disabled={Boolean(busy)} fullWidth>
+              {t('deadlines.ackAndMessage')}
+            </Button>
+            <p className="text-xs text-ink-muted">{t('deadlines.ackAndMessageNote')}</p>
+            <Button variant="secondary" size="small" startIcon={CheckCircle2} onClick={() => acknowledge(false)} isLoading={busy === 'record'} disabled={Boolean(busy)} fullWidth>
               {t('deadlines.markAcknowledged')}
             </Button>
             <p className="text-xs text-ink-muted">{t('deadlines.markAcknowledgedNote')}</p>

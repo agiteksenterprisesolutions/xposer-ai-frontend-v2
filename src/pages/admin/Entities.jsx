@@ -26,7 +26,7 @@ import PendingApprovalNotice from '../../components/settings/PendingApprovalNoti
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Building, History, Pencil, Plus, Power, RotateCcw, SlidersHorizontal, Unlock } from 'lucide-react';
+import { Building, History, MessageSquareText, Pencil, Plus, Power, RotateCcw, SlidersHorizontal, Unlock } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -650,6 +650,18 @@ const Entities = () => {
                   const actions = (
                     <div className="flex justify-end gap-1">
                       {historyButton}
+                      {/* Its messages to reporters (XPAI-211). */}
+                      {(canTenant || canEditSettings(entity)) && (
+                        <Button
+                          variant="ghost"
+                          size="small"
+                          to={`${staffPath(orgSlug || user?.organization_slug, 'message-templates')}?entity=${encodeURIComponent(entity.code)}`}
+                          aria-label={t('actions.messagesAria', { name })}
+                          title={t('actions.messages')}
+                        >
+                          <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      )}
                       {canManage ? (
                         <>
                           <Button variant="ghost" size="small" aria-label={t('actions.editAria', { name })} onClick={() => setEditing({ entity })}>

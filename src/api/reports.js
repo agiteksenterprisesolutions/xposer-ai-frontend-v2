@@ -601,8 +601,24 @@ export const reportsAPI = {
    * message to them counts on its own). Returns the full case plus
    * `acknowledgement_recorded`, false when it already had been.
    */
-  acknowledgeReport: async (id) => {
-    const response = await api.post(`/reports/${id}/acknowledge`, {}, { skipErrorToast: true });
+  acknowledgeReport: async (id, { sendMessage = false } = {}) => {
+    // XPAI-211: send_message also sends the acknowledgement template.
+    const response = await api.post(`/reports/${id}/acknowledge`, sendMessage ? { send_message: true } : {}, { skipErrorToast: true });
+    return response.data;
+  },
+
+  /**
+   * Ask the reporter for more information (XPAI-211), report:manage. Leave
+   * `content` out to send the request_information template; `reply_by`
+   * (YYYY-MM-DD) fills its {{due_date}}. Counts as acknowledging the case.
+   * Returns { sent, language, template }. Errors: 409 case_closed / disposed,
+   * 502 message_failed.
+   */
+  requestInformation: async (id, { content, replyBy } = {}) => {
+    const body = {};
+    if (content) body.content = content;
+    if (replyBy) body.reply_by = replyBy;
+    const response = await api.post(`/reports/${id}/request-information`, body, { skipErrorToast: true });
     return response.data;
   },
 

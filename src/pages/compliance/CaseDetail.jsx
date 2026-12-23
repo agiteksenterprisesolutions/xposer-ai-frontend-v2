@@ -16,8 +16,10 @@ import {
   EyeOff,
   Building2,
   Scale,
+  MessageSquarePlus,
 } from "lucide-react";
 import Card from "../../components/ui/Card";
+import RequestInfoModal from "../../components/reports/RequestInfoModal";
 import Skeleton from '../../components/ui/Skeleton';
 import Button from "../../components/ui/Button";
 import Badge, { StatusBadge, PriorityBadge } from "../../components/ui/Badge";
@@ -211,6 +213,7 @@ const CaseDetail = () => {
   // itself (linking cases, XPAI-167), so the timeline is read again.
   const [historyBump, setHistoryBump] = useState(0);
   const [transferring, setTransferring] = useState(false); // XPAI-160
+  const [requestingInfo, setRequestingInfo] = useState(false); // XPAI-211
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(true);
   const [messageText, setMessageText] = useState("");
@@ -327,6 +330,20 @@ const CaseDetail = () => {
     }
   }, [id]);
 
+  // After the platform sent the reporter a message for us (XPAI-211): read
+  // the case, its messages and history again without the page skeleton.
+  const reloadAfterMessage = useCallback(async () => {
+    try {
+      const fresh = await reportsAPI.getReport(id, { quiet: true });
+      setReport(fresh);
+      const number = fresh?.report_number;
+      if (number) setMessages(await messagesAPI.getReportMessages(number, true, null, { quiet: true }));
+    } catch {
+      // The next full load shows it; the toast already said it was sent.
+    }
+    setHistoryBump((n) => n + 1);
+  }, [id]);
+
   useEffect(() => {
     fetchReport();
   }, [fetchReport]);
@@ -371,8 +388,10 @@ const CaseDetail = () => {
     setUpdating(true);
     setCloseBlock(null);
     try {
-      await reportsAPI.updateReport(report?.id || id, { status: newStatus }, { quiet: true });
-      toast.success(t("detail.statusUpdated"));
+      const updated = await reportsAPI.updateReport(report?.id || id, { status: newStatus }, { quiet: true });
+      // XPAI-211: closing sends the reporter the closure message, unless they
+      // were recorded as unreachable; `closure_message` says it went.
+      toast.success(newStatus === "closed" && updated?.closure_message ? t("detail.closedMessaged") : t("detail.statusUpdated"));
       fetchReport();
       // Closing or reopening changes what the findings card allows.
       outcomeRef.current?.reload();
@@ -591,6 +610,12 @@ const CaseDetail = () => {
           {can(PERM.reportTransferEntity) && (
             <Button variant="secondary" startIcon={Building2} onClick={() => setTransferring(true)}>
               {t("transfer.button")}
+            </Button>
+          )}
+          {/* Ask the reporter for more (XPAI-211). */}
+          {canUpdateStatus && report.status !== "closed" && (
+            <Button variant="secondary" startIcon={MessageSquarePlus} onClick={() => setRequestingInfo(true)}>
+              {t("requestInfo.button")}
             </Button>
           )}
           {canAssignReports && (
@@ -838,6 +863,12 @@ const CaseDetail = () => {
                                         {t("timeline.privilege.badge")}
                                       </span>
                                     )}
+                                    {/* Sent from a message template (XPAI-211). */}
+                                    {msg.template && (
+                                      <span className="ms-1.5 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-info-soft text-info-fg">
+                                        {t("timeline.templateBadge")}
+                                      </span>
+                                    )}
                                   </div>
                                   <p className="mt-0.5 text-xs text-ink-muted">
                                     {formatDateTime(resolveMessageTimestamp(msg))}
@@ -1066,7 +1097,12 @@ const CaseDetail = () => {
           {/* Why is this case here? Which routing rules matched (§7–8). */}
           {hasRoutingReason(report) && <RoutingReason report={report} />}
 
-          <DeadlinesCard report={report} canAcknowledge={can(PERM.reportManage)} onUpdated={(updated) => updated?.id ? setReport(updated) : fetchReport()} />
+          <DeadlinesCard report={report} canAcknowledge={can(PERM.reportManage)} onUpdated={(updated, opts) => {
+              if (opts?.messaged) reloadAfterMessage();
+              else if (updated?.id) setReport(updated);
+              else fetchReport();
+            }}
+          />
 
           {/* Report to the regulator or not, per trigger (XPAI-158). */}
           <RegulatoryDecisionsCard
@@ -1190,6 +1226,13 @@ const CaseDetail = () => {
           </Card>
         </div>
       )}
+      <RequestInfoModal
+        isOpen={requestingInfo}
+        onClose={() => setRequestingInfo(false)}
+        report={report}
+        onSent={reloadAfterMessage}
+      />
+
       {/* Removing the privileged mark shows the note to everyone who reads
           internal notes (XPAI-162), so it's confirmed first. */}
       <Modal

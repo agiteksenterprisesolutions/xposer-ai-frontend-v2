@@ -178,7 +178,8 @@
     "ai-register": "AI register",
     "kpis": "Programme KPIs",
     "change-requests": "Change requests",
-    "my-tasks": "My tasks"
+    "my-tasks": "My tasks",
+    "message-templates": "Reporter messages"
   },
   "tags": {
     "placeholder": "Type and press Enter",

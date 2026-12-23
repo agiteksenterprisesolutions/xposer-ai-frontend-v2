@@ -80,7 +80,10 @@
     "businessDays": "Business days skip weekends and public holidays. If a holiday is added, a running deadline moves later.",
     "businessDaysPack": "Business days skip weekends and public holidays in the {{pack}} calendar. If a holiday is added, a running deadline moves later.",
     "markAcknowledged": "Mark as acknowledged",
-    "markAcknowledgedNote": "For an acknowledgement sent by letter or made by phone. Your first message to the reporter counts on its own."
+    "markAcknowledgedNote": "For an acknowledgement sent by letter or made by phone. Your first message to the reporter counts on its own.",
+    "ackAndMessage": "Acknowledge and message reporter",
+    "ackAndMessageNote": "Sends the organization's acknowledgement message in the case's language and records the acknowledgement.",
+    "acknowledgedMessaged": "Acknowledged. The reporter has been sent the acknowledgement message."
   },
   "records": {
     "holdPlaced": "Legal hold placed.",
@@ -222,7 +225,8 @@
     "assignedAuto": "Assigned automatically {{when}}",
     "assigned": "Assigned {{when}}",
     "assignedBy": "Assigned {{when}} by {{name}}",
-    "flags": "Flags"
+    "flags": "Flags",
+    "closedMessaged": "Case closed. The reporter has been sent the closing message."
   },
   "timeline": {
     "noteAdded": "Internal note added",
@@ -250,7 +254,8 @@
       "required": "Only people who can read legally privileged notes can do this.",
       "removeTitle": "Remove legal privilege?",
       "removeBody": "Everyone who can read internal notes on this case will be able to read this note. Legal advice can lose its protection once it is shared more widely."
-    }
+    },
+    "templateBadge": "Standard message"
   },
   "assign": {
     "notCleared": {
@@ -582,7 +587,9 @@
     "taskDone": "Task for {{owner}} marked done",
     "taskDoneNoOwner": "Task marked done",
     "taskCancelled": "Task for {{owner}} cancelled",
-    "taskCancelledNoOwner": "Task cancelled"
+    "taskCancelledNoOwner": "Task cancelled",
+    "infoRequested": "More information requested from the reporter",
+    "infoRequestedBy": "More information requested from the reporter, reply by {{date}}"
   },
   "testCase": {
     "badge": "TEST",
@@ -1284,5 +1291,25 @@
     "status": "Status",
     "noAccess": "My tasks is for people who investigate cases.",
     "loadFailed": "Couldn't load your tasks."
+  },
+  "requestInfo": {
+    "button": "Request information",
+    "title": "Request information from the reporter",
+    "intro": "The reporter gets this in their case chat and can reply there. Sending it also counts as acknowledging the case.",
+    "wording": "Message",
+    "standard": "Send the standard request",
+    "standardHint": "Your organization's wording, in the case's language.",
+    "own": "Write my own message",
+    "content": "Your message to the reporter",
+    "contentRequired": "Write your message, or send the standard request.",
+    "replyBy": "Reply by (optional)",
+    "replyByHint": "Shown to the reporter as the date to reply by.",
+    "send": "Send request",
+    "sent": "Request sent to the reporter.",
+    "errors": {
+      "case_closed": "This case is closed, so the reporter can't be asked for more.",
+      "disposed": "This case has been disposed of.",
+      "message_failed": "The message couldn't be sent. Try again in a moment."
+    }
   }
 }

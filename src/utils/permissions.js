@@ -320,6 +320,9 @@ export const ACCESS = {
   // Portal addresses are tenant-admin only; branding and posters are also
   // open to an entity admin for their own entity (ENTITY_ADMIN.md §3).
   tenantSettings: { all: [PERM.tenantManage] },
+  // Messages to reporters (XPAI-211): the tenant admin for the tenant and
+  // every entity, an entity admin for their own entity.
+  messageTemplates: { any: [PERM.tenantManage, PERM.entityManageOwn] },
   // Change requests (four-eyes, XPAI-212): any staff member may open the page
   // to see and withdraw their own; the menu entry is for approvers.
   changeRequests: { staff: true },

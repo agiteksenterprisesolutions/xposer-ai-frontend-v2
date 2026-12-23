@@ -23,7 +23,9 @@
     "editAria": "تعديل {{name}}",
     "deactivate": "تعطيل",
     "reactivate": "إعادة التفعيل",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "messages": "الرسائل إلى المُبلّغين",
+    "messagesAria": "الرسائل إلى المُبلّغين لـ {{name}}"
   },
   "fields": {
     "code": "معرّف الكيان",

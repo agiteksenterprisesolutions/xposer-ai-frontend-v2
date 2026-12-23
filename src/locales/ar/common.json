@@ -182,7 +182,8 @@
     "ai-register": "سجل الذكاء الاصطناعي",
     "kpis": "مؤشرات أداء البرنامج",
     "change-requests": "طلبات التغيير",
-    "my-tasks": "مهامي"
+    "my-tasks": "مهامي",
+    "message-templates": "رسائل المُبلّغين"
   },
   "tags": {
     "placeholder": "اكتب ثم اضغط Enter",
