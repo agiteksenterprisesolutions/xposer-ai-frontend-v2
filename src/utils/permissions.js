@@ -86,6 +86,10 @@ export const PERM = {
   tenantManage: 'tenant:manage',
   // Approve other people's changes to protected settings (four-eyes, XPAI-212).
   configApprove: 'config:approve',
+  // Receiving unit vs investigators (XPAI-156): case:investigate opens the
+  // investigation material; case:intake marks the receiving unit.
+  caseInvestigate: 'case:investigate',
+  caseIntake: 'case:intake',
   // The entity admin's own entity: its branding, posters and settings
   // (XPAI-232). Only the fixed entity_admin role can hold it.
   entityManageOwn: 'entity:manage_own',
@@ -152,6 +156,8 @@ const PERMISSION_INFO_EN = {
   'sso:manage': 'Manage reporter sign-in',
   'tenant:manage': 'Manage tenant settings',
   'config:approve': "Approve other people's changes to protected settings",
+  'case:investigate': 'Investigate cases (evidence, interviews, findings)',
+  'case:intake': 'Receiving unit (receives and triages new reports)',
 };
 
 /** A line under a permission whose label alone doesn't say what it changes. */

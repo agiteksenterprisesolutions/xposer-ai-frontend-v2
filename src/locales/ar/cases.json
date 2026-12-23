@@ -1342,6 +1342,7 @@
     },
     "reporter": "المُبلِّغ",
     "agent": "وكيل الذكاء الاصطناعي",
-    "unknownActor": "غير معروف"
+    "unknownActor": "غير معروف",
+    "addedByStaff": "أضافه الموظفون"
   }
 }

@@ -80,7 +80,9 @@ const VERDICT = {
   no_hash_recorded: { variant: 'warning' },
 };
 
-const EvidenceFile = ({ file, reportNumber }) => {
+// `canInvestigate` false (the receiving unit, XPAI-156): no evidence locker,
+// since the custody log and "Verify integrity" are investigation material.
+const EvidenceFile = ({ file, reportNumber, canInvestigate = true }) => {
   const { t } = useTranslation('cases');
   const panelId = useId();
   const [opening, setOpening] = useState(null); // 'view' | 'download'
@@ -154,6 +156,10 @@ const EvidenceFile = ({ file, reportNumber }) => {
             <span className="text-xs text-ink-muted">
               {formatFileSize(file.size || 0)}
               {file.uploaded_at && ` · ${t('detail.uploaded', { when: formatRelativeTime(file.uploaded_at) })}`}
+              {/* Who added it (XPAI-156): null on files stored before this was recorded. */}
+              {file.uploaded_by === 'staff' && (
+                <span className="ms-2 rounded bg-sunken px-1.5 py-0.5 font-medium text-ink-secondary">{t('evidence.addedByStaff')}</span>
+              )}
             </span>
           </div>
         </div>
@@ -179,7 +185,7 @@ const EvidenceFile = ({ file, reportNumber }) => {
         </div>
       </div>
 
-      {!unavailable && (
+      {!unavailable && canInvestigate && (
         <div className="border-t border-line-subtle">
           <button
             type="button"

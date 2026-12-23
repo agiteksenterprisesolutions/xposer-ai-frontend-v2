@@ -227,6 +227,10 @@ const CaseDetail = () => {
   const assignDialogRef = useRef(null);
   useDialogFocus(assignDialogRef, showAssignModal);
   const can = useCan();
+  // The receiving unit (no case:investigate, XPAI-156) doesn't see findings,
+  // the outcome or the evidence locker; the server refuses them with 403
+  // investigation_only.
+  const canInvestigate = can(PERM.caseInvestigate);
   const currentUserId = useAuthStore((s) => s.user?.id);
   const canAssignReports = can(PERM.reportManage);
   const canUpdateStatus = can(PERM.reportManage);
@@ -708,7 +712,7 @@ const CaseDetail = () => {
               {report.attachments && report.attachments.length > 0 ? (
                 <ul className="space-y-2">
                   {report.attachments.map((file, idx) => (
-                    <EvidenceFile key={file.key || idx} file={file} reportNumber={report.report_number} />
+                    <EvidenceFile key={file.key || idx} file={file} reportNumber={report.report_number} canInvestigate={canInvestigate} />
                   ))}
                 </ul>
               ) : (
@@ -721,13 +725,15 @@ const CaseDetail = () => {
           </Card>
 
           {/* Findings, actions and feedback to the reporter (XPAI-166). */}
-          <OutcomeCard
-            ref={outcomeRef}
-            report={report}
-            canManage={can(PERM.reportManage)}
-            onCheck={setCloseCheck}
-            onChanged={() => setHistoryBump((n) => n + 1)}
-          />
+          {canInvestigate && (
+            <OutcomeCard
+              ref={outcomeRef}
+              report={report}
+              canManage={can(PERM.reportManage)}
+              onCheck={setCloseCheck}
+              onChanged={() => setHistoryBump((n) => n + 1)}
+            />
+          )}
 
           {/* Investigation Timeline */}
           <Card>

@@ -77,6 +77,10 @@
     },
     "config": {
       "approve": "Approve other people's changes to protected settings"
+    },
+    "case": {
+      "investigate": "Investigate cases (evidence, interviews, findings)",
+      "intake": "Receiving unit (receives and triages new reports)"
     }
   },
   "permHint": {

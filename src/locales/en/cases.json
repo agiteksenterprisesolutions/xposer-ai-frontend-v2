@@ -1194,6 +1194,7 @@
     },
     "reporter": "Reporter",
     "agent": "AI agent",
-    "unknownActor": "Unknown"
+    "unknownActor": "Unknown",
+    "addedByStaff": "Added by staff"
   }
 }
