@@ -136,7 +136,10 @@ const BulkActionModal = ({ isOpen, onClose, action, cases, assignees = [], nameF
           <p className="text-sm text-ink-secondary">{t(`bulk.${action}.intro`, { count: cases.length })}</p>
           {action === 'acknowledge' && (
             <blockquote className="rounded-lg border-s-4 border-line-accent bg-sunken px-3 py-2 text-sm text-ink-secondary">
-              {t('bulk.acknowledge.message')}
+              {/* The case number is filled in per case when the message is sent (XPAI-220). */}
+              {t('bulk.acknowledge.message', {
+                number: cases.length === 1 && cases[0]?.report_number ? `#${cases[0].report_number}` : t('bulk.acknowledge.eachNumber'),
+              })}
             </blockquote>
           )}
           {action === 'assign' && (

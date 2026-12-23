@@ -921,11 +921,12 @@
       "title_other": "Acknowledge {{count}} cases",
       "intro_one": "This message goes to the reporter in the case messages, from you, and stops the acknowledgement clock. A case already acknowledged gets no second message.",
       "intro_other": "This message goes to each reporter in the case messages, from you, and stops the acknowledgement clock. Cases already acknowledged get no second message.",
-      "message": "“We have received your report {number} and will review it. You can follow it and reply to us here.”",
+      "message": "“We have received your report {{number}} and will review it. You can follow it and reply to us here.”",
       "confirm_one": "Acknowledge {{count}} case",
       "confirm_other": "Acknowledge {{count}} cases",
       "done_one": "{{count}} case acknowledged.",
-      "done_other": "{{count}} cases acknowledged."
+      "done_other": "{{count}} cases acknowledged.",
+      "eachNumber": "[each case’s number]"
     },
     "failed_one": "{{count}} case not changed:",
     "failed_other": "{{count}} cases not changed:",

@@ -1041,7 +1041,7 @@
       "intro_few": "تصل هذه الرسالة إلى كل مبلّغ في رسائل القضية، باسمك، وتوقف مهلة تأكيد الاستلام. القضايا المؤكدة مسبقًا لا تتلقى رسالة ثانية.",
       "intro_many": "تصل هذه الرسالة إلى كل مبلّغ في رسائل القضية، باسمك، وتوقف مهلة تأكيد الاستلام. القضايا المؤكدة مسبقًا لا تتلقى رسالة ثانية.",
       "intro_other": "تصل هذه الرسالة إلى كل مبلّغ في رسائل القضية، باسمك، وتوقف مهلة تأكيد الاستلام. القضايا المؤكدة مسبقًا لا تتلقى رسالة ثانية.",
-      "message": "«We have received your report {number} and will review it. You can follow it and reply to us here.» (تُرسل بالإنجليزية حاليًا)",
+      "message": "«We have received your report {{number}} and will review it. You can follow it and reply to us here.» (تُرسل بالإنجليزية حاليًا)",
       "confirm_zero": "تأكيد استلام {{count}} قضية",
       "confirm_one": "تأكيد استلام قضية واحدة",
       "confirm_two": "تأكيد استلام قضيتين",
@@ -1053,7 +1053,8 @@
       "done_two": "تم تأكيد استلام قضيتين.",
       "done_few": "تم تأكيد استلام {{count}} قضايا.",
       "done_many": "تم تأكيد استلام {{count}} قضية.",
-      "done_other": "تم تأكيد استلام {{count}} قضية."
+      "done_other": "تم تأكيد استلام {{count}} قضية.",
+      "eachNumber": "[رقم كل قضية]"
     },
     "failed_zero": "لم تتغير أي قضية:",
     "failed_one": "قضية واحدة لم تتغير:",
