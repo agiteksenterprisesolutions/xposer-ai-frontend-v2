@@ -96,7 +96,7 @@ const Jurisdiction = () => {
   useSEO({ title: t('jurisdiction.title'), description: t('jurisdiction.seoDescription'), noIndex: true });
   const { orgSlug } = useParams();
   const can = useCan();
-  const { loading, organization, pack, versions, active } = useOrgJurisdiction();
+  const { loading, organization, pack, versions, active, denied } = useOrgJurisdiction();
   const [calendar, setCalendar] = useState(null);
   const [regionPacks, setRegionPacks] = useState(null);
 
@@ -142,6 +142,13 @@ const Jurisdiction = () => {
       </div>
 
       <Card>
+        {denied ? (
+          // Without organization:read the values are unknown, not unset (XPAI-49).
+          <p className="flex items-start gap-2 text-sm text-ink-muted">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            {t('jurisdiction.noAccess')}
+          </p>
+        ) : (
         <dl className="grid grid-cols-[minmax(9rem,auto)_minmax(0,1fr)] gap-x-6 gap-y-2.5 text-sm">
           <Row label={t('jurisdiction.region')}>
             {organization?.region ? (
@@ -169,6 +176,7 @@ const Jurisdiction = () => {
             )}
           </Row>
         </dl>
+        )}
         {can(ACCESS.entities) && (
           <p className="mt-4 border-t border-line-subtle pt-3 text-xs text-ink-muted">
             {t('jurisdiction.entityNote')}{' '}

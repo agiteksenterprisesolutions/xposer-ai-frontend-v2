@@ -366,7 +366,8 @@
     "packsIntro": "The packs a legal entity can follow.",
     "yours": "(yours)",
     "activeVersion": "v{{version}} active",
-    "notActiveYet": "Not active yet"
+    "notActiveYet": "Not active yet",
+    "noAccess": "You don't have access to the organization's details (region, currency and jurisdiction pack). An admin can give your role “See organization details”."
   },
   "entities": {
     "title": "Legal entities",
