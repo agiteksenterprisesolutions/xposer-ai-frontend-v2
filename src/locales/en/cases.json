@@ -264,16 +264,29 @@
       "restricted": "Their role isn't cleared for restricted cases."
     },
     "notClearedOther": "Their role isn't cleared for {{tier}} cases.",
-    "isReporter": "They reported this case.",
-    "notAllowed": "You are not allowed to assign cases",
-    "wrongRole": "You can't assign this case to someone in that role",
     "assigned": "Case assigned",
     "button": "Assign",
     "title": "Assign case",
-    "description": "Select an assignee. Only people whose role can open reports are listed; those who can't take this case are greyed out.",
+    "description": "Find the person to give this case to. People who can take it are listed first, with the fewest open cases first; anyone who can't is greyed out with the reason.",
     "loading": "Loading assignees",
     "none": "No eligible assignees available.",
-    "outOfScope": "That person is an entity admin for another entity, or this case isn’t filed under any entity. An entity admin can only take their own entity’s cases."
+    "search": "Find a person",
+    "searchHint": "Search by name, username or email.",
+    "counts": "{{assignable}} of {{total}} can take this case.",
+    "noMatch": "Nobody matches that search.",
+    "more": "Showing the first {{shown}} of {{total}}. Search to narrow the list.",
+    "current": "Has it now",
+    "cantTake": "Can't take this case.",
+    "openCases_one": "{{count}} open case",
+    "openCases_other": "{{count}} open cases",
+    "notAllowedHere": "You can assign only cases you can see in full. Ask someone who can see all cases.",
+    "refused": {
+      "excluded": "They're excluded from this case.",
+      "is_reporter": "They reported this case.",
+      "no_case_access": "Their role can't open cases.",
+      "assignee_out_of_scope": "An entity admin can only take their own entity's cases.",
+      "assignee_cannot_investigate": "Their role can't investigate cases."
+    }
   },
   "list": {
     "col": {

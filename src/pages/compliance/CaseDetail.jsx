@@ -3,7 +3,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
-  ArrowRight,
   UserPlus,
   Shield,
   FileText,
@@ -28,8 +27,8 @@ import { Textarea } from "../../components/ui/Input";
 import { reportsAPI, messagesAPI, usersAPI } from "../../api";
 import { noTypeLabel, useReportTypeNames } from "../../hooks/useReportTypeNames";
 import { useCan } from "../../hooks/useCan";
-import { useDialogFocus } from "../../hooks/useDialogFocus";
-import { useOrgRoles, roleCanWorkReports } from "../../hooks/useOrgRoles";
+import { useOrgRoles } from "../../hooks/useOrgRoles";
+import AssignCaseModal from "../../components/reports/AssignCaseModal";
 import { PERM } from "../../utils/permissions";
 import { parseServerDate } from "../../utils/formatters";
 import { intlLocale } from "../../utils/locale";
@@ -69,12 +68,6 @@ import { MaskedValue, RetaliationBadge, TestBadge, TierBadge, isAutoAssigned, ma
 import { CaseNotices, DeadlinesCard, DisposedCase, RecordsCard, TestCaseCard, isDisposed } from '../../components/reports/CasePanels';
 import CaseTierCard from '../../components/reports/CaseTier';
 import { HistoryEntry, HistoryIcon } from '../../components/reports/CaseHistory';
-
-/** The permission that clears a role for a case's confidentiality level. */
-const TIER_CLEARANCE = {
-  confidential: PERM.reportReadConfidential,
-  restricted: PERM.reportReadRestricted,
-};
 
 // Labels come from common:reportStatus.<value>.
 const STATUS_OPTIONS = ["pending", "in_progress", "resolved", "closed"];
@@ -216,7 +209,6 @@ const CaseDetail = () => {
   const [transferring, setTransferring] = useState(false); // XPAI-160
   const [requestingInfo, setRequestingInfo] = useState(false); // XPAI-211
   const [users, setUsers] = useState([]);
-  const [usersLoading, setUsersLoading] = useState(true);
   const [messageText, setMessageText] = useState("");
   const [isInternal, setIsInternal] = useState(false);
   // Legally privileged internal note (XPAI-162): note:privileged holders only.
@@ -235,8 +227,6 @@ const CaseDetail = () => {
   const outcomeRef = useRef(null);
   const [closeCheck, setCloseCheck] = useState(null);
   const [closeBlock, setCloseBlock] = useState(null);
-  const assignDialogRef = useRef(null);
-  useDialogFocus(assignDialogRef, showAssignModal);
   const can = useCan();
   // The receiving unit (no case:investigate, XPAI-156) doesn't see findings,
   // the outcome or the evidence locker; the server refuses them with 403
@@ -268,34 +258,8 @@ const CaseDetail = () => {
   const canAssignReports = can(PERM.reportManage);
   const canUpdateStatus = can(PERM.reportManage);
   const canSendMessages = can(PERM.messageCreate);
-  // Roles are organization-defined, so who can take a case comes from the
-  // organization's own role list rather than a fixed table: anyone whose role
-  // can open the report once it is theirs.
-  const { roles: orgRoles, nameFor, loading: rolesLoading } = useOrgRoles({ enabled: canAssignReports });
-  // Both lists feed the assign modal; until they're in, it shows placeholders
-  // rather than "No eligible assignees".
-  const assigneesLoading = usersLoading || rolesLoading;
-  const assignableUsers = useMemo(() => {
-    const assigneeRoles = new Set(orgRoles.filter(roleCanWorkReports).map((role) => role.code));
-    return users.filter((user) => assigneeRoles.has(user.role));
-  }, [users, orgRoles]);
-  // Why a person can't take this case, worked out before asking the server:
-  // their role isn't cleared for its level, or they filed it. (Exclusions are
-  // left to the server's refusal — nothing may hint at who is excluded.)
-  const assignBlockFor = useCallback(
-    (person) => {
-      const needs = TIER_CLEARANCE[report?.confidentiality_tier];
-      // Unknown for a non-admin (trimmed role list): the server decides.
-      const rolePermissions = orgRoles.find((role) => role.code === person.role)?.permissions;
-      if (needs && Array.isArray(rolePermissions) && !rolePermissions.includes(needs)) {
-        return t(`assign.notCleared.${report.confidentiality_tier}`, { defaultValue: t("assign.notClearedOther", { tier: report.confidentiality_tier }) });
-      }
-      const reporterId = report?.reporter_id || report?.user_id || report?.submitted_by?.id;
-      if (reporterId && String(reporterId) === String(person.id)) return t("assign.isReporter");
-      return null;
-    },
-    [orgRoles, report, t],
-  );
+  // Role names for the history and the "waiting for" line.
+  const { nameFor } = useOrgRoles({ enabled: canAssignReports });
 
   const fetchReport = useCallback(async () => {
     setLoading(true);
@@ -316,8 +280,7 @@ const CaseDetail = () => {
       usersAPI
         .getAllUsers()
         .then((usersData) => setUsers(normalizeListResponse(usersData).items))
-        .catch(() => setUsers([]))
-        .finally(() => setUsersLoading(false));
+        .catch(() => setUsers([]));
     } catch (error) {
       if (error?.response?.status === 404) {
         setReport(null);
@@ -485,38 +448,6 @@ const CaseDetail = () => {
       toast.error(errorSummary(error));
     } finally {
       setSendingMessage(false);
-    }
-  };
-
-  const handleAssign = async (userId) => {
-    if (!canAssignReports) {
-      toast.error(t("assign.notAllowed"));
-      return;
-    }
-
-    if (!assignableUsers.some((user) => String(user.id) === String(userId))) {
-      toast.error(t("assign.wrongRole"));
-      return;
-    }
-
-    setUpdating(true);
-    try {
-      await reportsAPI.updateReport(report?.id || id, { assigned_to: userId }, { quiet: true });
-      setShowAssignModal(false);
-      toast.success(t("assign.assigned"));
-      fetchReport();
-    } catch (error) {
-      // An entity admin can only hold their own entity's cases, never a
-      // tenant-level one (ENTITY_ADMIN.md §2).
-      if (error?.response?.data?.detail?.code === 'assignee_out_of_scope') {
-        toast.error(t("assign.outOfScope"));
-        return;
-      }
-      // Not cleared for the case's level, excluded from it, or its reporter —
-      // the server's sentence says which.
-      toast.error(errorSummary(error));
-    } finally {
-      setUpdating(false);
     }
   };
 
@@ -1174,80 +1105,16 @@ const CaseDetail = () => {
         }}
       />
 
-      {/* Assignment Modal */}
-      {showAssignModal && (
-        <div
-          ref={assignDialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="assign-case-title"
-          tabIndex={-1}
-          onKeyDown={(e) => e.key === 'Escape' && setShowAssignModal(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay backdrop-blur-sm"
-        >
-          <Card className="w-full max-w-md shadow-2xl">
-            <Card.Header>
-              <Card.Title id="assign-case-title">{t("assign.title")}</Card.Title>
-              <Card.Description>{t("assign.description")}</Card.Description>
-            </Card.Header>
-            <Card.Content className="space-y-4">
-              <div className="max-h-60 overflow-y-auto divide-y divide-line-subtle">
-                {assigneesLoading && (
-                  <div aria-busy="true" aria-label={t("assign.loading")}>
-                    {[0, 1, 2].map((i) => (
-                      <div key={i} className="flex items-center gap-3 p-3">
-                        <Skeleton.Circle size="h-10 w-10" />
-                        <div className="space-y-1.5">
-                          <Skeleton.Text size="sm" className="w-36" />
-                          <Skeleton.Text size="xs" className="w-20" />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {!assigneesLoading && assignableUsers.length === 0 && (
-                  <div className="p-3 text-sm text-ink-muted">
-                    {t("assign.none")}
-                  </div>
-                )}
-                {!assigneesLoading && assignableUsers.map((user) => {
-                  const blocked = assignBlockFor(user);
-                  return (
-                  <button
-                    key={user.id}
-                    onClick={() => handleAssign(user.id)}
-                    disabled={Boolean(blocked) || updating}
-                    title={blocked || undefined}
-                    className="w-full flex items-center justify-between p-3 hover:bg-subtle rounded-lg transition-colors group disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-accent-soft flex items-center justify-center text-accent-fg font-bold">
-                        {user.full_name?.charAt(0) ||
-                          user.username?.charAt(0)}
-                      </div>
-                      <div className="text-start">
-                        <p className="text-sm font-semibold text-ink group-hover:text-accent-fg transition-colors" dir="auto">
-                          {user.full_name || user.username}
-                        </p>
-                        <p className="text-xs text-ink-muted">
-                          {blocked || nameFor(user.role)}
-                        </p>
-                      </div>
-                    </div>
-                    {!blocked && <ArrowRight className="h-4 w-4 text-ink-subtle group-hover:text-accent-fg" aria-hidden="true" />}
-                  </button>
-                  );
-                })}
-              </div>
-            </Card.Content>
-            <Card.Footer className="flex justify-end gap-3 bg-subtle p-4">
-              <Button variant="ghost" onClick={() => setShowAssignModal(false)}>
-                {t("common:actions.cancel")}
-              </Button>
-            </Card.Footer>
-          </Card>
-        </div>
-      )}
+      {/* Assign window (XPAI-34): the server lists who can take the case. */}
+      <AssignCaseModal
+        isOpen={showAssignModal}
+        report={report}
+        onClose={() => setShowAssignModal(false)}
+        onAssigned={() => {
+          setShowAssignModal(false);
+          fetchReport();
+        }}
+      />
       <RequestInfoModal
         isOpen={requestingInfo}
         onClose={() => setRequestingInfo(false)}

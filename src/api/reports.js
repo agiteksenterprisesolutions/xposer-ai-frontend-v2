@@ -601,6 +601,16 @@ export const reportsAPI = {
    * message to them counts on its own). Returns the full case plus
    * `acknowledgement_recorded`, false when it already had been.
    */
+  /**
+   * Who this case can be assigned to (XPAI-34): every active staff account,
+   * searchable with `q`, each checked as PUT /reports/{id} would check it.
+   * `{items: [{id, username, full_name, email, role, role_name, open_cases,
+   * is_current_assignee, can_assign, code, message}], total, assignable}`.
+   * 403 `assign_not_allowed` without case-wide reach.
+   */
+  getAssignees: async (id, { q, limit } = {}) =>
+    (await api.get(`/reports/${id}/assignees`, { params: { q, limit }, skipErrorToast: true })).data,
+
   acknowledgeReport: async (id, { sendMessage = false } = {}) => {
     // XPAI-211: send_message also sends the acknowledgement template.
     const response = await api.post(`/reports/${id}/acknowledge`, sendMessage ? { send_message: true } : {}, { skipErrorToast: true });
