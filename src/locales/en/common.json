@@ -230,5 +230,8 @@
   },
   "approval": {
     "sent": "Sent for approval. This change isn't applied until another approver approves it."
+  },
+  "userRole": {
+    "reporter": "Reporter"
   }
 }

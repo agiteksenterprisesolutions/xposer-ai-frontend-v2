@@ -20,6 +20,7 @@ import ThemeToggle from '../ui/ThemeToggle';
 import LanguageToggle from '../ui/LanguageToggle';
 import { currentPortalPath } from '../../store/portalStore';
 import { useTranslation } from 'react-i18next';
+import { useMyRoleLabel } from '../../hooks/useOrgRoles';
 import XposerLogo from '../brand/XposerLogo';
 import UserAvatar from '../ui/UserAvatar';
 import TourTriggerButton from '../tour/TourTriggerButton';
@@ -34,6 +35,7 @@ const iconBtnClass = 'inline-flex items-center justify-center h-9 w-9 rounded-lg
 
 const Navbar = ({ onMenuClick }) => {
   const { user, isAuthenticated, logout } = useAuthStore();
+  const roleLabel = useMyRoleLabel(); // the organization's name for it (XPAI-19)
   const { toggleMobileSidebar, sidebarOpen, toggleSidebar } = useUIStore();
   // Set by the current page's tour, if it has one — see store/tourStore.
   const startTour = useTourStore((state) => state.start);
@@ -173,7 +175,7 @@ const Navbar = ({ onMenuClick }) => {
                       {user?.full_name || user?.username}
                     </p>
                     <p className="text-[11px] text-ink-subtle leading-tight m-0 truncate">
-                      {user?.role?.charAt(0)?.toUpperCase() + user?.role?.slice(1)}
+                      {roleLabel}
                     </p>
                   </div>
                   <ChevronDown className="w-4 h-4 shrink-0 text-ink-subtle" />

@@ -15,23 +15,20 @@ import UserAvatar from '../ui/UserAvatar';
 import { isPasswordAccount } from '../../utils/authProviders';
 import { staffNavFor, staffPath } from '../../utils/navigation';
 import { useTranslation } from 'react-i18next';
+import { useMyRoleLabel } from '../../hooks/useOrgRoles';
 
 const slugify = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
-// finance_lead → Finance lead
-const humanizeCode = (code) =>
-  code ? code.charAt(0).toUpperCase() + code.slice(1).replace(/_/g, ' ') : '';
 
 const Sidebar = ({ onClose }) => {
   const { user } = useAuthStore();
   const { sidebarOpen, mobileSidebarOpen, toggleMobileSidebar } = useUIStore();
   const { t } = useTranslation('reporter');
   const { t: tc } = useTranslation('common');
+  // Organizations name their own roles; show that name, not the code (XPAI-19).
+  const roleLabel = useMyRoleLabel();
 
   if (!user) return null;
   const basePath = user ? `${user?.organization_slug}` : '';
-  // Organizations name their own roles; show that name, falling back to the code.
-  const roleLabel = user?.role_name || humanizeCode(user?.role);
 
   // ── Menu Definitions ─────────────────────────────────────────────────────
   // Google/Microsoft accounts have no password to change — the provider owns

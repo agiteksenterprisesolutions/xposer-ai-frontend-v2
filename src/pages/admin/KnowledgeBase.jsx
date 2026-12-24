@@ -43,7 +43,7 @@ import DashboardTour from '../../components/tour/DashboardTour';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import useSEO from '../../hooks/useSEO';
 import { useCan } from '../../hooks/useCan';
-import { PERM } from '../../utils/permissions';
+import { ACCESS, PERM } from '../../utils/permissions';
 import { formatFileSize, parseServerDate } from '../../utils/formatters';
 import { intlLocale, isRtl } from '../../utils/locale';
 import {
@@ -139,6 +139,8 @@ const KnowledgeBase = () => {
   // agent:kb_read alone (XPAI-19): the documents in a trimmed shape (no agents,
   // chunks or staleness), and no agent calls, which would be refused.
   const agentView = can(PERM.agentRead);
+  // Only link to AI Agents for people who can open it (XPAI-19).
+  const canOpenAgents = can(ACCESS.agents);
   const isDesktop = useIsDesktop();
   const tourRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -476,7 +478,9 @@ const KnowledgeBase = () => {
           <Trans
             t={t}
             i18nKey="kb.together"
-            components={{ lnk: <Link to={`/${user?.organization_slug}/staff/agents`} className="text-link hover:underline" /> }}
+            components={{
+              lnk: canOpenAgents ? <Link to={staffPath(user?.organization_slug, 'agents')} className="text-link hover:underline" /> : <span />,
+            }}
           />
         </span>
       </Alert>

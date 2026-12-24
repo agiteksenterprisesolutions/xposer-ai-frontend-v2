@@ -14,6 +14,7 @@
 // An admin always gets the full list. Missing `permissions` mean unknown,
 // never empty.
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { orgRolesAPI } from '../api/orgRoles';
 import { usersAPI } from '../api/users';
 import { reportTypesAPI } from '../api/reportTypes';
@@ -136,6 +137,21 @@ export function useOrgRoles({ activeOnly = true, enabled: wanted = true, source:
   const reload = useCallback(() => invalidateOrgRoles(), []);
 
   return { roles: staffRoles, allRoles: roles, byCode, nameFor, loading, error, reload };
+}
+
+/**
+ * The signed-in user's role as their organization names it ("QA TEST KB
+ * only", not the code). /users/me carries only the code; the name comes from
+ * GET /users/visible-roles, which always includes the caller's own role.
+ */
+export function useMyRoleLabel() {
+  const code = useAuthStore((state) => state.user?.role);
+  const roleName = useAuthStore((state) => state.user?.role_name);
+  const { t } = useTranslation('common');
+  const { byCode } = useOrgRoles({ enabled: Boolean(code) && code !== REPORTER_ROLE && !roleName });
+  if (!code) return '';
+  if (code === REPORTER_ROLE) return t('userRole.reporter');
+  return roleName || byCode.get(code)?.name || humanizeRoleCode(code);
 }
 
 export default useOrgRoles;
