@@ -9,6 +9,10 @@
 // the case's own owner_role / alternate_owner_role / confidentiality_tier,
 // since those are the ones actually used. Cases filed before routing rules
 // have no `rules_routing`: nothing is shown for them.
+//
+// The first sentence follows where the case really went (`routing.outcome`,
+// `assigned_to`, ESCALATION_POLICY.md §3): routed past the owner to a named
+// person, nobody has it yet, or the report type's owner took it.
 import { Route } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Card from '../ui/Card';
@@ -40,11 +44,38 @@ const RoutingReason = ({ report }) => {
     return parts.length ? parts.join(t('routing.clauseSeparator')) : t('routing.effect.none');
   };
 
+  // Where the case actually went (XPAI-29). Escalation (`routing`, not
+  // `rules_routing`) can send it past the type's owner, or to nobody yet;
+  // "the owner took it" is only said when that is what happened.
+  const placed = report.routing || {};
+  const assignee = report.assigned_to;
+  const assigneeName =
+    assignee && typeof assignee === 'object' ? assignee.full_name || assignee.name || assignee.username : report.assigned_to_name || null;
+  const isAssigned = Boolean(assignee);
+  const rerouted = placed.outcome && placed.outcome !== 'normal';
+  const placementNote = placed.reason || report.routing_note || null;
+
   let summary;
+  let usedNote = null; // text the first sentence already says
   if (routing.error) summary = t('routing.summary.error');
-  else if (routing.owner_source === 'rule' && ownerRule) summary = t('routing.summary.rule', { name: ownerRule.name, role: nameFor(report.owner_role) });
+  else if (rerouted && isAssigned && assigneeName) {
+    summary = placed.reason ? t('routing.summary.routedTo', { name: assigneeName, reason: placed.reason }) : t('routing.summary.routedToNoReason', { name: assigneeName });
+    usedNote = placed.reason || null;
+  } else if (!isAssigned && (rerouted || placementNote)) {
+    summary = placementNote ? t('routing.summary.nobodyYet', { note: placementNote }) : t('routing.summary.nobodyYetNoNote');
+    usedNote = placementNote;
+  } else if (routing.owner_source === 'rule' && ownerRule) summary = t('routing.summary.rule', { name: ownerRule.name, role: nameFor(report.owner_role) });
   else if (applied.length) summary = t('routing.summary.typeOwnerWithRules', { role: nameFor(routing.type_owner_role || report.owner_role) });
-  else summary = t('routing.summary.noRule', { role: nameFor(routing.type_owner_role || report.owner_role) });
+  else if (isAssigned) summary = t('routing.summary.noRule', { role: nameFor(routing.type_owner_role || report.owner_role) });
+  else summary = t('routing.summary.noRuleWaiting', { role: nameFor(routing.type_owner_role || report.owner_role) });
+
+  // The routing note, less what the first sentence already said.
+  const restOfNote = (() => {
+    const note = report.routing_note?.trim();
+    if (!note) return null;
+    if (usedNote && note.startsWith(usedNote.trim())) return note.slice(usedNote.trim().length).trim() || null;
+    return note === usedNote ? null : note;
+  })();
 
   return (
     <Card>
@@ -83,8 +114,8 @@ const RoutingReason = ({ report }) => {
           <p className="text-xs text-ink-muted">{t('routing.typeOwnerWas', { role: nameFor(routing.type_owner_role) })}</p>
         )}
 
-        {report.routing_note && (
-          <p className="border-t border-line-subtle pt-2 text-xs text-ink-muted" dir="auto">{report.routing_note}</p>
+        {restOfNote && (
+          <p className="border-t border-line-subtle pt-2 text-xs text-ink-muted" dir="auto">{restOfNote}</p>
         )}
 
         {routing.evaluated_at && (

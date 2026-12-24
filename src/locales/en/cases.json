@@ -418,7 +418,12 @@
       "rule": "Routing rule “{{name}}” sent it to {{role}}.",
       "typeOwnerWithRules": "Rules added flags or raised the tier; the owner comes from the report type ({{role}}).",
       "noRule": "No routing rule matched: the report type’s owner ({{role}}) took it.",
-      "error": "The routing rules couldn’t be checked, so the report type’s owner was used."
+      "error": "The routing rules couldn’t be checked, so the report type’s owner was used.",
+      "routedTo": "Routed to {{name}}: {{reason}}",
+      "routedToNoReason": "Routed to {{name}}.",
+      "nobodyYet": "Nobody has it yet: {{note}}",
+      "nobodyYetNoNote": "Nobody has it yet: it is waiting for a person to place it.",
+      "noRuleWaiting": "No routing rule matched: it goes to the report type’s owner ({{role}}), but nobody has it yet."
     },
     "errorDetail": "Reason: {{error}}",
     "ruleMeta": "v{{version}} · priority {{priority}}",
