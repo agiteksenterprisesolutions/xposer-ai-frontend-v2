@@ -325,13 +325,18 @@ const RoleEditorModal = ({ role = null, catalog, readOnly: viewOnly = false, onC
       return;
     }
     // Moving a role moves every holder in the org chart: say how many first.
+    // member_count (XPAI-50) counts everyone in the chart who holds it, with
+    // or without a login; holder_count counts logins only, so it undercounts.
     if (levelChanged && !confirmingMove) {
-      setSaving(true);
-      const holders = await usersAPI
-        .getAllUsers({ role: role.code, page: 1, page_size: 1 })
-        .then((data) => (typeof data?.total === 'number' ? data.total : null))
-        .catch(() => null);
-      setSaving(false);
+      let holders = typeof role.member_count === 'number' ? role.member_count : null;
+      if (holders == null) {
+        setSaving(true);
+        holders = await usersAPI
+          .getAllUsers({ role: role.code, page: 1, page_size: 1 })
+          .then((data) => (typeof data?.total === 'number' ? data.total : null))
+          .catch(() => null);
+        setSaving(false);
+      }
       setConfirmingMove({ from: role.level_code, to: levelCode, holders });
       return;
     }
