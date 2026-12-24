@@ -40,8 +40,9 @@ const PublicLayout = ({ requireOrg = false }) => {
   const [currentCheckedSlug, setCurrentCheckedSlug] = useState("");
 
   useEffect(() => {
-    // Nothing to look up when the visit is about to be redirected anyway.
-    if (!orgSlug || onForeignOrganization) {
+    // Looked up for a signed-in user on another organization's address too:
+    // only a real one sends them to their own (XPAI-91).
+    if (!orgSlug) {
       setOrgExists(null);
       return;
     }
@@ -75,15 +76,18 @@ const PublicLayout = ({ requireOrg = false }) => {
     };
 
     checkOrgSlug();
-  }, [orgSlug, currentCheckedSlug, onForeignOrganization]);
+  }, [orgSlug, currentCheckedSlug]);
 
-  // The same page under the user's own slug. Placed after every hook so the
-  // hook order is the same on every render.
-  if (onForeignOrganization) {
+  // Another organization's address: once it's known to exist, the same page
+  // under the user's own slug. An unknown one falls through to the "not
+  // found" page below, never to the user's own tenant (XPAI-91). Placed after
+  // every hook so the hook order is the same on every render.
+  const slugChecked = currentCheckedSlug === orgSlug && !isValidating;
+  if (onForeignOrganization && slugChecked && orgExists) {
     return <Navigate to={toOwnOrganizationPath(location, user)} replace />;
   }
 
-  if (isValidating) {
+  if (isValidating || (onForeignOrganization && !slugChecked)) {
     return (
       <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-4 font-sans">
         <div className="w-12 h-12 border-4 border-line border-t-accent rounded-full animate-spin mb-4" />

@@ -6,6 +6,7 @@ import NoAccess from './NoAccess';
 import { isOutsideOwnOrganization, toOwnOrganizationPath } from '../../utils/roles';
 import { satisfies, getPermissions } from '../../utils/permissions';
 import { getHomePath } from '../../utils/navigation';
+import { useOrgSlugExists } from '../../hooks/useOrgSlugExists';
 import { SET_PASSWORD_PATH, mustChangePassword } from '../../utils/passwordPolicy';
 
 // `access` is a rule from ACCESS ({ all, any }) or a predicate on the user.
@@ -59,6 +60,10 @@ const ProtectedRoute = ({ children, access, redirectIfDenied = false, allowAnony
     const { isAuthenticated, user, isLoading } = useAuthStore();
     const location = useLocation();
     const { orgSlug } = useParams();
+    // Another organization's address: check it exists before moving the user
+    // to their own (XPAI-91). Called before any early return (hook order).
+    const onForeignOrganization = isAuthenticated && isOutsideOwnOrganization(user, orgSlug);
+    const foreignExists = useOrgSlugExists(onForeignOrganization ? orgSlug : null);
 
     if (isLoading) {
         return <LoadingSpinner message="Checking authentication..." />;
@@ -76,8 +81,12 @@ const ProtectedRoute = ({ children, access, redirectIfDenied = false, allowAnony
     }
 
     // A dashboard under another organization's slug: the account does not
-    // belong there, so move it to the same page under its own slug.
-    if (isOutsideOwnOrganization(user, orgSlug)) {
+    // belong there, so move it to the same page under its own slug. An address
+    // no organization has goes to that address's "not found" page instead,
+    // never to the user's own data (XPAI-91).
+    if (onForeignOrganization) {
+        if (foreignExists === undefined) return <LoadingSpinner message="Checking address..." />;
+        if (foreignExists === false) return <Navigate to={`/${orgSlug}`} replace />;
         return <Navigate to={toOwnOrganizationPath(location, user)} replace />;
     }
 
