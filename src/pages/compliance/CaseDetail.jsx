@@ -806,7 +806,13 @@ const CaseDetail = () => {
               ref={outcomeRef}
               report={report}
               canManage={can(PERM.reportManage)}
-              onCheck={setCloseCheck}
+              onCheck={(check) => {
+                setCloseCheck(check);
+                // A refused close left a banner listing what was missing; keep
+                // it in step as those are done, and clear it once nothing is
+                // missing (XPAI-166).
+                if (check) setCloseBlock((prev) => (!prev ? prev : check.can_close ? null : check.missing?.length ? check.missing : prev));
+              }}
               onChanged={() => setHistoryBump((n) => n + 1)}
             />
           )}
