@@ -25,7 +25,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { reportsAPI } from "../../api";
 import { Mic, MicOff, Paperclip, FileText, Video as VideoIcon, Image as ImageIcon } from "lucide-react";
 import axios from "axios";
-import { Room, RoomEvent, Track } from "livekit-client";
 import MarkdownMessage from "../ui/MarkDownMessage";
 import AudioVisualizer from "../ui/AudioVisualizer";
 import { useTranslation } from "react-i18next";
@@ -962,7 +961,8 @@ function AIChatWidget() {
   };
 
   // ==================== Room Event Handlers ====================
-  const setupRoomEventHandlers = (room) => {
+  // RoomEvent and Track come from livekit-client, loaded with the room.
+  const setupRoomEventHandlers = (room, { RoomEvent, Track }) => {
     room.on(RoomEvent.Connected, () => {
       console.log("✅ Connected to LiveKit");
       setIsConnected(true);
@@ -1377,7 +1377,11 @@ function AIChatWidget() {
       if (!livekitUrl) throw new Error("VITE_LIVEKIT_URL not defined");
       if (!token) throw new Error("Token not available");
 
-      const room = new Room({
+      // The voice library loads only when a call starts, not with the
+      // portal: most reporters type, and phones on 4G pay for every byte
+      // (XPAI-110).
+      const livekit = await import("livekit-client");
+      const room = new livekit.Room({
         audioCaptureDefaults: {
           autoGainControl: true,
           echoCancellation: true,
@@ -1387,7 +1391,7 @@ function AIChatWidget() {
 
       roomRef.current = room;
       setAgentReady(false);
-      setupRoomEventHandlers(room);
+      setupRoomEventHandlers(room, livekit);
       await room.connect(livekitUrl, token);
     } catch (error) {
       console.error("Connection error:", error);

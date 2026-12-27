@@ -27,6 +27,9 @@ export const resolveInitialTheme = () => {
 const applyTheme = (theme, { persist = true } = {}) => {
   if (typeof document === 'undefined') return;
   document.documentElement.setAttribute('data-theme', theme);
+  // The phone's status bar follows the page (XPAI-110; also set by boot.js).
+  document.querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', theme === 'dark' ? '#080c14' : '#f6f8fc');
   if (!persist) return;
   try {
     window.localStorage.setItem(STORAGE_KEY, theme);

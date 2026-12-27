@@ -107,6 +107,17 @@ origin and the API. Keep it that way:
 - **Firebase loads on demand only:** `loadFirebase()` from
   `src/lib/firebaseEnv.js`. Never import `src/lib/firebase.js` statically;
   logging helpers are in `src/lib/authLog.js`.
+- **Phones on 4G and the installable app (XPAI-110).** Every page in
+  `App.jsx` is `lazy()`; layouts render pages through `PageOutlet` (spinner,
+  and a retry if a page can't load). Interface text loads per language
+  (`src/i18n/index.js`, one chunk per language via `manualChunks`), and the
+  reporting assistant and voice library load after the page. Keep new pages
+  lazy and big libraries out of the main bundle. `public/sw.js` caches only
+  our own static files (built `assets/`, the shell): never API responses,
+  non-GET requests or other hosts. It also answers
+  `/manifest.webmanifest?start=…` so the installed app opens on the portal
+  it was installed from (`src/hooks/useAppManifest.js`). Bump its `CACHE`
+  name when its rules change.
 - **Check:** `npm run build`, `npx vite preview --port 4173`, then
   `CHECK_SLUG=<tenant> npm run check:third-party -- --csp`. It fails on any
   other host, a CSP violation, or an unexpected cookie/storage key.

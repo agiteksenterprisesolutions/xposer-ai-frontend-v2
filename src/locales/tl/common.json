@@ -249,5 +249,13 @@
     "loadingAccess": "Nilo-load ang inyong access…",
     "checkingSignIn": "Sinusuri ang inyong pag-sign in…",
     "checkingAddress": "Sinusuri ang address…"
+  },
+  "pageLoad": {
+    "title": "Hindi ma-load ang pahinang ito",
+    "body": "Tingnan ang iyong koneksyon at subukang muli. Hindi nawala ang anumang naipadala mo na.",
+    "retry": "Subukang muli"
+  },
+  "offline": {
+    "notice": "Offline ka. Walang maipapadala o mailo-load hanggang bumalik ang iyong koneksyon."
   }
 }

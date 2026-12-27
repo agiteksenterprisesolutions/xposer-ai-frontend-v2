@@ -57,6 +57,19 @@ Notes on the differences from the header in the story:
   Both are listed. `microphone=(self)` keeps the voice channel working on our
   own origin.
 
+**Installable app (XPAI-110).** The policy above already allows the
+service worker (`worker-src 'self'`) and the manifest (`default-src 'self'`);
+nothing to add. For the files themselves:
+
+- `/sw.js`: `Cache-Control: no-cache`, so phones pick up a new version.
+- `/manifest.webmanifest`: `Content-Type: application/manifest+json`.
+- `/assets/*`: file names carry a content hash, so
+  `Cache-Control: public, max-age=31536000, immutable` is safe.
+- `index.html` (every app route): `Cache-Control: no-cache`.
+
+The service worker stores only these static files on the phone, never API
+responses.
+
 The frontend check (§4) can enforce this exact policy on a build before it
 is deployed: `npm run check:third-party -- --csp`. It passes on all intake
 pages.

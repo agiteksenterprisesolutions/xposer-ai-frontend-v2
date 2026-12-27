@@ -1,99 +1,15 @@
-import { useEffect } from 'react'
+import { lazy, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 // App.css is imported by index.css so Tailwind can read its tokens in @theme
-// import Home from './pages/public/Home'
-import Login from './pages/public/Login'
-// import Register from './pages/public/Register'
-import ForgetPassword from './pages/public/ForgetPassword'
-import SubmitAnonymous from './pages/public/SubmitAnonymous'
-import TrackReport from './pages/public/TrackReport'
-import ReportDetails from './pages/public/ReportDetails'
-import EditAnonymousDraft from './pages/public/EditAnonymousDraft'
-
-// Reporter pages
-import ReporterDashboard from './pages/reporter/Dashboard'
-import SubmitReport from './pages/reporter/SubmitReport'
-import MyReports from './pages/reporter/MyReports'
-import ReportDetail from './pages/reporter/ReportDetail'
-import EditDraftReport from './pages/reporter/EditDraftReport'
-import Messages from './pages/reporter/Messages'
-
-// Staff pages — one area, each page gated on the permission it needs
-import StaffDashboard from './pages/staff/Dashboard'
-import Operations from './pages/staff/Operations'
-import LogReport from './pages/staff/LogReport'
-import ProgrammeKpis from './pages/staff/ProgrammeKpis'
-import SlaHistory from './pages/staff/SlaHistory'
-import BoardPacks from './pages/staff/BoardPacks'
-import BoardPack from './pages/staff/BoardPack'
-import AllReports from './pages/compliance/AllReports'
-import MyCases from './pages/compliance/MyCases'
-import MyTasks from './pages/compliance/MyTasks'
-import HrChecks from './pages/hr/HrChecks'
-import HrCase from './pages/hr/HrCase'
-import Team from './pages/compliance/Team'
-import Analytics from './pages/compliance/Analytics'
-import CaseDetail from './pages/compliance/CaseDetail'
-import ComplianceMessages from './pages/compliance/Messages'
-
-import ReportTypes from './pages/admin/ReportTypes'
-import Users from './pages/admin/Users'
-import Settings from './pages/admin/Settings'
-import AuditLogs from './pages/admin/AuditLogs'
-import CreateReportType from './pages/admin/CreateReportType'
-import EditReportType from './pages/admin/EditReportType'
-import ViewReportType from './pages/admin/ViewReportType'
-import SharedSections from './pages/admin/SharedSections'
-import SharedSectionEditor from './pages/admin/SharedSectionEditor'
-import Workflows from './pages/admin/Workflows'
-import WorkflowEditor from './pages/admin/WorkflowEditor'
-import Agents from './pages/admin/Agents'
-import Summarizer from './pages/admin/Summarizer'
-import Hierarchy from './pages/admin/Hierarchy'
-import KnowledgeBase from './pages/admin/KnowledgeBase'
-import AgentActivity from './pages/admin/AgentActivity'
-import QuestionSets from './pages/admin/QuestionSets'
-import VoiceProfile from './pages/admin/VoiceProfile'
-import Account from './pages/admin/Account'
-import Entities from './pages/admin/Entities'
-import Retention from './pages/admin/Retention'
-import Jurisdiction from './pages/admin/Jurisdiction'
-import Portal from './pages/admin/Portal';
-import NamedSignIn from './pages/public/NamedSignIn';
-import SsoCallback from './pages/public/SsoCallback';
-import SsoConnections from './pages/admin/SsoConnections';
-import RoutingRules from './pages/admin/RoutingRules';
-import TenantSettings from './pages/admin/TenantSettings';
-import MessageTemplates from './pages/admin/MessageTemplates'
-import InterviewTemplates from './pages/admin/InterviewTemplates'
-import ChangeRequests from './pages/admin/ChangeRequests';
-import AiRegister from './pages/admin/AiRegister';
-import Posters from './pages/admin/Posters';
-import ChangePassword from './pages/reporter/ChangePassword'
-import SetPassword from './pages/auth/SetPassword'
-
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import AnonymousOnlyRoute from './components/auth/AnonymousOnlyRoute'
 import MainLayout from './MainLayout'
-import PrivacyPolicy from './pages/public/PrivacyPolicy'
-import TermsConditions from './pages/public/TermsConditions'
-import CookiePolicy from './pages/public/CookiePolicy'
-import Compliance from './pages/public/Compliance'
-import Security from './pages/public/Security'
-import Accessibility from './pages/public/Accessibility'
-import Help from './pages/public/HelpCenter'
-import HowToUse from './pages/public/HowToUse'
 import PublicLayout from './components/layout/PublicLayout'
 import PageNotFound from './components/auth/PageNotFound'
 import PortalNotFound from './components/public/PortalNotFound'
 import AdminLayout from './components/layout/AdminLayout'
 import DashboardLayout from './components/layout/DashboardLayout'
-import Roles from './pages/admin/Roles'
 import { useAuthStore } from './store/authStore'
-import Home from './pages/public/Home'
-import Pricing from './pages/public/Pricing'
-import Checkout from './pages/public/Checkout'
-import Contact from './pages/public/Contact'
 import { ToastContainer } from 'react-toastify'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -102,6 +18,87 @@ import { RequireAccess } from './components/auth/ProtectedRoute'
 import { ACCESS } from './utils/permissions'
 import { hasStaffAccess, STAFF_AREA } from './utils/navigation'
 import { useToastsOutOfTabOrder } from './hooks/useToastsOutOfTabOrder'
+import { PageSuspense } from './components/layout/PageOutlet'
+
+// Every page loads on demand: a reporter on a phone downloads the screens
+// they open, not the staff area (XPAI-110). Layouts render pages through
+// PageOutlet, which shows a spinner meanwhile and a retry if one can't load.
+const Login = lazy(() => import('./pages/public/Login'))
+const ForgetPassword = lazy(() => import('./pages/public/ForgetPassword'))
+const SubmitAnonymous = lazy(() => import('./pages/public/SubmitAnonymous'))
+const TrackReport = lazy(() => import('./pages/public/TrackReport'))
+const ReportDetails = lazy(() => import('./pages/public/ReportDetails'))
+const EditAnonymousDraft = lazy(() => import('./pages/public/EditAnonymousDraft'))
+const ReporterDashboard = lazy(() => import('./pages/reporter/Dashboard'))
+const SubmitReport = lazy(() => import('./pages/reporter/SubmitReport'))
+const MyReports = lazy(() => import('./pages/reporter/MyReports'))
+const ReportDetail = lazy(() => import('./pages/reporter/ReportDetail'))
+const EditDraftReport = lazy(() => import('./pages/reporter/EditDraftReport'))
+const Messages = lazy(() => import('./pages/reporter/Messages'))
+const StaffDashboard = lazy(() => import('./pages/staff/Dashboard'))
+const Operations = lazy(() => import('./pages/staff/Operations'))
+const LogReport = lazy(() => import('./pages/staff/LogReport'))
+const ProgrammeKpis = lazy(() => import('./pages/staff/ProgrammeKpis'))
+const SlaHistory = lazy(() => import('./pages/staff/SlaHistory'))
+const BoardPacks = lazy(() => import('./pages/staff/BoardPacks'))
+const BoardPack = lazy(() => import('./pages/staff/BoardPack'))
+const AllReports = lazy(() => import('./pages/compliance/AllReports'))
+const MyCases = lazy(() => import('./pages/compliance/MyCases'))
+const MyTasks = lazy(() => import('./pages/compliance/MyTasks'))
+const HrChecks = lazy(() => import('./pages/hr/HrChecks'))
+const HrCase = lazy(() => import('./pages/hr/HrCase'))
+const Team = lazy(() => import('./pages/compliance/Team'))
+const Analytics = lazy(() => import('./pages/compliance/Analytics'))
+const CaseDetail = lazy(() => import('./pages/compliance/CaseDetail'))
+const ComplianceMessages = lazy(() => import('./pages/compliance/Messages'))
+const ReportTypes = lazy(() => import('./pages/admin/ReportTypes'))
+const Users = lazy(() => import('./pages/admin/Users'))
+const Settings = lazy(() => import('./pages/admin/Settings'))
+const AuditLogs = lazy(() => import('./pages/admin/AuditLogs'))
+const CreateReportType = lazy(() => import('./pages/admin/CreateReportType'))
+const EditReportType = lazy(() => import('./pages/admin/EditReportType'))
+const ViewReportType = lazy(() => import('./pages/admin/ViewReportType'))
+const SharedSections = lazy(() => import('./pages/admin/SharedSections'))
+const SharedSectionEditor = lazy(() => import('./pages/admin/SharedSectionEditor'))
+const Workflows = lazy(() => import('./pages/admin/Workflows'))
+const WorkflowEditor = lazy(() => import('./pages/admin/WorkflowEditor'))
+const Agents = lazy(() => import('./pages/admin/Agents'))
+const Summarizer = lazy(() => import('./pages/admin/Summarizer'))
+const Hierarchy = lazy(() => import('./pages/admin/Hierarchy'))
+const KnowledgeBase = lazy(() => import('./pages/admin/KnowledgeBase'))
+const AgentActivity = lazy(() => import('./pages/admin/AgentActivity'))
+const QuestionSets = lazy(() => import('./pages/admin/QuestionSets'))
+const VoiceProfile = lazy(() => import('./pages/admin/VoiceProfile'))
+const Account = lazy(() => import('./pages/admin/Account'))
+const Entities = lazy(() => import('./pages/admin/Entities'))
+const Retention = lazy(() => import('./pages/admin/Retention'))
+const Jurisdiction = lazy(() => import('./pages/admin/Jurisdiction'))
+const Portal = lazy(() => import('./pages/admin/Portal'))
+const NamedSignIn = lazy(() => import('./pages/public/NamedSignIn'))
+const SsoCallback = lazy(() => import('./pages/public/SsoCallback'))
+const SsoConnections = lazy(() => import('./pages/admin/SsoConnections'))
+const RoutingRules = lazy(() => import('./pages/admin/RoutingRules'))
+const TenantSettings = lazy(() => import('./pages/admin/TenantSettings'))
+const MessageTemplates = lazy(() => import('./pages/admin/MessageTemplates'))
+const InterviewTemplates = lazy(() => import('./pages/admin/InterviewTemplates'))
+const ChangeRequests = lazy(() => import('./pages/admin/ChangeRequests'))
+const AiRegister = lazy(() => import('./pages/admin/AiRegister'))
+const Posters = lazy(() => import('./pages/admin/Posters'))
+const ChangePassword = lazy(() => import('./pages/reporter/ChangePassword'))
+const SetPassword = lazy(() => import('./pages/auth/SetPassword'))
+const PrivacyPolicy = lazy(() => import('./pages/public/PrivacyPolicy'))
+const TermsConditions = lazy(() => import('./pages/public/TermsConditions'))
+const CookiePolicy = lazy(() => import('./pages/public/CookiePolicy'))
+const Compliance = lazy(() => import('./pages/public/Compliance'))
+const Security = lazy(() => import('./pages/public/Security'))
+const Accessibility = lazy(() => import('./pages/public/Accessibility'))
+const Help = lazy(() => import('./pages/public/HelpCenter'))
+const HowToUse = lazy(() => import('./pages/public/HowToUse'))
+const Roles = lazy(() => import('./pages/admin/Roles'))
+const Home = lazy(() => import('./pages/public/Home'))
+const Pricing = lazy(() => import('./pages/public/Pricing'))
+const Checkout = lazy(() => import('./pages/public/Checkout'))
+const Contact = lazy(() => import('./pages/public/Contact'))
 
 // v1 had one area per fixed role. Bookmarks and emailed links into them land
 // on the same page in the staff area, where the page's own permission applies.
@@ -130,7 +127,7 @@ function App() {
       <Routes>
         {/* Outside every layout: an account on its default password can call
             nothing else, so nothing else may render around it. */}
-        <Route path="/set-password" element={<SetPassword />} />
+        <Route path="/set-password" element={<PageSuspense><SetPassword /></PageSuspense>} />
 
         <Route path="/" element={<PublicLayout />}>
           <Route index element={<Home />} />

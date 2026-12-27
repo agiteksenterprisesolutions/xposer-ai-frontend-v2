@@ -8,7 +8,8 @@
 //    src/i18n reads and writes the same key.
 // 2. Theme, so the page never flashes the wrong palette. This is the source
 //    of truth for the initial value: the theme store reads the data-theme set
-//    here rather than resolving it a second time. Light is the default.
+//    here rather than resolving it a second time. Light is the default. The
+//    phone's status bar colour (theme-color) follows it.
 (function () {
   var root = document.documentElement;
   try {
@@ -19,10 +20,12 @@
     root.setAttribute('lang', lang);
     root.setAttribute('dir', lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr');
   } catch (e) {}
+  var theme = 'light';
   try {
     var stored = localStorage.getItem('xposer-theme');
-    root.setAttribute('data-theme', stored === 'light' || stored === 'dark' ? stored : 'light');
-  } catch (e) {
-    root.setAttribute('data-theme', 'light');
-  }
+    if (stored === 'dark') theme = 'dark';
+  } catch (e) {}
+  root.setAttribute('data-theme', theme);
+  var bar = document.querySelector('meta[name="theme-color"]');
+  if (bar) bar.setAttribute('content', theme === 'dark' ? '#080c14' : '#f6f8fc');
 })();

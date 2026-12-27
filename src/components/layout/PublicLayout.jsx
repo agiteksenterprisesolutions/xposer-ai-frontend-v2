@@ -1,11 +1,14 @@
 import { useTranslation } from "react-i18next"
+import PageOutlet from "./PageOutlet";
+import OfflineNotice from "./OfflineNotice";
+import { appStartPath, useAppManifest } from "../../hooks/useAppManifest";
 import React, { useState, useEffect } from "react"
-import { Navigate, Outlet, useParams, useLocation } from "react-router-dom"
+import { Navigate, useParams, useLocation } from "react-router-dom"
 import PortalNotFound from "../public/PortalNotFound"
 import PortalFooter from "./PortalFooter"
 import Navbar from "./Navbar"
 import RouteAnnouncer from "./RouteAnnouncer"
-import AIChatWidget from "./AIChatWidget"
+import AIChatWidget from "./LazyChatWidget"
 import TestModeBanner from "../public/TestModeBanner"
 import { useAuthStore } from "../../store/authStore"
 import { isOutsideOwnOrganization, toOwnOrganizationPath } from "../../utils/roles"
@@ -25,7 +28,9 @@ function getPublicHomePath(user) {
  */
 const PublicLayout = ({ requireOrg = false }) => {
   const { user, isAuthenticated } = useAuthStore();
-  const { orgSlug } = useParams();
+  const { orgSlug, entitySlug } = useParams();
+  // The installed app opens on this portal (an entity's, if that's where it was installed).
+  useAppManifest(appStartPath(orgSlug, entitySlug && /^[a-z0-9-]+$/i.test(entitySlug) ? `/${entitySlug}` : ""));
   // Called before any early return: a hook after a conditional return changes
   // the hook order between renders.
   const location = useLocation();
@@ -38,6 +43,13 @@ const PublicLayout = ({ requireOrg = false }) => {
   const [isValidating, setIsValidating] = useState(false);
   const [orgExists, setOrgExists] = useState(null); // null = unknown, true = exists, false = not found
   const [currentCheckedSlug, setCurrentCheckedSlug] = useState("");
+  // Bumped when the connection comes back, to retry a lookup that couldn't run.
+  const [lookupAttempt, setLookupAttempt] = useState(0);
+  useEffect(() => {
+    const retry = () => setLookupAttempt((n) => n + 1);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, []);
 
   useEffect(() => {
     // Looked up for a signed-in user on another organization's address too:
@@ -61,22 +73,26 @@ const PublicLayout = ({ requireOrg = false }) => {
           }
         });
 
-        if (res.ok) {
-          setOrgExists(true);
+        // Only a 404 means the organization doesn't exist. A server error
+        // proves nothing, so the page shows as usual (and says what failed).
+        if (res.ok || res.status === 404) {
+          setOrgExists(res.ok);
+          setCurrentCheckedSlug(orgSlug);
         } else {
-          setOrgExists(false);
+          setOrgExists(null);
         }
       } catch (err) {
-        console.error("Error validating organization slug:", err);
-        setOrgExists(false);
+        // No connection (a phone on a patchy network, XPAI-110): not "page
+        // not found". Unknown until the connection returns and it's retried.
+        console.error("Error validating organization slug:", err?.message || err);
+        setOrgExists(null);
       } finally {
         setIsValidating(false);
-        setCurrentCheckedSlug(orgSlug);
       }
     };
 
     checkOrgSlug();
-  }, [orgSlug, currentCheckedSlug]);
+  }, [orgSlug, currentCheckedSlug, lookupAttempt]);
 
   // Another organization's address: once it's known to exist, the same page
   // under the user's own slug. An unknown one falls through to the "not
@@ -119,10 +135,11 @@ const PublicLayout = ({ requireOrg = false }) => {
     <div className="min-h-screen flex flex-col">
       <a href="#main-content" className="skip-link">{t("layout.skipToMain")}</a>
       <Navbar />
+      <OfflineNotice />
       {orgSlug && !unknownOrganization && <TestModeBanner orgSlug={orgSlug} />}
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <RouteAnnouncer />
-        {unknownOrganization ? <PortalNotFound /> : <Outlet />}
+        {unknownOrganization ? <PortalNotFound /> : <PageOutlet />}
       </main>
       {orgSlug && !unknownOrganization && <AIChatWidget />}
       <PortalFooter />

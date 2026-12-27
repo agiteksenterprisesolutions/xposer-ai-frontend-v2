@@ -249,5 +249,13 @@
     "loadingAccess": "Loading your access…",
     "checkingSignIn": "Checking your sign-in…",
     "checkingAddress": "Checking the address…"
+  },
+  "pageLoad": {
+    "title": "This page couldn't load",
+    "body": "Check your connection and try again. Nothing you've already sent is lost.",
+    "retry": "Try again"
+  },
+  "offline": {
+    "notice": "You're offline. Nothing can be sent or loaded until your connection is back."
   }
 }

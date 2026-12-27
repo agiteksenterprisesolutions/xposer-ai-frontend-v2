@@ -35,12 +35,23 @@ export const STORAGE_KEY = 'xposer-lang';
 // language (usePortal) only applies until they do.
 export const CHOSEN_KEY = 'xposer-lang-chosen';
 
-const files = import.meta.glob('../locales/*/*.json', { eager: true, import: 'default' });
-const resources = {};
-for (const [path, messages] of Object.entries(files)) {
-  const [, lang, ns] = path.match(/locales\/([^/]+)\/([^/]+)\.json$/);
-  (resources[lang] ||= {})[ns] = messages;
-}
+// Text loads on demand: a reporter downloads their own language and the
+// English fallback, not all seven (XPAI-110, phones on 4G). Vite puts each
+// language in one file (vite.config.js, manualChunks), so a language costs one
+// request. main.jsx waits for it before the first render.
+const files = import.meta.glob('../locales/*/*.json', { import: 'default' });
+const NAMESPACES = [...new Set(Object.keys(files).map((path) => path.match(/([^/]+)\.json$/)[1]))];
+
+const lazyLocales = {
+  type: 'backend',
+  init() {},
+  read(lang, ns, callback) {
+    const load = files[`../locales/${lang}/${ns}.json`];
+    // Reporter-only languages have no staff namespaces; English fills in.
+    if (!load) return callback(null, {});
+    load().then((messages) => callback(null, messages), (error) => callback(error, null));
+  },
+};
 
 export const dirFor = (lang) => (ALL_LANGUAGES.find((l) => l.code === lang)?.dir || 'ltr');
 
@@ -50,17 +61,18 @@ const applyToDocument = (lang) => {
   root.setAttribute('dir', dirFor(lang));
 };
 
-i18n
+/** Settles once the current language and English are loaded. */
+export const i18nReady = i18n
+  .use(lazyLocales)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources,
     supportedLngs: LANGUAGES.map((l) => l.code),
     nonExplicitSupportedLngs: true, // ar-AE, ar-SA → ar
     load: 'languageOnly',
     fallbackLng: 'en',
     defaultNS: 'common',
-    ns: Object.keys(resources.en || {}),
+    ns: NAMESPACES,
     interpolation: { escapeValue: false }, // React escapes already
     returnNull: false,
     detection: {
@@ -72,7 +84,9 @@ i18n
     },
   });
 
-applyToDocument(i18n.resolvedLanguage || 'en');
+// public/boot.js already set lang and dir before first paint; this confirms
+// them once the language has loaded.
+i18nReady.then(() => applyToDocument(i18n.resolvedLanguage || 'en'));
 i18n.on('languageChanged', (lang) => applyToDocument(i18n.resolvedLanguage || lang));
 
 export default i18n;
