@@ -49,6 +49,10 @@ const normalizeImportResult = (data) => {
     // (XPAI-105), counts before. Either way the screen wants a count.
     willCreate: countOf(detail.will_create),
     willUpdate: countOf(detail.will_update),
+    // Types the file matches exactly (XPAI-94); null from an older backend.
+    willUnchange: countOf(detail.will_unchange),
+    // { name, code, current_version, new_version } for each type it would update.
+    willUpdateList: list(detail.will_update).filter((item) => item && typeof item === 'object'),
   };
 };
 

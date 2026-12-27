@@ -27,6 +27,16 @@ const ImportReportTypesModal = ({ initialFile = null, onClose, onImported, roles
   const [check, setCheck] = useState(null); // { ok, result }
   const [done, setDone] = useState(null);
 
+  // A refusal lists its problems; a request cut off before the server answered
+  // (network error, gateway timeout) has none, and must not read as "fix the
+  // problems below" over an empty list (XPAI-38).
+  const failed = (error, stage) => ({
+    ok: false,
+    lost: !error?.response,
+    stage,
+    result: error.importResult || { message: error?.response ? describeError(error).summary : '', problems: [], warnings: [] },
+  });
+
   const runCheck = async (picked) => {
     setCheck(null);
     setDone(null);
@@ -35,7 +45,7 @@ const ImportReportTypesModal = ({ initialFile = null, onClose, onImported, roles
     try {
       setCheck({ ok: true, result: await reportTypesAPI.importReportTypes(picked, { dryRun: true }) });
     } catch (error) {
-      setCheck({ ok: false, result: error.importResult || { message: describeError(error).summary, problems: [], warnings: [] } });
+      setCheck(failed(error, 'check'));
     } finally {
       setChecking(false);
     }
@@ -59,7 +69,7 @@ const ImportReportTypesModal = ({ initialFile = null, onClose, onImported, roles
       setDone(result);
       onImported?.(result);
     } catch (error) {
-      setCheck({ ok: false, result: error.importResult || { message: describeError(error).summary, problems: [], warnings: [] } });
+      setCheck(failed(error, 'import'));
     } finally {
       setImporting(false);
     }
@@ -161,16 +171,36 @@ const ImportReportTypesModal = ({ initialFile = null, onClose, onImported, roles
 
             {counts && (
               <Alert variant="success" title={t('list.import.valid')}>
-                {counts.willCreate != null || counts.willUpdate != null
-                  ? t('list.import.wouldDo', { create: counts.willCreate ?? 0, update: counts.willUpdate ?? 0 })
-                  : counts.message}
+                {counts.willUnchange != null
+                  ? t('list.import.wouldDoAll', { create: counts.willCreate ?? 0, update: counts.willUpdate ?? 0, unchanged: counts.willUnchange })
+                  : counts.willCreate != null || counts.willUpdate != null
+                    ? t('list.import.wouldDo', { create: counts.willCreate ?? 0, update: counts.willUpdate ?? 0 })
+                    : counts.message}
+                {counts.willUpdateList?.length > 0 && (
+                  <ul className="mt-2 space-y-0.5 text-xs">
+                    {counts.willUpdateList.map((item, index) => (
+                      <li key={item.code || index} className="flex flex-wrap items-center gap-x-2">
+                        <span dir="auto">{nameOf(item)}</span>
+                        {item.current_version != null && item.new_version != null && (
+                          <span className="text-ink-muted">{t('list.import.versionChange', { from: item.current_version, to: item.new_version })}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </Alert>
             )}
 
-            {check && !check.ok && (
+            {check && !check.ok && check.lost && (
+              <Alert variant="error" title={check.stage === 'import' ? t('list.import.lostImportTitle') : t('list.import.lostCheckTitle')}>
+                {check.stage === 'import' ? t('list.import.lostImportBody') : t('list.import.lostCheckBody')}
+              </Alert>
+            )}
+
+            {check && !check.ok && !check.lost && (
               <div className="space-y-3">
                 <Alert variant="error" title={check.result.message || t('list.import.nothingImported')}>
-                  {t('list.import.allOrNothing')}
+                  {problems.length > 0 ? t('list.import.allOrNothing') : t('list.import.noProblemsListed')}
                 </Alert>
                 {fileProblems.length > 0 && <ProblemTable problems={fileProblems} />}
                 {rowProblems.length > 0 && <ProblemTable problems={rowProblems} />}

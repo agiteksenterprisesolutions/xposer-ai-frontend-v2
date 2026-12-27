@@ -110,7 +110,14 @@
       "updatedVersion": "updated, now version {{version}}",
       "unchanged": "unchanged (already matches the file)",
       "mayTakeMinutes": "A large file can take a few minutes. Keep this window open.",
-      "importing": "Importing…"
+      "importing": "Importing…",
+      "wouldDoAll": "Importing it will create {{create}}, update {{update}} and leave {{unchanged}} report types unchanged. Nothing has been saved yet.",
+      "versionChange": "version {{from}} → {{to}}",
+      "lostCheckTitle": "The file could not be checked",
+      "lostCheckBody": "The connection was lost before the server answered. Try again.",
+      "lostImportTitle": "The import's result is unknown",
+      "lostImportBody": "The connection was lost before the server answered, so the import may or may not have finished. Look at the list of report types, then check the file again before importing it again.",
+      "noProblemsListed": "The server didn't list any problems. Try again, and if it keeps failing, tell your administrator."
     }
   },
   "create": {
