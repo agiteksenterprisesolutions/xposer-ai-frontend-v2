@@ -183,6 +183,9 @@ export const normalizeOptions = (options) =>
     .map(normalizeOption)
     .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
 
+/** A question's type, lower-case with dashes (`date_time` → `date-time`). */
+export const questionKind = (question) => String(question?.type || '').toLowerCase().replace(/_/g, '-');
+
 export const optionValue = (option) => (typeof option === 'string' ? option : option?.value ?? option?.label ?? '');
 export const optionLabel = (option) =>
   typeof option === 'string' ? option : option?.label || String(option?.value ?? '');

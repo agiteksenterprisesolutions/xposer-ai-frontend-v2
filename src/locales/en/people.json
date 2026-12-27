@@ -80,7 +80,8 @@
     },
     "case": {
       "investigate": "Investigate cases (evidence, interviews, findings)",
-      "intake": "Receiving unit (receives and triages new reports)"
+      "intake": "Receiving unit (receives and triages new reports)",
+      "manual_entry": "Log reports received outside the portal"
     },
     "note": {
       "privileged": "Write and read legally privileged notes"

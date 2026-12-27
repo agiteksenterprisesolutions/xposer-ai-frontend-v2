@@ -41,18 +41,18 @@ import { copyToClipboard } from "../../utils/clipboard";
 import { downloadCredentialsFile } from "../../utils/credentials";
 import { clearReportCredentials } from "../../utils/reportSession";
 import {
-  CURRENCIES,
   DEFAULT_CURRENCY,
   currencyDigits,
   defaultCurrencyFor,
   toAmountPayload,
-  fromMinorUnits,
   normalizeOptions,
   normalizeValidation,
   optionValue,
-  toMinorUnits,
 } from "../../utils/reportTypes";
 import { answerErrors, describeError } from "../../utils/errors";
+import { isShown } from "../../utils/conditionalLogic";
+import { localToday, resolveDateBound } from "../../utils/answerDates";
+import { CurrencyField, DateTimeField } from "./AnswerFields";
 import { organizationAPI } from "../../api/jurisdiction";
 import { intlLocale } from "../../utils/locale";
 import { contentLang, isolate } from "../../utils/contentLang";
@@ -447,69 +447,9 @@ const MultiStepReportForm = ({
   const initPromiseRef = useRef(null);
 
   // ============ CONDITIONAL LOGIC EVALUATION ============
-  const evaluateRule = useCallback((rule, formData) => {
-    const { when_question, operator, value, values } = rule;
-    const answer = formData[when_question];
-
-    switch (operator) {
-      case "equals": return answer == value;
-      case "not_equals": return answer != value;
-      case "contains":
-        return typeof answer === "string" && typeof value === "string"
-          ? answer.toLowerCase().includes(value.toLowerCase())
-          : false;
-      case "not_contains":
-        return typeof answer === "string" && typeof value === "string"
-          ? !answer.toLowerCase().includes(value.toLowerCase())
-          : true;
-      case "greater_than": return Number(answer) > Number(value);
-      case "less_than": return Number(answer) < Number(value);
-      case "in":
-      case "is_one_of":
-        if (!values || !Array.isArray(values)) return false;
-        return Array.isArray(answer) ? answer.some((a) => values.includes(a)) : values.includes(answer);
-      case "not_in":
-      case "is_not_one_of":
-        if (!values || !Array.isArray(values)) return true;
-        return Array.isArray(answer) ? !answer.some((a) => values.includes(a)) : !values.includes(answer);
-      case "is_empty":
-        return !answer || answer === "" || (Array.isArray(answer) && answer.length === 0);
-      case "is_not_empty":
-        return answer && answer !== "" && (!Array.isArray(answer) || answer.length > 0);
-      case "starts_with":
-        return typeof answer === "string" && typeof value === "string"
-          ? answer.toLowerCase().startsWith(value.toLowerCase())
-          : false;
-      case "ends_with":
-        return typeof answer === "string" && typeof value === "string"
-          ? answer.toLowerCase().endsWith(value.toLowerCase())
-          : false;
-      default:
-        console.warn(`Unknown operator: ${operator}`);
-        return true;
-    }
-  }, []);
-
-  const evaluateConditionalLogic = useCallback((conditionalLogic, formData) => {
-    if (!conditionalLogic?.rules?.length) return true;
-    const { rules, logic_type } = conditionalLogic;
-    const results = rules.map((rule) => evaluateRule(rule, formData));
-    return logic_type === "or" ? results.some(Boolean) : results.every(Boolean);
-  }, [evaluateRule]);
-
-  const isSectionVisible = useCallback((section) => {
-    if (!section.conditional_logic) return true;
-    const result = evaluateConditionalLogic(section.conditional_logic, allFormData);
-    const conditionType = section.conditional_logic.rules[0]?.condition_type || "show";
-    return conditionType === "skip" ? !result : result;
-  }, [allFormData, evaluateConditionalLogic]);
-
-  const isQuestionVisible = useCallback((question) => {
-    if (!question.conditional_logic) return true;
-    const result = evaluateConditionalLogic(question.conditional_logic, allFormData);
-    const conditionType = question.conditional_logic.rules[0]?.condition_type || "show";
-    return conditionType === "skip" ? !result : result;
-  }, [allFormData, evaluateConditionalLogic]);
+  // The rules live in utils/conditionalLogic, shared with staff manual entry.
+  const isSectionVisible = useCallback((section) => isShown(section, allFormData), [allFormData]);
+  const isQuestionVisible = useCallback((question) => isShown(question, allFormData), [allFormData]);
 
   const visibleSections = useMemo(() => {
     if (!reportType?.sections) return [];
@@ -1920,149 +1860,6 @@ const MultiStepReportForm = ({
 // calendar and nothing for the time, which has to be typed into segments the
 // calendar keeps covering. Two inputs sidestep that and still emit the exact
 // same "YYYY-MM-DDTHH:MM" string the validator and API expect.
-const splitDateTime = (value) => {
-  const [datePart = "", timePart = ""] = String(value ?? "").split("T");
-  return { date: datePart, time: timePart.slice(0, 5) };
-};
-
-const localNow = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString();
-
-// `today` in a date bound is resolved here, at render, as the server does.
-const localToday = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split("T")[0];
-const resolveDateBound = (bound) => (bound === "today" ? localToday() : bound || null);
-
-/**
- * Amount plus currency. The answer is `{ amount_minor, currency }` — money is
- * stored as an integer in the currency's smallest unit, never as a float.
- */
-const CurrencyField = ({ value, defaultCurrency, disabled, required, error, placeholder, onChange, onBlur }) => {
-  const { t } = useTranslation("form");
-  const currency = value?.currency || defaultCurrency || DEFAULT_CURRENCY;
-  const [draft, setDraft] = useState(() => fromMinorUnits(value?.amount_minor, currency));
-
-  useEffect(() => {
-    const shown = toMinorUnits(draft, currency);
-    if (shown !== (value?.amount_minor ?? null)) setDraft(fromMinorUnits(value?.amount_minor, currency));
-    // Only an outside change (a loaded draft) should overwrite what's typed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value?.amount_minor, currency]);
-
-  const emit = (amount, code) => {
-    const next = { amount_minor: toMinorUnits(amount, code), currency: code };
-    onChange(next.amount_minor === null && amount === "" ? "" : next);
-    return next;
-  };
-
-  const options = CURRENCIES.includes(currency) ? CURRENCIES : [currency, ...CURRENCIES];
-  return (
-    <div>
-      <div className="flex gap-2">
-        <select
-          value={currency}
-          onChange={(e) => emit(draft, e.target.value)}
-          disabled={disabled}
-          aria-label={t("fields.currency")}
-          className="w-24 shrink-0 rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm text-ink outline-none focus:border-line-accent"
-        >
-          {options.map((code) => (
-            <option key={code} value={code}>
-              {code}
-            </option>
-          ))}
-        </select>
-        <input
-          type="text"
-          inputMode="decimal"
-          dir="ltr"
-          aria-label={t("fields.amount")}
-          value={draft}
-          required={required}
-          disabled={disabled}
-          placeholder={placeholder || (0).toFixed(currencyDigits(currency))}
-          onChange={(e) => {
-            const next = e.target.value.replace(/[^0-9.]/g, "");
-            const [whole, fraction] = next.split(".");
-            if (fraction !== undefined && fraction.length > currencyDigits(currency)) return;
-            setDraft(fraction === undefined ? whole : `${whole}.${fraction}`);
-            emit(next, currency);
-          }}
-          onBlur={() => onBlur(emit(draft, currency))}
-          aria-invalid={error ? "true" : undefined}
-          className={`min-w-0 flex-1 rounded-lg border bg-subtle px-3 py-2.5 text-sm text-ink outline-none focus:border-line-accent ${
-            error ? "border-danger-line" : "border-line"
-          }`}
-        />
-      </div>
-      {error && <p className="mt-1 text-xs text-danger-fg">{error}</p>}
-    </div>
-  );
-};
-
-const DateTimeField = ({ value, disabled, required, error, onChange, onBlur }) => {
-  const { t } = useTranslation("form");
-  const [parts, setParts] = useState(() => splitDateTime(value));
-
-  // Follow the value when it changes from outside (draft prefill, step switch),
-  // but never clobber a half-entered pair the reporter is still working through.
-  useEffect(() => {
-    const incoming = splitDateTime(value);
-    setParts((prev) =>
-      `${prev.date}T${prev.time}` === `${incoming.date}T${incoming.time}` ? prev : incoming
-    );
-  }, [value]);
-
-  const nowIso = localNow();
-  const maxDate = nowIso.split("T")[0];
-  const maxTime = parts.date === maxDate ? nowIso.slice(11, 16) : undefined;
-
-  // A date on its own is not a valid answer, so a lone date defaults its time to
-  // midnight rather than leaving the field silently empty.
-  const commit = (next) => {
-    setParts(next);
-    const combined = next.date ? `${next.date}T${next.time || "00:00"}` : "";
-    onChange(combined);
-    return combined;
-  };
-
-  return (
-    <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Input
-          type="date"
-          aria-label={t("fields.date")}
-          value={parts.date}
-          max={maxDate}
-          required={required}
-          disabled={disabled}
-          aria-invalid={error ? "true" : undefined}
-          // On click only: opened on focus, the calendar held Tab (XPAI-111).
-          onClick={(e) => {
-            if (typeof e.target.showPicker === "function") {
-              try { e.target.showPicker(); } catch { /* not allowed here */ }
-            }
-          }}
-          onChange={(e) => commit({ ...parts, date: e.target.value })}
-          onBlur={() => onBlur(parts.date ? `${parts.date}T${parts.time || "00:00"}` : "")}
-          className={`outline-none focus:ring-1 ${error ? "border-danger-line" : ""}`}
-        />
-        <Input
-          type="time"
-          aria-label={t("fields.time")}
-          value={parts.time}
-          max={maxTime}
-          required={required}
-          disabled={disabled}
-          aria-invalid={error ? "true" : undefined}
-          onChange={(e) => commit({ ...parts, time: e.target.value.slice(0, 5) })}
-          onBlur={() => onBlur(parts.date ? `${parts.date}T${parts.time || "00:00"}` : "")}
-          className={`outline-none focus:ring-1 ${error ? "border-danger-line" : ""}`}
-        />
-      </div>
-      {error && <p className="text-xs text-danger-fg">{error}</p>}
-    </>
-  );
-};
-
 // ============ INLINE FILE UPLOAD (for "file" type questions) ============
 // Immediately uploads to R2 when a file is chosen, storing the S3 key in stepData.
 /**

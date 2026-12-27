@@ -5,7 +5,7 @@
 // is an English sentence, so known event types are worded here from
 // `details`; an unknown type falls back to that summary.
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUp, ArrowRightLeft, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Link2, ListTodo, MessageSquarePlus, MessagesSquare, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
+import { ArrowDownUp, ArrowRightLeft, Bot, CalendarClock, ClipboardCheck, Building2, Landmark, ShieldAlert, CheckCircle2, FlaskConical, GitBranch, Inbox, Link2, ListTodo, MessageSquarePlus, MessagesSquare, Route, UserCheck, UserMinus, UserPlus, UserX } from 'lucide-react';
 import { CONFIDENTIALITY_TIERS } from '../../utils/reportTypes';
 import { aiFeatureLabel, aiLevelLabel } from '../../utils/aiSwitches';
 import { formatDate, formatDateTime } from '../../utils/formatters';
@@ -18,6 +18,7 @@ const ICONS = {
   tier_changed: ArrowDownUp,
   unassigned_on_tier_change: UserMinus,
   routed: Route,
+  logged_manually: Inbox,
   acknowledged: CheckCircle2,
   assigned: UserPlus,
   linked: Link2,
@@ -174,6 +175,13 @@ const useEventText = (item, nameFor) => {
       if (!owner) return t(`history.${key}NoOwner`);
       if (item.type === 'task_added' && d.due_at) return t('history.taskAddedDue', { owner, due: formatDateTime(d.due_at) });
       return t(`history.${key}`, { owner });
+    }
+    // XPAI-119: typed in by staff from a letter, a visit or a call.
+    case 'logged_manually': {
+      const channel = d.channel ? t(`ops.channel.${d.channel}`, { defaultValue: d.channel }) : null;
+      const received = d.received_at ? formatDate(d.received_at) : null;
+      if (channel && received) return t('history.loggedManually', { name: actor, channel, date: received });
+      return item.summary || t('history.loggedManuallyShort', { name: actor });
     }
     default:
       return item?.summary || t('history.other');

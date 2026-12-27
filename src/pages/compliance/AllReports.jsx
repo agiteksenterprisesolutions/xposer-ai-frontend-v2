@@ -11,6 +11,7 @@ import {
   X,
   UserPlus,
   CheckCheck,
+  FilePlus2,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Table, { TableLoading } from '../../components/ui/Table';
@@ -29,13 +30,13 @@ import DashboardTour from '../../components/tour/DashboardTour';
 import { parseServerDate } from '../../utils/formatters';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import useSEO from '../../hooks/useSEO';
-import { casePath } from '../../utils/navigation';
+import { casePath, staffPath } from '../../utils/navigation';
 import { OPS_FILTERS, opsValueLabel } from '../../utils/operational';
 import CheckinsDueCard from '../../components/reports/CheckinsDueCard';
 import { useCan } from '../../hooks/useCan';
 import BulkActionModal from '../../components/reports/BulkActionModal';
 import { roleCanWorkReports } from '../../hooks/useOrgRoles';
-import { PERM } from '../../utils/permissions';
+import { ACCESS, PERM } from '../../utils/permissions';
 import { DEFAULT_PAGE_SIZE, normalizeListResponse } from '../../utils/pagination';
 import TableSortControl from '../../components/ui/TableSortControl';
 import { OwnerCell, SLA_CLOCKS, SLA_FILTERS, SlaBadge, SlaCell, RetaliationBadge, TestBadge, TierBadge, ownerName, slaClock, slaUrgency } from '../../components/reports/CaseGovernance';
@@ -515,6 +516,15 @@ const AllReports = () => {
   return (
     <div className="space-y-6">
       <DashboardTour ref={tourRef} storageKey={ALL_REPORTS_TOUR_KEY} steps={tourSteps} />
+
+      {/* Reports received by post, in person or by phone (XPAI-119). */}
+      {can(ACCESS.manualEntry) && (
+        <div className="flex justify-end">
+          <Button to={staffPath(user?.organization_slug, 'log-report')} startIcon={FilePlus2}>
+            {t('manual.button')}
+          </Button>
+        </div>
+      )}
 
       {/* Check-ins with reporters that have fallen due (XPAI-130). */}
       {canManage && <CheckinsDueCard casePath={(id) => casePath(user?.organization_slug, id)} />}

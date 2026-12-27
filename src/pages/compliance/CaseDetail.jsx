@@ -60,6 +60,7 @@ import { useReportForm } from '../../hooks/useReportForm';
 import GoverningType from '../../components/reports/GoverningType';
 import CaseEntity from '../../components/reports/CaseEntity';
 import CaseReporter from '../../components/reports/CaseReporter';
+import ManualEntry from '../../components/reports/ManualEntry';
 import FlagBadge from '../../components/reports/FlagBadge';
 import RoutingReason, { hasRoutingReason } from '../../components/reports/RoutingReason';
 import { describeError, errorSummary } from '../../utils/errors';
@@ -952,6 +953,8 @@ const CaseDetail = () => {
               )}
               {/* Who filed it: anonymous, or a verified named / confidential reporter (SSO.md §2.8). */}
               <CaseReporter report={report} />
+              {/* Typed in by staff from a letter, a visit or a call (XPAI-119). */}
+              <ManualEntry report={report} />
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-ink-muted uppercase">{t("detail.assignedTo")}</p>
                 <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-ink wrap-break-word">

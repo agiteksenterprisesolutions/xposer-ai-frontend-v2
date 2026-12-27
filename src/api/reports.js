@@ -190,6 +190,28 @@ export const reportsAPI = {
   },
 
   /**
+   * Log a report received outside the portal (XPAI-119, MANUAL_ENTRY.md §2).
+   * Needs case:manual_entry. One multipart call: `data` holds the JSON
+   * (channel, received_at, report_type_id, entity_code, mode, reporter,
+   * answers, title, description, follow_up_code, ai_opt_out) and each scan is
+   * a `files` part (at most 10). A refused entry stores nothing. The 201 has
+   * `credentials` only when a follow-up code was asked for, and only once.
+   */
+  logManualReport: async (data, files = [], onUploadProgress = null) => {
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(data));
+    files.forEach((file) => formData.append('files', file));
+    const response = await api.post('/reports/manual', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      skipErrorToast: true,
+      onUploadProgress: onUploadProgress
+        ? (e) => onUploadProgress(e.total ? Math.round((e.loaded * 100) / e.total) : 0)
+        : undefined,
+    });
+    return response.data;
+  },
+
+  /**
    * List all attachments for a report.
    */
   getAttachments: async (reportNumber, password = null, organizationSlug = null) => {

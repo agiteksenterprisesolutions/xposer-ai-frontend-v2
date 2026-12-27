@@ -21,6 +21,7 @@ import Messages from './pages/reporter/Messages'
 // Staff pages — one area, each page gated on the permission it needs
 import StaffDashboard from './pages/staff/Dashboard'
 import Operations from './pages/staff/Operations'
+import LogReport from './pages/staff/LogReport'
 import ProgrammeKpis from './pages/staff/ProgrammeKpis'
 import SlaHistory from './pages/staff/SlaHistory'
 import AllReports from './pages/compliance/AllReports'
@@ -230,6 +231,7 @@ function App() {
           <Route path="kpis" element={gate(ACCESS.caseReports, <ProgrammeKpis />)} />
           <Route path="sla-history" element={gate(ACCESS.caseReports, <SlaHistory />)} />
           <Route path="reports" element={gate(ACCESS.caseReports, <AllReports />)} />
+          <Route path="log-report" element={gate(ACCESS.manualEntry, <LogReport />)} />
           <Route path="cases/:id" element={gate(ACCESS.caseReports, <CaseDetail />)} />
           <Route path="my-cases" element={gate(ACCESS.caseReports, <MyCases />)} />
           <Route path="my-tasks" element={gate(ACCESS.myTasks, <MyTasks />)} />

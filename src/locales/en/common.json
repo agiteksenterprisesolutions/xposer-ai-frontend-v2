@@ -182,7 +182,8 @@
     "message-templates": "Reporter messages",
     "hr-checks": "HR checks",
     "sla-history": "SLA history",
-    "interview-templates": "Interview templates"
+    "interview-templates": "Interview templates",
+    "log-report": "Log a report"
   },
   "tags": {
     "placeholder": "Type and press Enter",

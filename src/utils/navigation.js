@@ -21,6 +21,7 @@ import {
   Building,
   Landmark,
   FileText,
+  FilePlus2,
   Users,
   Settings,
   ShieldCheck,
@@ -76,6 +77,8 @@ export const STAFF_NAV = [
   // Past SLA performance for regulators (XPAI-176).
   { section: 'Overview', name: 'SLA History', icon: History, path: 'sla-history', access: ACCESS.caseReports },
   { section: 'Overview', name: 'All Reports', icon: FileText, path: 'reports', access: ACCESS.caseReports },
+  // Reports received by post, in person or by phone, typed in by staff (XPAI-119).
+  { section: 'Overview', name: 'Log a Report', icon: FilePlus2, path: 'log-report', access: ACCESS.manualEntry },
   // HR detriment checks (XPAI-131): hr:detriment only.
   { section: 'Overview', name: 'HR Checks', icon: HeartHandshake, path: 'hr-checks', access: ACCESS.hrChecks },
   { section: 'Overview', name: 'Retention', icon: Archive, path: 'retention', access: ACCESS.retention },

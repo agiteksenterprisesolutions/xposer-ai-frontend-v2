@@ -28,6 +28,9 @@ export const PERM = {
   reportManage: 'report:manage',
   // Keep a named person off one case (XPAI-153); admin by default.
   reportExclude: 'report:exclude',
+  // Log a report received by post, in person, by phone or from a partner
+  // hotline (XPAI-119). Needs no case-read permission.
+  caseManualEntry: 'case:manual_entry',
   // Decide what happens to closed cases whose retention has ended (XPAI-203):
   // delete, anonymise or extend. Admin by default; grantable (e.g. a DPO).
   retentionReview: 'retention:review',
@@ -163,6 +166,7 @@ const PERMISSION_INFO_EN = {
   'config:approve': "Approve other people's changes to protected settings",
   'case:investigate': 'Investigate cases (evidence, interviews, findings)',
   'case:intake': 'Receiving unit (receives and triages new reports)',
+  'case:manual_entry': 'Log reports received outside the portal',
   'note:privileged': 'Write and read legally privileged notes',
   'hr:detriment': 'Do HR detriment checks and keep the protective-measures register',
 };
@@ -353,6 +357,10 @@ export const ACCESS = {
   // The self-service reporter portal: only reporter accounts read their own
   // reports; no staff role carries this permission.
   reporterPortal: { all: [PERM.reportReadOwn] },
+
+  // "Log a report" (XPAI-119). An intake officer may hold only this, so it
+  // opens the staff area on its own.
+  manualEntry: { all: [PERM.caseManualEntry] },
 };
 
 /** The permissions array for a user, tolerating a user object that predates v2. */

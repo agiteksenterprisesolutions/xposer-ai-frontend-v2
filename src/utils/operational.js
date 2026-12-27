@@ -13,6 +13,9 @@ import { CONFIDENTIALITY_TIERS } from './reportTypes';
 /** The case-list filters the dashboard can set, beyond the older ones. */
 export const OPS_FILTERS = ['open', 'tier', 'entity_code', 'channel', 'sla_risk', 'age', 'start_date', 'end_date'];
 
+/** The channels staff can log a report from by hand (XPAI-119, MANUAL_ENTRY.md §5). */
+export const MANUAL_CHANNELS = ['post', 'in_person', 'human_phone', 'partner_hotline'];
+
 const KNOWN = {
   channel: ['web_form', 'ai_assistant', 'post', 'in_person', 'human_phone', 'partner_hotline'],
   sla_risk: ['breached', 'due_soon', 'on_track', 'no_deadline'],
