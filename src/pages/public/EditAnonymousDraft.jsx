@@ -287,6 +287,7 @@ const EditAnonymousDraft = () => {
         existingReportNumber={reportNumber}
         initialStepData={report.step_data || null}
         initialFormData={report.form_data || null}
+        defaultCurrency={report.default_currency || null}
         initialStep={report.current_step ?? null}
         // A type picked just now still needs the server-side select-type call.
         skipTypeSelection={Boolean(report.report_type_id)}

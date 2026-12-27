@@ -74,7 +74,10 @@ export const REGION_CURRENCY = { UAE: 'AED', KSA: 'SAR' };
  * the server takes the entity's, then the organization's, then the region's
  * (XPAI-88), and ignores any old per-question default.
  */
-export const defaultCurrencyFor = (question, organization) =>
+export const defaultCurrencyFor = (question, organization, reportCurrency = null) =>
+  // The report's own default (XPAI-88): its entity's currency, else the
+  // organization's, else the region's, worked out by the server.
+  reportCurrency ||
   organization?.default_currency ||
   REGION_CURRENCY[organization?.region] ||
   DEFAULT_CURRENCY;

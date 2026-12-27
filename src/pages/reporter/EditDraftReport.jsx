@@ -199,6 +199,7 @@ const EditDraftReport = () => {
         // The endpoint names this current_section, older builds current_step.
         initialStep={progress?.current_section ?? progress?.current_step ?? report.current_step ?? null}
         initialFormData={report.form_data || null}
+        defaultCurrency={report.default_currency || null}
         // A type picked just now still needs the server-side select-type call.
         skipTypeSelection={Boolean(report.report_type_id)}
         pinnedVersion={report.report_type_version ?? null}

@@ -366,6 +366,9 @@ const MultiStepReportForm = ({
   // Previously answered values, keyed by question name. Only populated once a
   // report is submitted, so drafts pass initialStepData instead.
   initialFormData = null,
+  // The report's default currency (XPAI-88) when the page already knows it,
+  // e.g. a draft being resumed. New reports get it from init / select-type.
+  defaultCurrency = null,
   // Saved draft answers as the server stores them: { "<stepIndex>": { question: value } }.
   initialStepData = null,
   // Step the reporter left off on (server's current_step).
@@ -427,6 +430,14 @@ const MultiStepReportForm = ({
   // starting currency. By slug, which is public, so anonymous reporters get it too.
   const [organization, setOrganization] = useState(null);
   const orgSlugForCurrency = organizationSlug || user?.organization_slug || null;
+  // The report's own default currency (XPAI-88): the entity's, else the
+  // organization's, else the region's. Sent on POST /reports/init and
+  // select-type; it wins over the organization record, which knows nothing
+  // of the entity (a SAR entity under an AED organization).
+  const [reportCurrency, setReportCurrency] = useState(defaultCurrency || null);
+  useEffect(() => {
+    if (defaultCurrency) setReportCurrency(defaultCurrency);
+  }, [defaultCurrency]);
   useEffect(() => {
     if (!orgSlugForCurrency) return;
     organizationAPI.bySlug(orgSlugForCurrency).then(setOrganization).catch(() => {});
@@ -581,6 +592,7 @@ const MultiStepReportForm = ({
           try {
             const initResponse = await reportsAPI.startAuthenticatedReport(organizationSlug || undefined);
             currentReportNumber = initResponse.report_number;
+            if (initResponse?.default_currency) setReportCurrency(initResponse.default_currency);
             setGeneratedReportNumber(currentReportNumber);
             toast.success(t("load.started"));
           } catch (err) {
@@ -600,13 +612,14 @@ const MultiStepReportForm = ({
 
         if (currentReportNumber && !skipTypeSelection) {
           try {
-            await reportsAPI.selectReportType(
+            const selected = await reportsAPI.selectReportType(
               currentReportNumber,
               reportTypeId,
               !isAuthenticated ? currentPassword : null,
               isAnonymous ? (anonymousOrgSlug || undefined) : (organizationSlug || undefined),
               { quiet: true },
             );
+            if (selected?.default_currency) setReportCurrency(selected.default_currency);
             toast.success(t("load.typeSelected", { name: isolate(type.name) }));
           } catch (err) {
             // 403 anonymous_not_allowed: this type needs a signed-in reporter
@@ -1618,7 +1631,7 @@ const MultiStepReportForm = ({
                       <div {...group}>
                       <CurrencyField
                         value={value && typeof value === "object" ? value : null}
-                        defaultCurrency={defaultCurrencyFor(question, organization)}
+                        defaultCurrency={defaultCurrencyFor(question, organization, reportCurrency)}
                         placeholder={question.placeholder}
                         disabled={isLoading || isSaving}
                         required={isRequired}
