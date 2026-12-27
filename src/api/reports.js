@@ -121,6 +121,22 @@ export const reportsAPI = {
     return response.data;
   },
 
+  /**
+   * Anonymity coach (XPAI-132, ANONYMITY_COACH.md): phrases in the reporter's
+   * own free text that could identify them, each with a reason. `texts` is
+   * { questionName: text } as on screen now. Nothing is stored or logged on
+   * the server; the reporter decides whether to edit, and submitting is never
+   * blocked. Returns { enabled, reason, warnings: [{ field, kind, kinds,
+   * phrase, start, end, reason }] }.
+   */
+  anonymityCheck: async (reportNumber, { texts, lang = 'en', password = null, anonymityElection = null } = {}) => {
+    const body = { texts, lang };
+    if (password) body.password = password;
+    if (anonymityElection) body.anonymity_election = anonymityElection;
+    const response = await api.post(`/reports/${reportNumber}/anonymity-check`, body, { skipErrorToast: true });
+    return response.data;
+  },
+
   submitReport: async (reportNumber, payloadOrTitle = null, description = null, password = null, organizationSlug = null) => {
     const requestData = {};
     let requestPassword = password;

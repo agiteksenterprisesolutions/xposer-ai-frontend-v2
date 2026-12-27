@@ -186,5 +186,17 @@
     "tooLarge": "“{{name}}” is over the {{size}} limit.",
     "dropped_one": "You can attach at most {{max}} files. {{count}} file wasn't added.",
     "dropped_other": "You can attach at most {{max}} files. {{count}} files weren't added."
+  },
+  "coach": {
+    "checking": "Checking your text for details that could identify you…",
+    "title": "Could any of this identify you?",
+    "intro": "These details might point to you. You decide: edit them, or leave them as they are. You can submit either way.",
+    "privacy": "This check runs on our own servers in the region, and nothing about it is saved.",
+    "edit": "Edit",
+    "ignore": "Ignore",
+    "editPhrase": "Edit the answer containing “{{phrase}}”",
+    "ignorePhrase": "Ignore the warning about “{{phrase}}”",
+    "allIgnored": "You've reviewed every warning.",
+    "showAgain": "Show them again"
   }
 }

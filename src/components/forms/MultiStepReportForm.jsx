@@ -53,6 +53,7 @@ import { answerErrors, describeError } from "../../utils/errors";
 import { isShown } from "../../utils/conditionalLogic";
 import { localToday, resolveDateBound } from "../../utils/answerDates";
 import { CurrencyField, DateTimeField } from "./AnswerFields";
+import AnonymityCoach from "./AnonymityCoach";
 import { organizationAPI } from "../../api/jurisdiction";
 import { intlLocale } from "../../utils/locale";
 import { contentLang, isolate } from "../../utils/contentLang";
@@ -460,6 +461,54 @@ const MultiStepReportForm = ({
     if (!section?.questions) return [];
     return section.questions.filter((question) => isQuestionVisible(question));
   }, [isQuestionVisible]);
+
+  // ============ ANONYMITY COACH (XPAI-132) ============
+  // The free-text answers on screen, for the review's anonymity check: only
+  // questions still shown, only text the reporter typed.
+  const coachQuestions = useMemo(
+    () =>
+      visibleSections
+        .flatMap((section) => getVisibleQuestions(section))
+        .filter((question) => ["text", "textarea"].includes(normalizeQuestionType(question.type))),
+    [visibleSections, getVisibleQuestions],
+  );
+  const coachTexts = useMemo(() => {
+    const texts = {};
+    coachQuestions.forEach((question) => {
+      const value = allFormData[question.name];
+      if (typeof value === "string" && value.trim()) texts[question.name] = value;
+    });
+    return texts;
+  }, [coachQuestions, allFormData]);
+  const coachLabels = useMemo(
+    () => Object.fromEntries(coachQuestions.map((question) => [question.name, question.label])),
+    [coachQuestions],
+  );
+  // "Edit" on a warning: open that answer's step, then put the cursor in it
+  // once the step has rendered (after the heading has taken focus).
+  const coachFocus = useRef(null);
+  const editFromCoach = useCallback((name) => {
+    const index = visibleSections.findIndex((section) => (section.questions || []).some((q) => q.name === name));
+    if (index < 0) return;
+    const question = visibleSections[index].questions.find((q) => q.name === name);
+    coachFocus.current = `q-${question.id || question.name}-label`;
+    setError("");
+    setCurrentStep(index);
+    setStage("form");
+  }, [visibleSections]);
+  useEffect(() => {
+    if (stage !== "form" || !coachFocus.current) return undefined;
+    const labelId = coachFocus.current;
+    const timer = setTimeout(() => {
+      coachFocus.current = null;
+      const field = document.querySelector(`[aria-labelledby="${labelId}"]`);
+      if (field) {
+        field.scrollIntoView({ block: "center" });
+        field.focus({ preventScroll: true });
+      }
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [stage, currentStep]);
 
   // A question's `default_value` has always been *displayed* as the field's
   // value, but it was never written into the answers. A required field left at
@@ -1224,6 +1273,21 @@ const MultiStepReportForm = ({
               </Alert>
             )}
           </div>
+
+          {/* Could anything here identify an anonymous reporter? Advisory
+              only: never blocks Submit (XPAI-132). */}
+          {(isAnonymous || allFormData.anonymity_election === "anonymous") && currentReportNumber && (
+            <div className="mb-6">
+              <AnonymityCoach
+                reportNumber={currentReportNumber}
+                password={isAnonymous ? password : null}
+                texts={coachTexts}
+                labels={coachLabels}
+                anonymityElection={allFormData.anonymity_election || null}
+                onEdit={editFromCoach}
+              />
+            </div>
+          )}
 
           {error && (
             <Alert variant="error" className="mb-6">
