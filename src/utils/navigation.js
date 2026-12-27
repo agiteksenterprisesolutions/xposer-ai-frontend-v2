@@ -10,6 +10,7 @@ import {
   KeyRound,
   MessagesSquare,
   History,
+  Presentation,
   HeartHandshake,
   MessageSquareText,
   ListTodo,
@@ -76,6 +77,8 @@ export const STAFF_NAV = [
   { section: 'Overview', name: 'Programme KPIs', icon: TrendingUp, path: 'kpis', access: ACCESS.caseReports },
   // Past SLA performance for regulators (XPAI-176).
   { section: 'Overview', name: 'SLA History', icon: History, path: 'sla-history', access: ACCESS.caseReports },
+  // The quarterly Board and Audit Committee pack (XPAI-177).
+  { section: 'Overview', name: 'Board Pack', icon: Presentation, path: 'board-pack', access: ACCESS.boardPack },
   { section: 'Overview', name: 'All Reports', icon: FileText, path: 'reports', access: ACCESS.caseReports },
   // Reports received by post, in person or by phone, typed in by staff (XPAI-119).
   { section: 'Overview', name: 'Log a Report', icon: FilePlus2, path: 'log-report', access: ACCESS.manualEntry },

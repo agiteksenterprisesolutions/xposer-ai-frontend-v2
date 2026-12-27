@@ -325,7 +325,12 @@
       "access_blocked_excluded": "محاولة وصول محظورة",
       "shared_section_created": "إنشاء قسم مشترك",
       "shared_section_published": "نشر قسم مشترك",
-      "shared_section_unshared": "إيقاف مشاركة قسم"
+      "shared_section_unshared": "إيقاف مشاركة قسم",
+      "board_pack_generated": "إنشاء حزمة مجلس الإدارة",
+      "board_pack_refreshed": "تحديث حزمة مجلس الإدارة",
+      "board_pack_text_approved": "اعتماد نص في حزمة مجلس الإدارة",
+      "board_pack_text_rejected": "رفض نص في حزمة مجلس الإدارة",
+      "board_pack_exported": "تنزيل حزمة مجلس الإدارة"
     },
     "sharedPublished_zero": "لم يُحدَّث أي نوع",
     "sharedPublished_one": "تحديث نوع واحد",

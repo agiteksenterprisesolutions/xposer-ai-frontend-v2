@@ -5,6 +5,7 @@ export { reportsAPI } from './reports';
 export { usersAPI } from './users';
 export { reportTypesAPI } from './reportTypes';
 export { sharedSectionsAPI } from './sharedSections';
+export { boardPacksAPI } from './boardPacks';
 export { messagesAPI } from './messages';
 export { filesAPI } from './files';
 export { analyticsAPI } from './analytics';

@@ -125,7 +125,7 @@ backend support (requests already send `Accept-Language`).
   staff menu, buttons, statuses, errors, password rules), reporter side
   `public`, `submit`, `form`, `track`, `chat`, `reporter`; staff side
   `dashboards`, `cases`, `reportTypes`, `builder`, `people`, `hierarchy`,
-  `agents`, `admin` (workflows, settings, audit log, jurisdiction, entities). Add a namespace by adding the same file under `en/` and `ar/`.
+  `agents`, `boardPack`, `admin` (workflows, settings, audit log, jurisdiction, entities). Add a namespace by adding the same file under `en/` and `ar/`.
 - **In code:** `const { t } = useTranslation('submit')`, then `t('picker.title')`.
   Outside components use `i18n.t(...)` at call time, never at module load (it
   wouldn't follow a language change). Interpolate with `{{name}}`; don't glue

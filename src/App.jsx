@@ -24,6 +24,8 @@ import Operations from './pages/staff/Operations'
 import LogReport from './pages/staff/LogReport'
 import ProgrammeKpis from './pages/staff/ProgrammeKpis'
 import SlaHistory from './pages/staff/SlaHistory'
+import BoardPacks from './pages/staff/BoardPacks'
+import BoardPack from './pages/staff/BoardPack'
 import AllReports from './pages/compliance/AllReports'
 import MyCases from './pages/compliance/MyCases'
 import MyTasks from './pages/compliance/MyTasks'
@@ -232,6 +234,8 @@ function App() {
           <Route path="operations" element={gate(ACCESS.caseReports, <Operations />)} />
           <Route path="kpis" element={gate(ACCESS.caseReports, <ProgrammeKpis />)} />
           <Route path="sla-history" element={gate(ACCESS.caseReports, <SlaHistory />)} />
+          <Route path="board-pack" element={gate(ACCESS.boardPack, <BoardPacks />)} />
+          <Route path="board-pack/:id" element={gate(ACCESS.boardPack, <BoardPack />)} />
           <Route path="reports" element={gate(ACCESS.caseReports, <AllReports />)} />
           <Route path="log-report" element={gate(ACCESS.manualEntry, <LogReport />)} />
           <Route path="cases/:id" element={gate(ACCESS.caseReports, <CaseDetail />)} />

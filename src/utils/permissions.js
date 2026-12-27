@@ -31,6 +31,9 @@ export const PERM = {
   // Log a report received by post, in person, by phone or from a partner
   // hotline (XPAI-119). Needs no case-read permission.
   caseManualEntry: 'case:manual_entry',
+  // Generate the quarterly Board and Audit Committee pack and approve its
+  // free text (XPAI-177). Admin by default; grantable (e.g. Head of Compliance).
+  boardPackManage: 'board_pack:manage',
   // Decide what happens to closed cases whose retention has ended (XPAI-203):
   // delete, anonymise or extend. Admin by default; grantable (e.g. a DPO).
   retentionReview: 'retention:review',
@@ -167,6 +170,7 @@ const PERMISSION_INFO_EN = {
   'case:investigate': 'Investigate cases (evidence, interviews, findings)',
   'case:intake': 'Receiving unit (receives and triages new reports)',
   'case:manual_entry': 'Log reports received outside the portal',
+  'board_pack:manage': 'Generate the Board pack and approve its free text',
   'note:privileged': 'Write and read legally privileged notes',
   'hr:detriment': 'Do HR detriment checks and keep the protective-measures register',
 };
@@ -361,6 +365,10 @@ export const ACCESS = {
   // "Log a report" (XPAI-119). An intake officer may hold only this, so it
   // opens the staff area on its own.
   manualEntry: { all: [PERM.caseManualEntry] },
+
+  // The Board and Audit Committee pack (XPAI-177). It covers every case, so
+  // the role also needs read-all (the server says read_all_required otherwise).
+  boardPack: { all: [PERM.boardPackManage, PERM.reportReadAll] },
 };
 
 /** The permissions array for a user, tolerating a user object that predates v2. */

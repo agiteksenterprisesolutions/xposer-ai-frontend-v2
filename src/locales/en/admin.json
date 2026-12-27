@@ -293,7 +293,12 @@
       "access_blocked_excluded": "Blocked access attempt",
       "shared_section_created": "Shared section created",
       "shared_section_published": "Shared section published",
-      "shared_section_unshared": "Shared section stopped"
+      "shared_section_unshared": "Shared section stopped",
+      "board_pack_generated": "Board pack generated",
+      "board_pack_refreshed": "Board pack refreshed",
+      "board_pack_text_approved": "Board pack text approved",
+      "board_pack_text_rejected": "Board pack text rejected",
+      "board_pack_exported": "Board pack downloaded"
     },
     "sharedPublished_one": "{{count}} type updated",
     "sharedPublished_other": "{{count}} types updated"

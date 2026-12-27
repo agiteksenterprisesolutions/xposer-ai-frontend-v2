@@ -88,6 +88,9 @@
     },
     "hr": {
       "detriment": "Do HR detriment checks and keep the protective-measures register"
+    },
+    "board_pack": {
+      "manage": "Generate the Board pack and approve its free text"
     }
   },
   "permHint": {

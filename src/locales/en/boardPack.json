@@ -1,0 +1,145 @@
+{
+  "quarter": "Q{{q}} {{year}}",
+  "fewerThan_one": "fewer than {{count}}",
+  "fewerThan_other": "fewer than {{count}}",
+  "hidden": "Hidden (too few)",
+  "none": "Nothing to show for this quarter.",
+  "days_one": "{{value}} day",
+  "days_other": "{{value}} days",
+  "suppressedNote_one": "Counts below {{count}} show as “fewer than {{count}}” so a small group can’t point at anyone. The pack never shows case numbers, names or counts per entity.",
+  "suppressedNote_other": "Counts below {{count}} show as “fewer than {{count}}” so a small group can’t point at anyone. The pack never shows case numbers, names or counts per entity.",
+  "uncategorised": "Uncategorised",
+  "themesNote": "By report type category, as written in the report types.",
+  "list": {
+    "title": "Board pack",
+    "intro": "The quarterly pack for the Board and the Audit Committee: volumes, themes, channels, SLA performance, outcomes and lessons learned, in English and Arabic, as PDF and Excel. Small counts are hidden and free text is only included once a reviewer approves it.",
+    "generate": "Generate a pack",
+    "empty": "No Board packs yet",
+    "emptyHint": "Generate one for a quarter. The numbers are taken from live data and kept while the text is reviewed.",
+    "columns": {
+      "quarter": "Quarter",
+      "generated": "Generated",
+      "numbersAt": "Numbers as of",
+      "text": "Text review"
+    },
+    "pending_one": "{{count}} to review",
+    "pending_other": "{{count}} to review",
+    "approved_one": "{{count}} approved",
+    "approved_other": "{{count}} approved",
+    "rejected_one": "{{count}} rejected",
+    "rejected_other": "{{count}} rejected"
+  },
+  "generate": {
+    "title": "Generate a Board pack",
+    "quarter": "Quarter",
+    "current": "{{quarter}} (current)",
+    "explain": "The numbers are taken from live data now and kept as a snapshot while the text is reviewed. You can refresh them later. Lessons learned and action descriptions from cases closed in the quarter are listed for review.",
+    "alreadyThere": "There is already a pack for {{quarter}}. Open it and refresh it instead.",
+    "openExisting": "Open that pack",
+    "confirm": "Generate",
+    "exists": "There is already a pack for that quarter. Refresh it instead.",
+    "badQuarter": "Choose a quarter that has started."
+  },
+  "errors": {
+    "readAll": "The Board pack covers every case, so it needs access to all cases.",
+    "noAccess": "You can’t work on the Board pack.",
+    "ownPack": "Someone other than the person who generated the pack must review its text.",
+    "rejected": "This text was rejected and its wording removed.",
+    "notFound": "No such pack or text item."
+  },
+  "sections": {
+    "summary": "Summary",
+    "trend": "Volumes over five quarters",
+    "themes": "Themes",
+    "channels": "Channels",
+    "sla": "SLA performance",
+    "outcomes": "Outcomes and actions"
+  },
+  "summary": {
+    "received": "Reports received",
+    "closed": "Cases closed",
+    "anonymousShare": "Anonymous share",
+    "substantiation": "Substantiation rate",
+    "timeToClose": "Median time to close",
+    "p90": "90% within {{value}}",
+    "retaliation": "Retaliation reports"
+  },
+  "trend": {
+    "quarter": "Quarter",
+    "received": "Received",
+    "closed": "Closed"
+  },
+  "sla": {
+    "received": "Reports received",
+    "escalated": "Escalated",
+    "deadline": "Deadline",
+    "met": "Met",
+    "breached": "Missed",
+    "open": "Still open",
+    "not_set": "No deadline",
+    "acknowledge": "Acknowledge",
+    "triage": "Triage"
+  },
+  "outcomes": {
+    "note": "{{cases}} cases closed with an outcome.",
+    "byOutcome": "By outcome",
+    "byRootCause": "By root cause",
+    "actionsByType": "Actions by type",
+    "actionsByStatus": "Actions by status"
+  },
+  "items": {
+    "title": "Text review",
+    "summary": "{{pending}} waiting, {{approved}} approved, {{rejected}} rejected. Only approved text is printed in the pack.",
+    "reminder": "Before approving, remove names, case numbers, places and anything else that could identify someone. You can reword the text and add an Arabic wording.",
+    "ownPack": "You generated this pack, so someone else must review its text.",
+    "none": "No lessons learned or action descriptions were recorded on cases closed in this quarter.",
+    "lesson": "Lesson learned",
+    "action": "Action",
+    "actionOf": "Action: {{type}}",
+    "status": {
+      "pending": "Waiting for review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "edited": "Reworded",
+    "decidedBy": "{{name}}, {{date}}",
+    "removed": "The text was rejected and removed.",
+    "reason": "Reason: {{reason}}",
+    "asWritten": "As written on the case",
+    "approve": "Approve as written",
+    "editApprove": "Edit and approve",
+    "changeWording": "Change the wording",
+    "reject": "Reject",
+    "wording": "Wording for the pack",
+    "wordingAr": "Arabic wording",
+    "wordingArHint": "Without an Arabic wording, the Arabic pack shows the text above.",
+    "approveWording": "Approve this wording",
+    "rejectExplain": "Rejected text is removed for good and isn’t offered again when the pack is refreshed.",
+    "rejectReason": "Reason",
+    "rejectConfirm": "Reject and remove the text",
+    "approved": "Text approved.",
+    "rejected": "Text rejected and removed."
+  },
+  "pack": {
+    "seoTitle": "Board pack {{quarter}}",
+    "title": "Board pack, {{quarter}}",
+    "back": "Board packs",
+    "generatedBy": "Generated by {{name}} on {{date}}",
+    "generatedOn": "Generated on {{date}}",
+    "numbersAt": "numbers as of {{date}}",
+    "refresh": "Refresh numbers",
+    "refreshTitle": "Refresh the numbers?",
+    "refreshMessage": "The pack takes new numbers from live data and lists any new text to review. Text already approved or rejected stays as it is.",
+    "refreshed": "Numbers refreshed."
+  },
+  "downloads": {
+    "title": "Download the pack",
+    "pdf_en": "PDF, English",
+    "pdf_ar": "PDF, Arabic",
+    "xlsx_en": "Excel, English",
+    "xlsx_ar": "Excel, Arabic",
+    "pending_one": "{{count}} text item is still waiting for review and won’t be in the pack.",
+    "pending_other": "{{count}} text items are still waiting for review and won’t be in the pack.",
+    "arabicNote": "In the Arabic pack, report type categories stay in English, and approved text without an Arabic wording appears in English."
+  }
+}
