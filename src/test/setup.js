@@ -15,11 +15,16 @@ vi.mock('../i18n', () => {
   return {
     default: i18n,
     LANGUAGES: [
-      { code: 'en', dir: 'ltr' },
-      { code: 'ar', dir: 'rtl' },
+      { code: 'en', dir: 'ltr', full: true },
+      { code: 'ar', dir: 'rtl', full: true },
+      { code: 'ur', dir: 'rtl' },
+    ],
+    STAFF_LANGUAGES: [
+      { code: 'en', dir: 'ltr', full: true },
+      { code: 'ar', dir: 'rtl', full: true },
     ],
     STORAGE_KEY: 'xposer-lang',
     CHOSEN_KEY: 'xposer-lang-chosen',
-    dirFor: (lang) => (lang === 'ar' ? 'rtl' : 'ltr'),
+    dirFor: (lang) => (lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr'),
   };
 });

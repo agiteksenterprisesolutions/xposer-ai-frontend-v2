@@ -1,0 +1,158 @@
+{
+  "typing": {
+    "replying": "Sumasagot ang assistant"
+  },
+  "connecting": {
+    "preparingRoom": "Inihahanda ang secure na room",
+    "connectingIn": "Kumokonekta sa {{language}}",
+    "connecting": "Kumokonekta",
+    "wakingAssistant": "Ginigising ang assistant",
+    "title": "Inihahanda ang inyong usapan",
+    "body": "Ilang segundo lang ito. Ang assistant ang magbubukas ng usapan.",
+    "slow": "Ginagawa pa — maaaring medyo tumagal kung mabagal ang koneksyon."
+  },
+  "attention": {
+    "here": "Nandito kami!",
+    "report": "May gusto ba kayong i-report?",
+    "anytime": "Makipag-chat sa amin anumang oras."
+  },
+  "actions": {
+    "back": "Bumalik",
+    "cancel": "Kanselahin"
+  },
+  "home": {
+    "title": "Magsumite ng report",
+    "subtitle": "Piliin kung paano ninyo gustong magsumite.",
+    "anonymous": "Anonymous na report",
+    "account": "Report gamit ang account"
+  },
+  "password": {
+    "title": "Secure na credentials",
+    "body": "Gumawa ng password para i-encrypt ang inyong report. Kakailanganin ninyo ito para tingnan ang mga update.",
+    "auto": "Awtomatikong gumawa ng password",
+    "autoHint": "Pinakamatibay na seguridad (inirerekomenda)",
+    "custom": "Gagawa ako ng sarili ko",
+    "customHint": "Pumili ng matibay na password na matatandaan ninyo. Dapat matugunan nito ang lahat ng panuntunan sa ibaba.",
+    "placeholder": "Ilagay ang password",
+    "show": "Ipakita ang password",
+    "hide": "Itago ang password",
+    "warningStrong": "I-save ang inyong credentials!",
+    "warningBody": "Kapag nawala ang password, hindi na mababawi ang inyong report. Hindi kami nag-iimbak ng password sa plain text.",
+    "creating": "Ginagawa…",
+    "create": "Gumawa ng secure ID"
+  },
+  "credentials": {
+    "createdTitle": "Nagawa na ang credentials",
+    "createdBody": "Nagawa na ang inyong secure ID. I-download o kopyahin na ang mga detalyeng ito.",
+    "reportNumber": "Numero ng report",
+    "password": "Password",
+    "copy": "Kopyahin",
+    "copied": "Nakopya!",
+    "download": "I-download",
+    "continue": "Magpatuloy sa chat",
+    "clipboardWithPassword": "Numero ng report: {{number}}\nPassword: {{password}}",
+    "clipboardNumberOnly": "Numero ng report: {{number}}",
+    "fileWithPassword": "Credentials ng report sa Xposer AI\n================================\nNumero ng report: {{number}}\nPassword: {{password}}\n\nMAHALAGA: I-save ang credentials na ito. Hindi na mababawi kapag nawala.\nSubaybayan ang report sa: {{url}}\nGinawa: {{date}}\n",
+    "fileAccount": "Credentials ng report sa Xposer AI\n================================\nNumero ng report: {{number}}\n\nNaka-file ang report na ito sa inyong account — mag-sign in para buksan. Walang password ng report na kailangan.\nSubaybayan ang report sa: {{url}}\nGinawa: {{date}}\n"
+  },
+  "chat": {
+    "anonymous": "Anonymous",
+    "languageBadgeTitle": "Wika ng usapang ito. Tapusin ang session para palitan.",
+    "replyModeGroup": "Paano sasagot ang assistant",
+    "voice": "Boses",
+    "text": "Text",
+    "voiceTitle": "Binibigkas ng assistant ang mga sagot nito",
+    "textTitle": "Tahimik na sumasagot ang assistant, sa text",
+    "endSession": "Tapusin ang session",
+    "close": "Isara ang chat",
+    "greeting": "Hello! Ako ang inyong reporting assistant.",
+    "languageQuestion": "Anong wika ang gagamitin natin?",
+    "howCanIHelp": "Paano ako makakatulong ngayon?",
+    "voiceTag": "Boses",
+    "removeFile": "Alisin ang {{name}}",
+    "sessionCleared": "Na-clear ang session. Paano ako makakatulong ngayon?"
+  },
+  "filed": {
+    "title": "Na-file ang report",
+    "writeDown": "Isulat na ngayon ang numero ng report at password — binabasa ng assistant ang mga ito, at hindi kailanman iniimbak ang password sa paraang mababawi."
+  },
+  "submitted": {
+    "title": "Naisumite ang report",
+    "body": "Na-file na ang inyong report at nasa compliance team na. Wala na kayong kailangang gawin sa ngayon.",
+    "reportNumber": "Numero ng report",
+    "copyNumber": "Kopyahin ang numero ng report",
+    "accountNote": "Naka-file ang report na ito sa inyong account — mag-sign in gamit ang numerong ito para subaybayan. Itago ang numero sa ligtas na lugar.",
+    "anonymousNote": "Kakailanganin ninyo ang numerong ito at ang password na binasa ng assistant. Hindi iniimbak ang password, kaya hindi na ito maipapadala ulit sa inyo — itago sa ligtas na lugar ang kopyang isinulat ninyo.",
+    "opening": "Binubuksan ang report…",
+    "viewReport": "Tingnan ang report",
+    "trackReport": "Subaybayan ang report",
+    "startNew": "Magsimula ng bagong report"
+  },
+  "composer": {
+    "attach": "Maglakip ng ebidensya",
+    "attachTitle": "Maglakip ng ebidensya — {{hint}}",
+    "chooseLanguage": "Pumili ng wika para magsimula…",
+    "waiting": "Hinihintay ang assistant…",
+    "typeMessage": "Mag-type ng mensahe…",
+    "messageLabel": "Mensahe",
+    "waitForAssistant": "Hintaying matapos ang assistant",
+    "stopRecording": "Ihinto ang pag-record",
+    "startRecording": "Simulan ang pag-record",
+    "pause": "I-pause ang sagot",
+    "send": "Ipadala ang mensahe",
+    "disclaimer": "Puwedeng magkamali ang AI. Tiyakin ang mahahalagang detalye."
+  },
+  "account": {
+    "defaultName": "User",
+    "welcome": "Maligayang pagbabalik, {{name}}",
+    "signedInAs": "Naka-sign in kayo bilang {{name}}",
+    "getCredentials": "Kumuha ng credentials",
+    "fetchedTitle": "Handa na ang credentials",
+    "fetchedBody": "Handa na ang numero ng report. I-download o kopyahin na.",
+    "loginTitle": "Login sa account",
+    "loginBody": "Mag-log in sa inyong account para magpatuloy.",
+    "loginButton": "Mag-log in sa inyong account"
+  },
+  "handoff": {
+    "title": "Mag-sign in para ituloy ang report",
+    "bodyShort": "Magbubukas ulit ang assistant kapag naka-sign in na kayo.",
+    "bodyLong": "Gamitin ang form sa pahinang ito. Magbubukas ulit ang assistant pagka-sign in ninyo."
+  },
+  "launcher": {
+    "open": "Buksan ang reporting assistant",
+    "close": "Isara ang reporting assistant"
+  },
+  "errors": {
+    "staffAccount": "Naka-sign in kayo sa staff account. Mag-log out para mag-file ng report.",
+    "initFailed": "Hindi nasimulan ang report. Subukan ulit.",
+    "invalidAccessToken": "Hindi na balido ang inyong session. Mag-log in ulit.",
+    "invalidCredentials": "Mali ang credentials ng report.",
+    "connectFailed": "Hindi makakonekta.",
+    "sessionExpired": "Nag-expire ang session.",
+    "switchModeFailed": "Hindi nakapagpalit ng mode. Subukan ulit.",
+    "uploadFailed": "Hindi na-upload",
+    "sendFailed": "Hindi naipadala.",
+    "micFailed": "Hindi ma-access ang mikropono.",
+    "loginFirst": "Mag-log in muna.",
+    "noReport": "Walang nakitang report.",
+    "createReportFirst": "Gumawa muna ng report.",
+    "copyFailed": "Hindi nakopya — isulat na lang po",
+    "reportNumberMissing": "Hindi nahanap ang numero ng report.",
+    "reportNotStarted": "Wala pang numero ng report. Magsimula muna ng report.",
+    "anonymousCredentialsMissing": "Nawawala ang credentials ng anonymous na report.",
+    "authUnclear": "Hindi makumpirma kung paano kayo naka-sign in. I-reload ang pahina.",
+    "tryAgainPickLanguage": "{{error}} Pumili ng wika para subukan ulit."
+  },
+  "toast": {
+    "reportNumberCopied": "Nakopya ang numero ng report",
+    "filesUploaded": "Na-upload ang mga file"
+  },
+  "visualizer": {
+    "listening": "Nakikinig",
+    "noSoundDetected": "Walang naririnig na tunog",
+    "noSound": "Walang tunog"
+  },
+  "aiOff": {
+    "useForm": "Gamitin na lang ang form"
+  }
+}

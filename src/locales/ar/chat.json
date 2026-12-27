@@ -152,9 +152,6 @@
     "noSoundDetected": "لم يُرصد أي صوت",
     "noSound": "لا يوجد صوت"
   },
-  "languagePills": {
-    "auto": "اكتشاف تلقائي"
-  },
   "aiOff": {
     "useForm": "استخدم النموذج بدلًا من ذلك"
   }

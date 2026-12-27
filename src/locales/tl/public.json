@@ -1,0 +1,441 @@
+{
+  "tour": {
+    "takeTour": "Mag-tour",
+    "back": "Bumalik",
+    "close": "Isara",
+    "done": "Tapos",
+    "next": "Susunod",
+    "nextWithProgress": "Susunod ({{current}} sa {{total}})",
+    "open": "Buksan ang dialog",
+    "skip": "Laktawan"
+  },
+  "home": {
+    "seo": {
+      "title": "Xposer AI | Secure na Whistleblowing at Anonymous na Pag-report",
+      "description": "Ang Xposer AI ay isang autonomous at voice-first na whistleblowing platform. Mula insidente hanggang insight na handa sa audit sa loob ng wala pang 60 segundo — 24/7, 100+ wika."
+    },
+    "hero": {
+      "line1": "Agarang AI Triage.",
+      "line2": "Tao ang Nagpapasya.",
+      "line3": "Whistleblowing Platform na Handa sa Audit.",
+      "lead": "Ang XPOSER.AI ay isang AI-powered at voice-first na whistleblowing platform. Mula insidente hanggang insight na handa sa audit sa loob ng wala pang 60 segundo — 24/7, 100+ wika, walang bottleneck na dulot ng tao."
+    },
+    "cta": {
+      "submit": "Magsumite ng Anonymous na Report",
+      "dashboard": "Buksan ang Dashboard",
+      "teamLogin": "Login ng Team",
+      "named": "Mag-report gamit ang pangalan ko"
+    },
+    "tour": {
+      "submit": {
+        "title": "Magsumite ng anonymous na report",
+        "content": "Dito magsimula. Makukuha ninyo agad ang numero ng report at password — walang pangalan, walang email, walang account."
+      },
+      "dashboard": {
+        "title": "Buksan ang inyong dashboard",
+        "content": "Bumalik sa inyong dashboard para tingnan at pamahalaan ang mga report."
+      },
+      "team": {
+        "title": "Access para sa team",
+        "content": "Dito nagsa-sign in ang mga compliance team para i-triage, i-assign at resolbahin ang mga dumarating na report. Puwedeng mag-log in ang mga reporter para tingnan ang status ng mga naisumiteng report."
+      }
+    },
+    "triage": {
+      "avgTime": "Karaniwang oras ng triage",
+      "active": "Aktibo ang AI Triage",
+      "processing_one": "{{count}} report ang pinoproseso ngayon",
+      "processing_other": "{{count}} report ang pinoproseso ngayon",
+      "aiProcessing": "Pinoproseso ng AI…",
+      "items": {
+        "financial": "Maling Gawain sa Pananalapi — Q3 Reporting",
+        "safety": "Paglabag sa Kaligtasan sa Trabaho",
+        "hr": "Alalahanin sa Patakaran ng HR — Anonymous"
+      },
+      "badges": {
+        "high": "MATAAS",
+        "medium": "KATAMTAMAN",
+        "triaged": "NA-TRIAGE"
+      }
+    }
+  },
+  "login": {
+    "seo": {
+      "title": "Mag-sign In",
+      "description": "Mag-sign in sa inyong Xposer AI portal para ligtas na magsumite, sumubaybay at mamahala ng mga report."
+    },
+    "title": "Maligayang Pagbabalik",
+    "subtitle": "Mag-sign in para ma-access ang inyong secure na portal",
+    "logoAlt": "Xposer AI",
+    "tabs": {
+      "account": "Login gamit ang Account"
+    },
+    "fields": {
+      "username": "Username o email",
+      "usernameHelp": "Puwede kayong mag-sign in gamit ang username o email address ninyo.",
+      "password": "Password"
+    },
+    "showPassword": "Ipakita ang password",
+    "hidePassword": "Itago ang password",
+    "submit": "Mag-sign In",
+    "noAccount": {
+      "title": "Wala pang account",
+      "inviteOnly": "Para lang sa mga inimbitahan ang access — ang pag-sign in gamit ang Google o Microsoft ay hindi kusang gumagawa ng account."
+    },
+    "errors": {
+      "usernameRequired": "Kailangan ang username",
+      "passwordRequired": "Kailangan ang password",
+      "reportNumberLength": "Dapat 8 digit ang numero ng report",
+      "failed": "Hindi nakapag-log in",
+      "checkCredentials": "Hindi nakapag-log in. Pakisuri ang inyong credentials.",
+      "invalidReport": "Mali ang numero ng report o password."
+    },
+    "track": {
+      "found": "Nahanap ang report! Dinadala kayo sa mga detalye ng report…",
+      "reportNumber": "Numero ng Report",
+      "reportNumberHelp": "Makikita sa email ng kumpirmasyon ng inyong report",
+      "reportNumberTitle": "Code na 8 character na letra at numero",
+      "password": "Password ng Report",
+      "passwordHelp": "Ibinigay noong isinumite ninyo ang report",
+      "submit": "Subaybayan ang Report"
+    }
+  },
+  "forgot": {
+    "seo": {
+      "title": "I-reset ang Password",
+      "description": "I-reset ang password ng inyong Xposer AI account."
+    },
+    "title": "I-reset ang Inyong Password",
+    "subtitleRequest": "Ilagay ang inyong email para makatanggap ng reset code.",
+    "subtitleReset": "Ilagay ang reset code at pumili ng bagong password.",
+    "fields": {
+      "email": "Email Address",
+      "code": "Reset Code",
+      "newPassword": "Bagong Password",
+      "confirmPassword": "Kumpirmahin ang Bagong Password"
+    },
+    "sendCode": "Ipadala ang Reset Code",
+    "resettingFor": "Nire-reset ang password para sa",
+    "differentEmail": "Gumamit ng ibang email",
+    "resend": "Ipadala ulit ang code",
+    "checkSpam": "Tingnan din ang spam folder kung kailangan",
+    "submit": "I-reset ang Password",
+    "remembered": "Naalala na ang password?",
+    "signIn": "Mag-sign in",
+    "backHome": "Bumalik sa home",
+    "toast": {
+      "sent": "Ipinadala sa inyong email ang mga tagubilin sa pag-reset ng password.",
+      "reset": "Na-reset na ang password! Mag-log in na po.",
+      "resent": "Ipinadala ulit ang mga tagubilin sa pag-reset."
+    },
+    "errors": {
+      "email": "Maglagay ng wastong email address",
+      "codeRequired": "Kailangan ang reset code",
+      "minLength": "Dapat hindi bababa sa 8 character ang password",
+      "uppercase": "Dapat may kahit isang malaking titik ang password",
+      "lowercase": "Dapat may kahit isang maliit na titik ang password",
+      "number": "Dapat may kahit isang numero ang password",
+      "special": "Dapat may kahit isang espesyal na character ang password",
+      "mismatch": "Hindi magkatugma ang mga password",
+      "sendFailed": "Hindi naipadala ang mga tagubilin sa pag-reset.",
+      "resetFailed": "Hindi na-reset ang password.",
+      "resendFailed": "Hindi naipadala ulit ang mga tagubilin sa pag-reset."
+    }
+  },
+  "howTo": {
+    "seo": {
+      "title": "Paano Gamitin ang Xposer AI",
+      "description": "Sunud-sunod na gabay para sa mga reporter: pag-sign in, pagsusumite ng anonymous na report, paggamit ng AI assistant, at pag-report mula sa inyong account."
+    },
+    "title": "Paano gamitin ang Xposer AI",
+    "lead": "Lahat ng kailangan ng reporter: paano mag-sign in, paano mag-file ng report nang hindi ibinibigay ang pangalan, paano gumagana ang AI assistant, at paano subaybayan ang report hanggang sa kinalabasan nito.",
+    "navLabel": "Mga seksyon ng gabay",
+    "stepN": "Hakbang {{n}}",
+    "nav": {
+      "overview": "Pangkalahatan",
+      "login": "Pag-sign in",
+      "anonymous": "Anonymous na pag-report",
+      "tracking": "Pagsubaybay sa report",
+      "ai-widget": "AI assistant",
+      "account": "Pag-report gamit ang account"
+    },
+    "overview": {
+      "eyebrow": "Dito magsimula",
+      "title": "Dalawang paraan ng pag-report",
+      "intro": "Ang bawat alalahaning ipaparating ninyo ay umaabot sa iisang compliance team at hinahawakan nang may parehong pag-iingat. Ang tanging kailangan ninyong pagpasyahan sa simula ay kung isasama ang pangalan ninyo sa report.",
+      "anon": {
+        "title": "Anonymous na report",
+        "body": "Walang pangalan, walang email, walang account. Makakakuha kayo ng numero ng report at password, at ang credentials na iyon lang ang nag-uugnay sa inyo at sa report.",
+        "best": "Pinakamainam kung ayaw ninyong makilala."
+      },
+      "account": {
+        "title": "Report gamit ang account",
+        "body": "Mag-sign in gamit ang account na ibinigay ng inyong organisasyon. Naiipon sa iisang dashboard ang mga report ninyo, at direkta kayong matatanong ng team para sa karagdagang detalye.",
+        "best": "Pinakamainam kung gusto ninyo ng madaling pagsubaybay at mas mabilis na follow-up."
+      },
+      "control": {
+        "title": "Alinman ang piliin, kayo ang may kontrol",
+        "body": "Parehong naka-encrypt ang dalawang paraan, parehong puwedeng subaybayan ang progreso, at parehong puwedeng makipagpalitan ng mensahe sa compliance team nang hindi ibinubunyag ang anumang hindi ninyo piniling ibahagi."
+      }
+    },
+    "login": {
+      "title": "Pag-sign in sa inyong account",
+      "intro": "Ang organisasyon ninyo ang gumagawa ng mga account — walang pampublikong sign-up. Kung may credentials kayo, mag-sign in mula sa portal page ng inyong organisasyon.",
+      "slugExample": "inyong-organisasyon",
+      "s1": {
+        "title": "Buksan ang portal ng inyong organisasyon",
+        "body": "Ang portal ninyo ay nasa web address na nagtatapos sa pangalan ng inyong organisasyon, halimbawa <code>/{{slug}}</code>. Gamitin ang link na ibinahagi ng inyong organisasyon, saka piliin ang <b>Mag-log in</b>."
+      },
+      "s2": {
+        "title": "Ilagay ang username at password",
+        "body": "I-type ang username o email address na ibinigay ng inyong organisasyon, saka ang password. Gamitin ang icon na mata para makita ang na-type kung gusto ninyong tiyakin."
+      },
+      "s3": {
+        "title": "Mapupunta kayo sa tamang dashboard",
+        "body": "Pagka-sign in, diretso kayo sa inyong dashboard. Bilang reporter, iyon ang buod ng inyong mga report."
+      },
+      "s4": {
+        "title": "Walang account? Puwede pa ring mag-report",
+        "body": "Hindi kailangang mag-sign in para magparating ng alalahanin — dumiretso sa <anon>anonymous na pag-report</anon>."
+      },
+      "shot": {
+        "alt": "Ang sign-in screen ng Xposer AI na may mga field para sa username at password",
+        "caption": "Ang sign-in screen. Hindi kailanman iniimbak ang mga password sa nababasang anyo, at naka-encrypt ang lahat ng traffic."
+      },
+      "forgot": {
+        "title": "Nakalimutan ang password?",
+        "body": "Ang administrator ng inyong organisasyon ang humahawak ng pag-reset ng password."
+      }
+    },
+    "anon": {
+      "title": "Pagsusumite ng anonymous na report",
+      "intro": "Apat na hakbang ang anonymous na pag-report: kumuha ng credentials, pumili ng kategorya, sagutan ang form, at isumite. Hindi kailanman hihingin ang pangalan, email o numero ng telepono ninyo.",
+      "stage1": {
+        "title": "Yugto 1 — Gumawa ng inyong secure na credentials",
+        "s1": {
+          "title": "Buksan ang pahina ng anonymous na report",
+          "body": "Piliin ang <b>Mag-report ngayon</b> sa itaas na bar. Mapupunta kayo sa <b>Magsimula ng anonymous na report</b>."
+        },
+        "s2": {
+          "title": "Piliin kung paano gagawin ang password",
+          "body": "Iwanang napili ang <b>Awtomatikong gumawa ng secure na password</b> — gagawa ito ng matibay at random na password. Piliin ang <b>Gumawa ng sariling password</b> kung kailangan lang ninyo ng password na matatandaan."
+        },
+        "s3": {
+          "title": "Piliin ang “Kumuha ng secure na credentials”",
+          "body": "Gagawa ito ng blangko at hindi pa naisusumiteng report, at ibibigay ang inyong 8-digit na numero ng report at password nito."
+        },
+        "shot": {
+          "alt": "Pahina ng Magsimula ng anonymous na report na may mga opsyon sa password at button na Kumuha ng secure na credentials",
+          "caption": "Yugto 1. Puwedeng ulitin anumang oras ang maikling paliwanag sa screen na ito gamit ang button na “Mag-tour”."
+        }
+      },
+      "save": {
+        "title": "I-save ang credentials bago magpatuloy",
+        "body": "Hindi na mababawi o mare-reset ang numero ng report at password ninyo. Gamitin ang <strong>Kopyahin</strong> o <strong>I-download</strong> sa susunod na screen at itago ang mga ito sa lugar na kayo lang ang makaka-access."
+      },
+      "stage2": {
+        "title": "Yugto 2 — Pumili ng uri ng report",
+        "s1": {
+          "title": "I-save ang credentials na nasa itaas",
+          "body": "Ang <copy><copyIcon/> Kopyahin</copy> ay kumokopya ng dalawa sa inyong clipboard; ang <download><downloadIcon/> I-download</download> ay nagse-save ng mga ito bilang text file."
+        },
+        "s2": {
+          "title": "Piliin ang pinakamalapit na kategorya",
+          "body": "Iba-iba ang mga tanong sa bawat kategorya. Piliin ang kategoryang tugma sa inyong alalahanin."
+        },
+        "shot": {
+          "alt": "Pahina ng Pumili ng Uri ng Report na may credentials ng report at mga card ng kategorya",
+          "caption": "Yugto 2. Isang beses lang lalabas ang numero ng report at password, sa itaas ng screen na ito."
+        }
+      },
+      "stage3": {
+        "title": "Yugto 3 — Sagutan ang form at isumite",
+        "s1": {
+          "title": "Isa-isahin ang mga hakbang",
+          "body": "Ipinapakita ng progress bar kung nasaan na kayo. May pulang asterisk ang mga tanong na kailangang sagutin; opsyonal ang iba."
+        },
+        "s2": {
+          "title": "Maglakip ng ebidensya kung mayroon",
+          "body": "Puwedeng ilakip sa report ang mga dokumento, larawan, video at spreadsheet."
+        },
+        "s3": {
+          "title": "Isumite",
+          "body": "Pagsumite ninyo, makakarating ang report sa compliance team."
+        },
+        "shot": {
+          "alt": "Anonymous na report form na may maraming hakbang, nasa hakbang 1 ng 3 na may mga tanong tungkol sa insidente",
+          "caption": "Yugto 3. Nananatiling nakikita sa itaas ang numero ng report habang sinasagutan ninyo ang form."
+        }
+      }
+    },
+    "track": {
+      "title": "Pagsubaybay sa report at pagsagot",
+      "intro": "Puwede ninyong tingnan ang status ng report at sumagot sa compliance team. Nananatiling anonymous ang lahat ng komunikasyon.",
+      "s1": {
+        "title": "Buksan ang “Subaybayan ang isang report”",
+        "body": "Mapupuntahan ito mula sa portal nang hindi nagsa-sign in."
+      },
+      "s2": {
+        "title": "Ilagay ang numero ng report at password",
+        "body": "Ilagay ang numero ng report at password na na-save ninyo noong ginawa ang report."
+      },
+      "s3": {
+        "title": "Basahin ang status at mga mensahe",
+        "body": "Makikita ninyo ang kasalukuyang status — <b>Nakabinbin</b>, <b>Inaaksyunan</b>, <b>Naresolba</b> — pati ang anumang tanong mula sa imbestigador."
+      },
+      "s4": {
+        "title": "Sumagot o magdagdag ng impormasyon",
+        "body": "Anumang maalala ninyo kalaunan, o bagong ebidensya, ay puwedeng idagdag sa dati nang report sa halip na gumawa ng bago."
+      },
+      "shot": {
+        "alt": "Pahina ng pagsubaybay sa anonymous na report na may mga field para sa numero ng report at password",
+        "caption": "Hindi kailangan ng account sa pagsubaybay — ang credentials lang na ibinigay noong sinimulan ninyo ang report."
+      }
+    },
+    "ai": {
+      "eyebrow": "Assistant",
+      "title": "Pag-report gamit ang AI assistant",
+      "intro": "Isumite ang report gamit ang AI assistant na ginawa para sa pag-report tungkol sa etika at compliance. Puwedeng boses o text.",
+      "s1": {
+        "title": "Buksan ang chat bubble",
+        "body": "Nasa ibabang sulok ito ng screen, sa bawat pahina ng portal."
+      },
+      "s2": {
+        "title": "Piliin kung paano mag-report",
+        "body": "Sa <b>Anonymous na Report</b>, hindi isasama ang pagkakakilanlan ninyo. Sa <b>Report gamit ang Account</b>, nakakabit ang report sa naka-sign in ninyong account — kung hindi kayo naka-sign in, iaalok ng assistant na dalhin kayo sa login page."
+      },
+      "s3": {
+        "title": "Gumawa ng secure ID",
+        "body": "Sa anonymous na usapan, ipapapili sa inyo ng assistant ang password gaya sa form: awtomatikong gagawin, o sarili ninyo. Piliin ang <b>Gumawa ng secure ID</b> at i-save ang ipapakitang credentials."
+      },
+      "s4": {
+        "title": "Ikuwento ang nangyari sa sarili ninyong salita",
+        "body": "Mag-type sa message box at magtatanong ang assistant ng mga follow-up, habang pinupunan ang report batay sa sinasabi ninyo."
+      },
+      "shotHome": {
+        "alt": "Panel ng AI assistant na nag-aalok ng Anonymous na Report o Report gamit ang Account",
+        "caption": "Unang screen ng assistant: piliin kung anonymous o gamit ang account."
+      },
+      "shotPassword": {
+        "alt": "Hakbang ng Secure na Credentials sa AI assistant na may mga opsyon sa password at button na Gumawa ng secure ID",
+        "caption": "Nagsisimula ang anonymous na usapan sa parehong hakbang ng credentials gaya sa form."
+      },
+      "voice": {
+        "title": "Magsalita sa halip na mag-type",
+        "body": "Binubuksan ng button na mikropono ang boses."
+      },
+      "attach": {
+        "title": "Maglakip ng ebidensya",
+        "body": "Ang paperclip ay naglalakip ng mga dokumento, larawan at video sa report, hanggang 50 MB bawat file."
+      },
+      "end": {
+        "title": "Tapusin ang session",
+        "body": "Binubura ng <b>Tapusin ang session</b> ang credentials sa browser na ito. Tiyaking na-save muna ninyo ang mga ito."
+      },
+      "helper": {
+        "title": "Katulong ang assistant, hindi imbestigador",
+        "body": "Tinutulungan kayo nitong maitala ang kumpletong report. Isang compliance officer na tao ang susuri sa isinumite ninyo at magpapasya sa susunod na mangyayari."
+      }
+    },
+    "account": {
+      "eyebrow": "Gamit ang account",
+      "title": "Pag-report mula sa inyong account",
+      "intro": "Kapag naka-sign in, nasa iisang lugar ang lahat ng naiparating ninyo: mga status, kasaysayan, at mga mensahe mula sa compliance team.",
+      "dashboard": {
+        "title": "Ang inyong dashboard",
+        "counters": "Ipinapakita ng mga bilang sa itaas kung ilang report ang na-file ninyo at kung ilan ang nakabinbin, inaaksyunan o naresolba.",
+        "myReports": "Nakalista sa <b>Mga Report Ko</b> ang bawat report at status nito; magpalit sa grid o listahan, o mag-filter ayon sa status.",
+        "activity": "Ipinapakita ng <b>Kamakailang aktibidad</b> ang pinakabagong galaw sa inyong mga kaso.",
+        "tour": "Inuulit ng <b>Mag-tour</b> ang gabay sa dashboard kahit kailan ninyo gusto.",
+        "shot": {
+          "alt": "Dashboard ng reporter na may bilang ng report, mga card ng report at kamakailang aktibidad",
+          "caption": "Ang dashboard ng reporter. Nasa sidebar ang Magsumite ng report, Mga Report Ko, at shortcut sa Anonymous na Report."
+        }
+      },
+      "file": {
+        "title": "Pag-file ng bagong report",
+        "s1": {
+          "title": "Piliin ang “Magsumite ng report”",
+          "body": "Mula sa sidebar, o sa button na <b>Magsumite ng bagong report</b> sa Mga Report Ko."
+        },
+        "s2": {
+          "title": "Pumili ng uri ng report",
+          "body": "Parehong mga kategorya gaya sa anonymous na paraan, at nakasulat sa bawat card ang bilang ng hakbang."
+        },
+        "s3": {
+          "title": "Sagutan ang may gabay na form",
+          "body": "Parehong form na maraming hakbang, pero walang credentials na aasikasuhin — tukoy na ng account ninyo na sa inyo ang report."
+        },
+        "s4": {
+          "title": "Subaybayan mula sa Mga Report Ko",
+          "body": "Lumalabas sa report ang mga pagbabago sa status at mga mensahe mula sa compliance team. Walang numero ng report na kailangang itago."
+        },
+        "shotSubmit": {
+          "alt": "Pahina ng Magsumite ng bagong report na may mga card ng uri ng report",
+          "caption": "Pagpili ng kategorya para sa report gamit ang account."
+        },
+        "shotReports": {
+          "alt": "Pahina ng Mga Report Ko na naglilista ng mga naisumiteng report na may status",
+          "caption": "Mga Report Ko: maghanap, mag-filter ayon sa status o priyoridad, at buksan ang anumang report."
+        }
+      },
+      "unnamed": {
+        "title": "Gusto bang hindi magpakilala sa isang partikular na alalahanin?",
+        "body": "Kahit may account, puwede ninyong gamitin ang <strong>Anonymous na Report</strong> sa ibaba ng sidebar. Batay sa credentials ang report na iyon, gaya ng ibang anonymous na pagsusumite."
+      }
+    }
+  },
+  "portal": {
+    "notFoundTitle": "Hindi nahanap ang pahina",
+    "notFoundBody": "Wala o hindi available ang reporting page na ito. Suriin ang address, o hingin sa organisasyon ang kanilang reporting link.",
+    "backHome": "Pumunta sa home page",
+    "rateLimitedTitle": "Maghintay po ng isang minuto",
+    "rateLimitedBody": "Masyadong maraming request ang nanggaling sa inyong koneksyon. Maghintay ng isang minuto, saka i-reload ang pahina."
+  },
+  "accessibility": {
+    "seoTitle": "Pahayag sa accessibility",
+    "title": "Pahayag sa accessibility",
+    "intro": "Ang reporting portal na ito ay para sa lahat ng kailangang magparating ng alalahanin, kasama ang mga gumagamit ng keyboard sa halip na mouse, screen reader, screen magnification o voice control. Saklaw ng pahayag na ito ang home page ng portal, ang report form, ang pagsubaybay sa report at ang mga pahina ng reporter.",
+    "standard": {
+      "title": "Ang pamantayang nilalayon namin",
+      "body": "Nilalayon naming matugunan ang Web Content Accessibility Guidelines (WCAG) 2.2 sa level AA, na kasama ang lahat ng kinakailangan ng WCAG 2.1 level AA."
+    },
+    "canDo": {
+      "title": "Ang dapat ninyong magawa",
+      "items": [
+        "Gamitin ang bawat pahina at kumpletuhin ang report gamit ang keyboard lang, na laging kita kung nasaan ang focus.",
+        "Gumamit ng screen reader: may pangalan ang mga field, button at link, inaanunsyo ang mga error, at may mga heading at landmark ang mga pahina.",
+        "Dumiretso sa pangunahing nilalaman gamit ang unang link sa bawat pahina.",
+        "Mag-zoom in o gumamit ng maliit na screen, at kakasya ang nilalaman sa lapad ng window.",
+        "Basahin ang text na may sapat na contrast sa maliwanag at madilim na tema.",
+        "Gamitin ang portal sa English o Arabic, na ang Arabic ay nakaayos mula kanan pakaliwa."
+      ]
+    },
+    "testing": {
+      "title": "Paano namin ito sinusuri",
+      "body": "Sinusuri ang mga pahina gamit ang mga automated test (axe-core) at sa pagdaan sa mga ito gamit ang keyboard lang. Isinasagawa pa ang pagsubok gamit ang mga screen reader (NVDA at VoiceOver) at sa 200% zoom, at ia-update ang pahayag na ito kapag may resulta na."
+    },
+    "limits": {
+      "title": "Mga alam na limitasyon",
+      "items": [
+        "Ang organisasyong nagpapatakbo ng portal na ito ang sumusulat ng mga report form, pati mga tanong at help text. Kung hindi malinaw ang tanong, sumagot sa sarili ninyong salita o gumamit ng ibang paraan ng pag-report.",
+        "Maaaring hindi accessible ang mga file na dina-download ninyo, gaya ng mga dokumentong nakalakip sa report.",
+        "Kailangan ng pagsasalita ang pag-report gamit ang boses. Laging available ang nakasulat na form bilang kapalit."
+      ]
+    },
+    "otherWays": {
+      "title": "Iba pang paraan ng pag-report",
+      "body": "Kung may bahagi ng portal na ito na pumipigil sa inyong mag-report, gumamit ng ibang channel na iniaalok ng inyong organisasyon. Nakalista ang mga ito kapag nagsimula kayo ng report, sa ilalim ng \"Ito ba ang tamang lugar?\". Pareho ang bigat ng alalahaning iniparating sa ibang paraan."
+    },
+    "feedback": {
+      "title": "Sabihin sa amin kung may problema",
+      "body": "Kung may mahirap o imposibleng gamitin sa mga pahinang ito, mag-email sa <lnk>{{email}}</lnk>. Sabihin kung anong pahina at kung ano ang nangyari, at titingnan namin ito.",
+      "privacy": "Huwag po ilagay sa mensaheng ito ang mga detalye ng inyong report, o anumang makapagpapakilala sa inyo. Mapupunta ito sa Xposer team, hindi sa inyong organisasyon, at hindi ito bahagi ng inyong report."
+    },
+    "reviewed": "Huling sinuri ang pahayag na ito noong {{date}}."
+  },
+  "testMode": {
+    "title": "Test mode.",
+    "body": "Ang mga report na ifa-file ninyo mula sa pahinang ito ay mga test case: hinahawakan na parang totoo pero hindi kailanman binibilang sa estadistika.",
+    "leave": "Umalis sa test mode"
+  }
+}

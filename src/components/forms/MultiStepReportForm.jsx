@@ -860,6 +860,18 @@ const MultiStepReportForm = ({
     return "";
   }, [t]);
 
+  // Whether a step's answers pass the same checks as Save and continue. The
+  // step pips and the summary count only these as done, so a step skipped
+  // with required fields empty never shows a tick (XPAI-112 QA).
+  const isStepComplete = useCallback((index) => {
+    const section = visibleSections[index];
+    if (!section) return false;
+    const data = stepData[index] || {};
+    return getVisibleQuestions(section).every(
+      (question) => !validateQuestionValue(question, data[question.name] ?? question.default_value ?? ""),
+    );
+  }, [getVisibleQuestions, stepData, validateQuestionValue, visibleSections]);
+
   const validateCurrentStep = useCallback(() => {
     const section = visibleSections[currentStep];
     if (!section) return true;
@@ -1203,7 +1215,7 @@ const MultiStepReportForm = ({
   );
 
   const renderSummaryStage = () => {
-    const completedSteps = Object.keys(stepData).length;
+    const completedSteps = visibleSections.filter((_, index) => isStepComplete(index)).length;
     const totalSteps = visibleSections.length;
     const allStepsCompleted = completedSteps === totalSteps;
 
@@ -1441,7 +1453,7 @@ const MultiStepReportForm = ({
               otherwise squash into unreadable slivers on a phone. */}
           <div className="flex gap-2 mt-4 overflow-x-auto scrollbar-thin pb-1 -mx-1 px-1">
             {visibleSections.map((_, index) => {
-              const isDone = index < currentStep || Boolean(stepData[index]);
+              const isDone = (index < currentStep || Boolean(stepData[index])) && isStepComplete(index);
               const isCurrent = index === currentStep;
               return (
                 <button

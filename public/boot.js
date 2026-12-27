@@ -12,10 +12,12 @@
 (function () {
   var root = document.documentElement;
   try {
-    var lang = localStorage.getItem('xposer-lang') || (navigator.language || 'en');
-    lang = lang.slice(0, 2).toLowerCase() === 'ar' ? 'ar' : 'en';
+    // Same codes as ALL_LANGUAGES in src/i18n; Arabic and Urdu are right to left.
+    var lang = (localStorage.getItem('xposer-lang') || navigator.language || 'en').toLowerCase();
+    lang = lang.indexOf('fil') === 0 ? 'tl' : lang.slice(0, 2); // Filipino browsers say fil
+    if (['en', 'ar', 'ur', 'hi', 'bn', 'tl', 'ml'].indexOf(lang) < 0) lang = 'en';
     root.setAttribute('lang', lang);
-    root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    root.setAttribute('dir', lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr');
   } catch (e) {}
   try {
     var stored = localStorage.getItem('xposer-theme');

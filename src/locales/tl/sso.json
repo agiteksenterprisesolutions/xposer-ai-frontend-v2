@@ -1,0 +1,64 @@
+{
+  "signIn": {
+    "title": "Mag-report gamit ang pangalan ninyo",
+    "intro": "Mag-sign in gamit ang account ninyo sa kompanya. Malalaman ng inyong organisasyon na sa inyo galing ang report; hindi ito magiging anonymous.",
+    "workEmail": "Email sa trabaho",
+    "workEmailHint": "Dadalhin namin kayo sa sign-in page ng inyong kompanya.",
+    "continue": "Magpatuloy",
+    "or": "o",
+    "continueWith": {
+      "microsoft": "Magpatuloy gamit ang Microsoft — {{label}}",
+      "google": "Magpatuloy gamit ang Google — {{label}}",
+      "password": "Magpatuloy — {{label}}"
+    },
+    "anonymousInstead": "Mag-report na lang nang anonymous",
+    "otherEmail": "Gumamit ng ibang email",
+    "notAvailable": "Hindi available ang pag-sign in para sa organisasyong ito. Puwede pa rin kayong mag-report nang anonymous.",
+    "privacy": "Ang pag-sign in ay para lang sa pag-report gamit ang pangalan ninyo. Para manatiling anonymous, huwag mag-sign in."
+  },
+  "password": {
+    "for": "Nagsa-sign in bilang",
+    "label": "Password",
+    "signIn": "Mag-sign in",
+    "firstTime": "Unang beses dito, o nakalimutan ang password?",
+    "emailCode": "I-email sa akin ang code"
+  },
+  "code": {
+    "sent": "Kung puwedeng mag-sign in dito ang email na ito, pinadalhan namin ito ng code.",
+    "label": "Code (6 na digit)",
+    "newPassword": "Bagong password",
+    "continue": "Magpatuloy",
+    "resend": "Magpadala ng bagong code",
+    "resendIn_one": "Magpadala ng bagong code pagkalipas ng {{count}} segundo",
+    "resendIn_other": "Magpadala ng bagong code pagkalipas ng {{count}} segundo",
+    "ruleMet": "(natugunan)",
+    "ruleNotMet": "(hindi pa natutugunan)"
+  },
+  "callback": {
+    "title": "Nagsa-sign in",
+    "signingIn": "Sina-sign in kayo…",
+    "cancelled": "Kinansela ang pag-sign in",
+    "failed": "Hindi gumana ang pag-sign in",
+    "startAgain": "Magsimula ulit",
+    "home": "Pumunta sa home page"
+  },
+  "errors": {
+    "generic": "May nangyaring mali. Subukan ulit.",
+    "unavailable": "Pansamantalang hindi available ang pag-sign in.",
+    "tryShortly": "Hindi sumasagot ang sign-in ng inyong kompanya. Subukan ulit maya-maya.",
+    "askAdmin": "Hindi tama ang pagkaka-set up ng sign-in ng inyong kompanya. Magtanong sa inyong administrator.",
+    "network": "Hindi maabot ang server. Suriin ang koneksyon at subukan ulit.",
+    "emailInvalid": "Ilagay ang email ninyo sa trabaho.",
+    "passwordRequired": "Ilagay ang password.",
+    "codeFormat": "Ilagay ang 6 na digit na code mula sa email.",
+    "codeInvalid": "Hindi na balido ang code na iyon. Humingi ng bago.",
+    "passwordRules": "Dapat matugunan ng bagong password ang lahat ng panuntunan sa ibaba."
+  },
+  "case": {
+    "reporter": "Reporter",
+    "anonymous": "Anonymous",
+    "confidentialVerified": "Kumpidensyal na reporter — beripikado ang pagkakakilanlan",
+    "verifiedSso": "Beripikado sa sign-in ng kompanya",
+    "verifiedEmail": "Beripikadong email sa trabaho"
+  }
+}

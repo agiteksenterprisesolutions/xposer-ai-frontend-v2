@@ -2,7 +2,9 @@
 // scripts/check-i18n.mjs — `node scripts/check-i18n.mjs`
 //
 // 1. Every namespace has the same keys in every language (Arabic plural forms
-//    _zero/_two/_few/_many may exist without an English twin).
+//    _zero/_two/_few/_many may exist without an English twin). Languages that
+//    translate the reporter side only (src/i18n/languages.js, XPAI-112) must
+//    have exactly REPORTER_NAMESPACES, each complete.
 // 2. Every literal key the code asks for — t('a.b'), t('ns:a.b'),
 //    i18n.t('a.b', { ns }), <Trans i18nKey="a.b"> — exists in English.
 //    Keys built at run time (t(`status.${s}`)) can't be checked; they're
@@ -10,6 +12,7 @@
 // Exits 1 when something is missing.
 import fs from 'fs';
 import path from 'path';
+import { ALL_LANGUAGES, REPORTER_NAMESPACES } from '../src/i18n/languages.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const localesDir = path.join(root, 'src/locales');
@@ -36,8 +39,17 @@ const report = (msg) => { problems += 1; console.log(msg); };
 
 // 1. Parity
 const base = catalog.en;
+const fullLangs = new Set(ALL_LANGUAGES.filter((l) => l.full).map((l) => l.code));
+for (const lang of langs) {
+  if (!ALL_LANGUAGES.some((l) => l.code === lang)) report(`src/locales/${lang}: not in ALL_LANGUAGES (src/i18n/languages.js)`);
+}
+for (const lang of ALL_LANGUAGES.map((l) => l.code)) {
+  if (!catalog[lang]) report(`src/locales/${lang}: missing (listed in ALL_LANGUAGES)`);
+}
 for (const lang of langs.filter((l) => l !== 'en')) {
-  for (const ns of new Set([...Object.keys(base), ...Object.keys(catalog[lang])])) {
+  const expected = fullLangs.has(lang) ? Object.keys(base) : REPORTER_NAMESPACES;
+  for (const ns of new Set([...expected, ...Object.keys(catalog[lang])])) {
+    if (!expected.includes(ns)) { report(`extra namespace ${lang}/${ns}: ${lang} covers ${REPORTER_NAMESPACES.join(', ')} only`); continue; }
     const a = base[ns] || new Set();
     const b = catalog[lang][ns] || new Set();
     const stem = (k) => k.replace(PLURAL, '');

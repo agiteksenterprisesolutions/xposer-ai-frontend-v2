@@ -1,0 +1,190 @@
+{
+  "shared": {
+    "loadTypesFailed": "Hindi na-load ang mga uri ng report",
+    "showPassword": "Ipakita ang password",
+    "hidePassword": "Itago ang password",
+    "noTypesNow": "Walang available na uri ng report sa ngayon. Subukan ulit mamaya.",
+    "steps_one": "{{count}} hakbang",
+    "steps_other": "{{count}} hakbang",
+    "loadingDraft": "Nilo-load ang inyong draft…"
+  },
+  "picker": {
+    "defaultDescription": "Mag-report ng alalahanin na ganitong uri.",
+    "opensInNewTab": " (magbubukas sa bagong tab)",
+    "noTypesTitle": "Walang available na uri ng report",
+    "noTypesBody": "Bumalik po mamaya, o makipag-ugnayan sa organisasyon kung ganito pa rin.",
+    "other": "Iba pa / hindi sigurado",
+    "allTypes": "Lahat ng uri ng report",
+    "allCategories": "Lahat ng kategorya",
+    "chooseHint": "Piliin ang pinakaangkop. Puwede itong baguhin ng team mamaya kung kailangan.",
+    "heading": "Tungkol saan ang inyong alalahanin?",
+    "subheading": "Pumili ng kategorya, o maghanap kung alam na ninyo ang hinahanap.",
+    "notSure": "Hindi sigurado kung ito ang tamang lugar?",
+    "searchPlaceholder": "Maghanap, hal. suhol, data leak, harassment",
+    "searchLabel": "Maghanap ng uri ng report",
+    "clearSearch": "I-clear ang paghahanap",
+    "matches_one": "{{count}} tumutugmang uri ng report",
+    "matches_other": "{{count}} tumutugmang uri ng report",
+    "noMatches": "Walang tumutugmang uri ng report.",
+    "otherSearchHint": "Ilarawan sa sarili ninyong salita. Ang team ang magka-classify nito.",
+    "otherHint": "Walang angkop, o hindi kayo sigurado? Ilarawan sa sarili ninyong salita at ika-classify ito ng team.",
+    "listSeparator": ", ",
+    "andMore_one": "{{names}} at {{count}} pa",
+    "andMore_other": "{{names}} at {{count}} pa"
+  },
+  "deflection": {
+    "title": "Ito ba ang tamang lugar?",
+    "continue": "Magpatuloy sa pag-report ng alalahanin",
+    "intro": "Ang channel na ito ay para sa pag-report ng maling gawain: pandaraya, panunuhol, harassment, panganib sa kaligtasan, maling paggamit ng datos, paghihiganti at mga katulad na alalahanin. May mas angkop na daan para sa ilang bagay:",
+    "misconductNote": "Kung may maling gawain sa inyong reklamo o usaping HR, gaya ng harassment, diskriminasyon o pagpaparusa sa nagsalita, i-report ito rito.",
+    "defaults": {
+      "customer_complaint": {
+        "label": "Reklamo tungkol sa produkto o serbisyong natanggap ninyo",
+        "description": "Gamitin ang customer complaints channel ng organisasyon. Ito ang daang inaasahan ng mga regulator para sa mga reklamo, at direkta nitong mareresolba ang sa inyo."
+      },
+      "hr_request": {
+        "label": "Kahilingan sa HR tungkol sa sarili ninyong trabaho",
+        "description": "Leave, sahod, kontrata, performance review o personal na hinaing tungkol sa sarili ninyong mga kondisyon sa trabaho: makipag-ugnayan po sa HR."
+      }
+    }
+  },
+  "anonymous": {
+    "seo": {
+      "form": "Magsumite ng report — {{name}}",
+      "selectType": "Pumili ng uri ng report",
+      "init": "Magsumite ng anonymous na report",
+      "description": "Mag-file ng report nang anonymous. Walang personal na impormasyong kailangan — makakatanggap kayo ng credentials para ligtas na masubaybayan ang progreso.",
+      "before": "Bago kayo mag-report"
+    },
+    "toast": {
+      "staffSignedIn": "Naka-sign in kayo sa staff account. Mag-log out para mag-file ng anonymous na report.",
+      "credentialsCreated": "Nagawa na ang credentials! Pumili na ng uri ng report.",
+      "initFailed": "Hindi nasimulan ang report",
+      "selectTypeFailed": "Hindi napili ang uri ng report",
+      "copied": "Nakopya sa clipboard ang credentials!",
+      "copyFailed": "Hindi nakopya — piliin ang credentials at kopyahin nang mano-mano."
+    },
+    "copyText": "Numero ng report: {{number}}\nPassword: {{password}}",
+    "copyTextNoPassword": "Numero ng report: {{number}}",
+    "file": {
+      "withPassword": "Credentials ng report sa Xposer AI\n================================\n\nNumero ng report: {{number}}\nPassword: {{password}}\n\nMAHALAGA:\n----------\n1. I-save ang credentials na ito sa ligtas na lugar\n2. Kakailanganin ninyo ang dalawa para masubaybayan ang report\n3. Hindi na mababawi ang credentials na ito kapag nawala\n4. Huwag ibahagi ang credentials na ito kaninuman\n\nSubaybayan ang report sa: {{trackUrl}}\nGinawa noong: {{date}}\n\nPaalala sa seguridad:\n---------------\nAnonymous na isinusumite ang report na ito. Walang personal na impormasyong iniimbak.\n",
+      "account": "Credentials ng report sa Xposer AI\n================================\n\nNumero ng report: {{number}}\n\nMAHALAGA:\n----------\n1. Naka-file ang report na ito sa inyong account — mag-sign in para buksan\n2. Hindi kailangan ng password ng report, at walang password para sa report na ito\n3. Itago ang numero ng report sa lugar na mahahanap ninyo ulit\n\nSubaybayan ang report sa: {{trackUrl}}\nGinawa noong: {{date}}\n"
+    },
+    "tour": {
+      "howTitle": "Apat na hakbang, walang account",
+      "howBody": "Hindi kayo maglalagay ng pangalan o email. Credentials muna, at ito lang ang nag-uugnay sa inyo sa report.",
+      "passwordTitle": "Pumili ng password",
+      "passwordBody": "Kami ang gagawa ng matibay na password, o gumawa ng sarili ninyo kung gusto ninyong kabisaduhin. Alinman, may kapares itong numero ng report.",
+      "saveTitle": "I-save agad",
+      "saveBody": "Walang iniimbak tungkol sa inyo, kaya hindi na mababawi o mare-reset ang nawalang credentials. Kopyahin ang mga ito sa ligtas na lugar.",
+      "startTitle": "Magsimula kapag handa na",
+      "startBody": "Gagawa ito ng inyong credentials at dadalhin kayo sa pagpili ng uri ng report. Wala pang naisusumite.",
+      "credentialsTitle": "Ang inyong credentials",
+      "credentialsBody": "Kopyahin o i-download na ang mga ito — kakailanganin ninyo ang dalawa para tapusin ang report mamaya at subaybayan ito pagkatapos.",
+      "typesTitle": "Pumili ng kategorya",
+      "typesBody": "Iba-iba ang mga tanong sa bawat kategorya. Piliin ang pinakamalapit — puwede itong baguhin ng compliance mamaya kung kailangan.",
+      "nextTitle": "Ano ang susunod",
+      "nextBody": "Sagutan ang form, isumite, saka subaybayan ang progreso at sagutin ang mga tanong gamit ang inyong credentials."
+    },
+    "init": {
+      "title": "Magsimula ng anonymous na report",
+      "intro": "Una, gumawa ng secure na credentials para maprotektahan ang inyong anonymity. Kakailanganin ninyo ang mga ito para magpatuloy at masubaybayan ang report.",
+      "howTitle": "Paano ito gumagana",
+      "howSteps": "1. Kumuha ng credentials → 2. Pumili ng uri ng report → 3. Sagutan ang form → 4. Isumite",
+      "autoTitle": "Awtomatikong gumawa ng secure na password (inirerekomenda)",
+      "autoDesc": "Gagawa ng matibay at random na password para sa inyo",
+      "customTitle": "Gumawa ng sariling password",
+      "customDesc": "Pumili ng matibay na password na matatandaan ninyo. Dapat matugunan nito ang lahat ng panuntunan sa ibaba.",
+      "passwordLabel": "Password",
+      "saveTitle": "I-save ang inyong credentials!",
+      "saveBody": "Makakakuha kayo ng numero ng report at password. <strong>I-save agad ang mga ito</strong>: kakailanganin ninyo para magpatuloy at masubaybayan ang report. Walang makakabawi nito kapag nawala, kahit kami.",
+      "start": "Kumuha ng secure na credentials"
+    },
+    "select": {
+      "back": "Bumalik sa credentials",
+      "title": "Pumili ng uri ng report",
+      "subtitle": "Piliin ang kategoryang pinakaangkop sa inyong alalahanin",
+      "credentialsTitle": "Credentials ng inyong report",
+      "reportNumber": "Numero ng report",
+      "password": "Password",
+      "copy": "Kopyahin",
+      "download": "I-download",
+      "signInHint": "May mga uri ng report na available lang pagkatapos ninyong <lnk>mag-sign in</lnk>.",
+      "anonymityTitle": "Ganap na anonymity",
+      "anonymityBody": "Walang personal na impormasyong kailangan. Credentials ninyo lang ang tanging pagkakakilanlan ninyo.",
+      "secureTitle": "Secure at naka-encrypt",
+      "secureBody": "Naka-encrypt nang end-to-end ang lahat ng report. Hindi kami nag-iimbak ng mga IP address o metadata.",
+      "nextTitle": "Ano ang susunod?",
+      "next1": "Pumili ng uri ng report sa mga opsyon",
+      "next2": "Sagutan ang form na may maraming hakbang",
+      "next3": "Isumite nang ligtas ang report",
+      "next4": "Subaybayan ang progreso gamit ang credentials",
+      "next5": "Makatanggap ng mga update nang ligtas",
+      "warnTitlePassword": "I-save muna ang credentials!",
+      "warnTitleNumber": "I-save ang numero ng report",
+      "warnBodyPassword": "Tiyaking na-save na ninyo ang numero ng report at password bago magpatuloy. Hindi kayo makakapagpatuloy kung wala ang mga ito.",
+      "warnBodyNumber": "Naka-file ang report na ito sa inyong account, kaya walang password na kailangan — pero itago ang numero ng report para mahanap ulit."
+    }
+  },
+  "draft": {
+    "seoTitle": "Ituloy ang draft #{{number}}",
+    "invalidCredentials": "Mali ang numero ng report o password.",
+    "alreadySubmitted": "Naisumite na ang report na ito.",
+    "back": "Bumalik sa pagsubaybay ng report",
+    "title": "Ituloy ang draft #{{number}}",
+    "intro": "Ilagay ang password na na-save ninyo para sa report na ito para maituloy ang pagsagot.",
+    "passwordLabel": "Password ng report",
+    "continue": "Ituloy ang draft",
+    "pickTitle": "Ituloy ang inyong report",
+    "pickIntro": "Wala pang uri ang report na ito. Pumili ng isa para magpatuloy — pareho pa rin ang numero ng report ninyo na <number>{{number}}</number> at ang password.",
+    "noDescription": "Walang paglalarawan"
+  },
+  "reporterSubmit": {
+    "seoTitle": "Magsumite ng report",
+    "seoDescription": "Mag-file ng bagong report sa inyong account para masubaybayan at ma-follow up ito.",
+    "redirecting": "Dinadala sa login…",
+    "back": "Bumalik sa dashboard",
+    "title": "Magsumite ng bagong report",
+    "intro": "Piliin ang uri ng alalahaning gusto ninyong i-report. Hinahawakan nang may pagiging kumpidensyal at pag-iingat ang lahat ng isinusumite.",
+    "secureTitle": "Secure at kumpidensyal",
+    "secureBody": "Naka-encrypt at protektado ang inyong report",
+    "guidedTitle": "May gabay na proseso",
+    "guidedBody": "Sunud-sunod na form para tulungan kayong mag-report",
+    "timelyTitle": "Napapanahong pagsusuri",
+    "timelyBody": "Agad na sinusuri ng aming team ang mga report"
+  },
+  "reporterDraft": {
+    "seoTitle": "I-edit ang draft #{{number}}",
+    "alreadySubmitted": "Naisumite na ang report na ito at hindi na puwedeng i-edit.",
+    "progressFailed": "Hindi na-load ang mga na-save ninyong sagot. Maaaring kailanganin ninyong sagutan ulit.",
+    "loadFailed": "Hindi na-load ang draft na ito.",
+    "unavailableTitle": "Hindi available ang draft",
+    "notFound": "Hindi nahanap ang draft.",
+    "backToReports": "Bumalik sa mga report ko",
+    "backToReport": "Bumalik sa report",
+    "title": "Ituloy ang inyong draft",
+    "intro": "Wala pang uri ng report ang draft na ito. Pumili ng isa para magpatuloy — pareho pa rin ang numero ng report ninyo na <number>{{number}}</number>.",
+    "noDescription": "Magsumite ng report para sa kategoryang ito"
+  },
+  "beforeYouReport": {
+    "loading": "Nilo-load ang “Bago kayo mag-report”…",
+    "loadFailedTitle": "Hindi nag-load ang pahinang ito",
+    "loadFailedBody": "Kailangan ninyo itong basahin bago mag-report. Suriin ang koneksyon at subukan ulit.",
+    "continue": "Magpatuloy",
+    "outdated": "Na-update ang pahinang ito mula nang buksan ninyo. Basahin ulit at kumpirmahin.",
+    "ai": {
+      "title": "Paano ginagamit ang AI dito",
+      "feature": {
+        "intake_assistant": "May AI assistant na makakatulong sa pagsulat ng report ninyo, sa chat o sa boses.",
+        "triage": "Tinutulungan ng AI ang team na ayusin at ibuod ang mga report. Tao ang gumagawa ng bawat desisyon tungkol sa inyong report."
+      },
+      "location": "Ang pagproseso ng AI ay nangyayari sa {{location}}.",
+      "noTraining": "Hindi ginagamit ang inyong report para sanayin ang mga AI model.",
+      "training": "Maaaring gamitin ang inyong report para pahusayin ang mga AI model.",
+      "plainForm": "Puwede ninyong gamitin ang form na walang AI. Walang anumang nasa report ninyo ang ipapadala sa AI model, at hindi na ninyo maibabalik ang AI para sa report na iyon.",
+      "withAi": "Magpatuloy nang may suporta ng AI",
+      "withAssistant": "Magpatuloy gamit ang AI assistant",
+      "withoutAi": "Gamitin ang form na walang AI"
+    }
+  }
+}

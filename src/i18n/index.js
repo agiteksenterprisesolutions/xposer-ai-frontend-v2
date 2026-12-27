@@ -20,10 +20,16 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
-export const LANGUAGES = [
-  { code: 'en', native: 'English', dir: 'ltr' },
-  { code: 'ar', native: 'العربية', dir: 'rtl' },
-];
+import { ALL_LANGUAGES, releasedCodes } from './languages';
+
+export { ALL_LANGUAGES, REPORTER_NAMESPACES, releasedCodes } from './languages';
+
+const RELEASED = releasedCodes(import.meta.env?.VITE_LANGUAGES);
+
+/** Languages reporters can choose. */
+export const LANGUAGES = ALL_LANGUAGES.filter((l) => RELEASED.includes(l.code));
+/** Languages the staff and admin screens offer: fully translated ones only. */
+export const STAFF_LANGUAGES = LANGUAGES.filter((l) => l.full);
 export const STORAGE_KEY = 'xposer-lang';
 // Set when the visitor picks a language with the switcher. A portal's default
 // language (usePortal) only applies until they do.
@@ -36,7 +42,7 @@ for (const [path, messages] of Object.entries(files)) {
   (resources[lang] ||= {})[ns] = messages;
 }
 
-export const dirFor = (lang) => (LANGUAGES.find((l) => l.code === lang)?.dir || 'ltr');
+export const dirFor = (lang) => (ALL_LANGUAGES.find((l) => l.code === lang)?.dir || 'ltr');
 
 const applyToDocument = (lang) => {
   const root = document.documentElement;
@@ -61,6 +67,8 @@ i18n
       order: ['localStorage', 'navigator'],
       lookupLocalStorage: STORAGE_KEY,
       caches: ['localStorage'],
+      // Filipino browsers report `fil`; the Tagalog interface is `tl`.
+      convertDetectedLanguage: (lng) => (/^fil\b/i.test(lng) ? 'tl' : lng),
     },
   });
 

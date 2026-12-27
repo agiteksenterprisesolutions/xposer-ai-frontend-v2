@@ -113,10 +113,17 @@ origin and the API. Keep it that way:
   The edge headers and the known exceptions (voice, attachment downloads,
   sign-in) are in `docs/backend-requests/edge-security-headers.md`.
 
-## Languages (English and Arabic)
+## Languages (English and Arabic, plus five reporter-side languages)
 
 The whole tenant app (reporter, staff and admin screens) is translated with
-react-i18next. The backend still sends some text in English only (error
+react-i18next into English and Arabic. Urdu, Hindi, Bengali, Tagalog and
+Malayalam (XPAI-112) cover the reporter side only: the namespaces in
+`REPORTER_NAMESPACES` (`src/i18n/languages.js`); anything else falls back to
+English, and staff screens offer English and Arabic only (`STAFF_LANGUAGES`).
+`VITE_LANGUAGES` / `VITE_VOICE_LANGUAGES` limit what reporters are offered,
+because a language may be shown only once its test result is published. Voice
+defaults to English and Arabic. Adding a key to a reporter namespace means
+adding it in all seven languages. The backend still sends some text in English only (error
 messages, coverage and routing reasons, role descriptions); that needs
 backend support (requests already send `Accept-Language`).
 
@@ -125,7 +132,7 @@ backend support (requests already send `Accept-Language`).
   staff menu, buttons, statuses, errors, password rules), reporter side
   `public`, `submit`, `form`, `track`, `chat`, `reporter`; staff side
   `dashboards`, `cases`, `reportTypes`, `builder`, `people`, `hierarchy`,
-  `agents`, `boardPack`, `admin` (workflows, settings, audit log, jurisdiction, entities). Add a namespace by adding the same file under `en/` and `ar/`.
+  `agents`, `boardPack`, `admin` (workflows, settings, audit log, jurisdiction, entities). Add a namespace by adding the same file under `en/` and `ar/` (and the five reporter languages if it's in `REPORTER_NAMESPACES`).
 - **In code:** `const { t } = useTranslation('submit')`, then `t('picker.title')`.
   Outside components use `i18n.t(...)` at call time, never at module load (it
   wouldn't follow a language change). Interpolate with `{{name}}`; don't glue
@@ -135,14 +142,14 @@ backend support (requests already send `Accept-Language`).
   people wrote comes from the API as written. Give such text `dir="auto"` when
   it can be in either language.
 - **Check:** `node scripts/check-i18n.mjs` (English and Arabic have the same
-  keys, every key the code uses exists, no `<Trans>` tag named after an HTML
+  keys, the reporter languages have every key of their namespaces, every key the code uses exists, no `<Trans>` tag named after an HTML
   void element: `<link>`/`<br>` lose their content, use `<lnk>`).
 - **Shared label lists** (statuses, tiers, permissions, agent kinds) read their
   text through getters or functions (`noTypeLabel()`, `codeHint()`), so
   importers get the current language. Don't turn them back into constants.
 - **Values saved to the API never change with the language.** Tour targets
   (`data-tour`) also stay English-derived.
-- **Right-to-left:** `<html dir>` follows the language. Use logical Tailwind
+- **Right-to-left:** `<html dir>` follows the language (Arabic and Urdu). Use logical Tailwind
   classes only: `ms-/me-`, `ps-/pe-`, `start-/end-`, `text-start/end`,
   `border-s/e`, `rounded-s/e`. Never `ml-`, `pr-`, `left-`, `text-left` etc.
   (exception: `left-1/2 -translate-x-1/2` centring, which is symmetric).

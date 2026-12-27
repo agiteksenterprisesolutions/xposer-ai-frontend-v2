@@ -1,6 +1,7 @@
 // src/utils/languages.js
 //
-// Languages the voice agent can be pinned to. The choice has to be made before
+// Languages the voice agent can be pinned to. Reporters are offered only the
+// tested ones (VOICE_LANGUAGE_OPTIONS, XPAI-112). The choice has to be made before
 // the LiveKit token is requested: the backend bakes the code into the room
 // name (`..._lang_ur`), and the agent builds its speech-to-text engine from
 // that before anyone joins. It cannot be changed mid-call — a different
@@ -29,20 +30,26 @@ export const VOICE_LANGUAGES = [
 ];
 
 /**
- * The fallback the backend already applies when the field is absent or
- * unrecognised: the agent detects the language from speech. Offered explicitly
- * so a caller who speaks something not on the list still has a route.
+ * The fallback the backend applies when the field is absent or unrecognised:
+ * the agent detects the language from speech. Not offered to reporters: it
+ * would let them talk in a language whose test result isn't published.
  */
 export const AUTO_LANGUAGE_CODE = 'auto';
 
-export const VOICE_LANGUAGE_OPTIONS = [
-  ...VOICE_LANGUAGES,
-  {
-    code: AUTO_LANGUAGE_CODE,
-    native: 'Detect automatically',
-    english: 'Detect automatically',
-  },
-];
+/**
+ * Voice languages offered to reporters: only those whose test result is
+ * published (XPAI-112: Arabic, Gulf and MSA, and English). VITE_VOICE_LANGUAGES
+ * can widen it to more of the agent's languages above, e.g. "en,ar,ur".
+ */
+export const testedVoiceCodes = (setting) => {
+  const wanted = String(setting || '').split(',').map((c) => c.trim().toLowerCase()).filter(Boolean);
+  const codes = wanted.length ? wanted : ['en', 'ar'];
+  return VOICE_LANGUAGES.map((l) => l.code).filter((code) => codes.includes(code));
+};
+
+export const VOICE_LANGUAGE_OPTIONS = VOICE_LANGUAGES.filter((l) =>
+  testedVoiceCodes(import.meta.env?.VITE_VOICE_LANGUAGES).includes(l.code),
+);
 
 const BY_CODE = new Map(VOICE_LANGUAGE_OPTIONS.map((entry) => [entry.code, entry]));
 
@@ -61,10 +68,9 @@ export const normalizeLanguageCode = (value) => {
 };
 
 /**
- * The browser's own preference, when the agent speaks it. Anything else falls
- * back to auto-detect rather than English — assuming English is exactly the
- * failure this feature exists to prevent, since Whisper then returns Arabic
- * and Urdu speech as English text.
+ * The browser's own preference, when it is an offered voice language. Anything
+ * else returns 'auto', which callers treat as "not chosen yet": the reporter
+ * always picks from the offered languages before the call starts.
  */
 export const detectBrowserLanguage = () => {
   if (typeof navigator === 'undefined') return AUTO_LANGUAGE_CODE;

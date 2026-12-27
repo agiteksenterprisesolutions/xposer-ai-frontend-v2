@@ -1,0 +1,253 @@
+{
+  "language": {
+    "switchTo": "Lumipat sa {{language}}",
+    "label": "Wika",
+    "current": "Wika: {{language}}"
+  },
+  "layout": {
+    "skipToMain": "Lumaktaw sa pangunahing nilalaman",
+    "validatingOrg": "Sinusuri ang organisasyon…",
+    "homeLink": "Home ng XPOSER.AI"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "howToUse": "Paano gamitin",
+    "logout": "Mag-log out",
+    "login": "Mag-log in",
+    "trackReport": "Subaybayan ang report",
+    "trackAReport": "Subaybayan ang isang report",
+    "reportNow": "Mag-report ngayon",
+    "takeTour": "Mag-tour",
+    "accountMenu": "Menu ng account",
+    "openMenu": "Buksan ang menu",
+    "closeMenu": "Isara ang menu",
+    "openNavigation": "Buksan ang menu ng navigation",
+    "collapseSidebar": "Itiklop ang sidebar",
+    "expandSidebar": "Palawakin ang sidebar"
+  },
+  "theme": {
+    "toLight": "Lumipat sa maliwanag na tema",
+    "toDark": "Lumipat sa madilim na tema"
+  },
+  "actions": {
+    "cancel": "Kanselahin",
+    "close": "Isara",
+    "closeDialog": "Isara ang dialog",
+    "dismiss": "Alisin",
+    "back": "Bumalik",
+    "next": "Susunod",
+    "continue": "Magpatuloy",
+    "save": "I-save",
+    "submit": "Isumite",
+    "retry": "Subukan ulit",
+    "copy": "Kopyahin",
+    "copied": "Nakopya na",
+    "download": "I-download",
+    "edit": "I-edit",
+    "delete": "Burahin",
+    "view": "Tingnan",
+    "search": "Maghanap",
+    "clear": "I-clear"
+  },
+  "status": {
+    "loading": "Naglo-load…",
+    "saving": "Sine-save…",
+    "submitting": "Isinusumite…"
+  },
+  "confirm": {
+    "title": "Kumpirmahin ang aksyon",
+    "message": "Sigurado ba kayong gusto ninyong magpatuloy?",
+    "confirm": "Kumpirmahin"
+  },
+  "pagination": {
+    "noItems": "Walang item",
+    "showing": "Ipinapakita ang {{start}}–{{end}} sa {{total}}",
+    "previous": "Nakaraang pahina",
+    "next": "Susunod na pahina"
+  },
+  "table": {
+    "emptyTitle": "Walang datos",
+    "emptyDescription": "Walang item na maipapakita."
+  },
+  "sort": {
+    "orderBy": "Ayusin ayon sa",
+    "ascTitle": "Pataas — lumipat sa pababa",
+    "descTitle": "Pababa — lumipat sa pataas",
+    "ascLabel": "Nakaayos nang pataas. Lumipat sa pababa.",
+    "descLabel": "Nakaayos nang pababa. Lumipat sa pataas."
+  },
+  "select": {
+    "placeholder": "Pumili ng opsyon"
+  },
+  "form": {
+    "required": "Kailangan",
+    "optional": "Opsyonal"
+  },
+  "reportStatus": {
+    "draft": "Draft",
+    "submitted": "Naisumite",
+    "pending": "Nakabinbin",
+    "in_progress": "Inaaksyunan",
+    "under_review": "Sinusuri",
+    "resolved": "Naresolba",
+    "closed": "Sarado",
+    "rejected": "Tinanggihan",
+    "incomplete": "Hindi kumpleto"
+  },
+  "priority": {
+    "low": "Mababa",
+    "medium": "Katamtaman",
+    "high": "Mataas",
+    "critical": "Kritikal"
+  },
+  "errors": {
+    "fallback": "May nangyaring mali.",
+    "fieldsNeedFixing": "May ilang field na kailangang ayusin.",
+    "sessionExpired": "Nag-expire na ang inyong session. Mag-log in ulit.",
+    "adminOnly": "Admin lang ang puwedeng mag-edit ng ibang user.",
+    "cannotViewUser": "Wala kayong access sa user na ito.",
+    "forbidden": "Wala kayong pahintulot na gawin ito.",
+    "tooManyRequests": "Masyadong maraming request. Subukan ulit mamaya.",
+    "notFound": "Hindi nahanap.",
+    "server": "Nagka-error sa server. Subukan ulit mamaya.",
+    "network": "Nagka-error sa network. Pakisuri ang inyong koneksyon.",
+    "invalidCredentials": "Mali ang numero ng report o password.",
+    "reportLocked_one": "Masyadong maraming maling subok. Para sa inyong seguridad, naka-lock ang report na ito. Subukan ulit pagkalipas ng {{count}} minuto.",
+    "reportLocked_other": "Masyadong maraming maling subok. Para sa inyong seguridad, naka-lock ang report na ito. Subukan ulit pagkalipas ng {{count}} minuto."
+  },
+  "time": {
+    "justNow": "Ngayon lang",
+    "unknown": "Hindi alam"
+  },
+  "password": {
+    "rules": {
+      "length": "Hindi bababa sa 8 character",
+      "upper": "Isang malaking titik",
+      "lower": "Isang maliit na titik",
+      "number": "Isang numero",
+      "symbol": "Isang simbolo, gaya ng ! o #",
+      "lengthRange": "{{min}} hanggang {{max}} character",
+      "symbolFrom": "Isang simbolo, isa sa mga ito:"
+    },
+    "errors": {
+      "currentRequired": "Ilagay ang inyong kasalukuyang password",
+      "policy": "Hindi natutugunan ng bagong password ang lahat ng panuntunan sa ibaba",
+      "mismatch": "Hindi magkatugma ang mga password",
+      "sameAsCurrent": "Pumili ng password na iba sa kasalukuyan",
+      "weak": "Kailangan ng password ninyo ng 8 hanggang 128 character, na may kahit isang maliit na titik, isang malaking titik, isang numero at isang simbolo."
+    },
+    "ruleMet": "tapos na",
+    "ruleNotMet": "hindi pa"
+  },
+  "social": {
+    "divider": "o magpatuloy gamit ang",
+    "continueWith": "Magpatuloy gamit ang {{provider}}",
+    "failed": "Hindi nakapag-sign in. Subukan ulit."
+  },
+  "staffNav": {
+    "dashboard": "Dashboard",
+    "reports": "Lahat ng report",
+    "report-types": "Mga uri ng report",
+    "question-sets": "Mga tanong sa boses",
+    "voice-profile": "Voice profile",
+    "agents": "Mga AI agent",
+    "workflows": "Mga workflow",
+    "summarizer": "Summarizer",
+    "agent-kb": "Knowledge base",
+    "agent-runs": "Aktibidad ng AI",
+    "users": "Pamamahala ng user",
+    "roles": "Mga role at pahintulot",
+    "hierarchy": "Hierarchy ng pag-uulat",
+    "entities": "Mga legal na entity",
+    "jurisdiction": "Hurisdiksyon",
+    "account": "Aking account",
+    "section": {
+      "overview": "Pangkalahatan",
+      "reporting": "Pag-report",
+      "ai-automation": "AI at Automation",
+      "organization": "Organisasyon",
+      "account": "Account"
+    },
+    "help": "Tulong at suporta",
+    "anonymousReport": "Anonymous na report",
+    "portal": "Portal at branding",
+    "posters": "Mga QR poster",
+    "tenant-settings": "Mga default ng organisasyon",
+    "routing-rules": "Mga panuntunan sa routing",
+    "sso": "Pag-sign in ng reporter",
+    "retention": "Pagpapanatili ng datos",
+    "operations": "Operasyon",
+    "ai-register": "Rehistro ng AI",
+    "kpis": "Mga KPI ng programa",
+    "change-requests": "Mga kahilingang pagbabago",
+    "my-tasks": "Mga gawain ko",
+    "message-templates": "Mga mensahe sa reporter",
+    "hr-checks": "Mga HR check",
+    "sla-history": "Kasaysayan ng SLA",
+    "interview-templates": "Mga template ng interview",
+    "log-report": "Mag-log ng report",
+    "board-pack": "Board pack"
+  },
+  "tags": {
+    "placeholder": "Mag-type at pindutin ang Enter",
+    "empty": "Wala pa.",
+    "remove": "Alisin ang {{tag}}"
+  },
+  "reportType": {
+    "none": "AI Assistant"
+  },
+  "authProvider": {
+    "password": "Password"
+  },
+  "codeHint": "Gumamit ng maliliit na titik, numero at underscore, na nagsisimula sa titik.",
+  "reporterStatus": {
+    "draft": "Draft",
+    "pending": "Natanggap",
+    "in_progress": "Sinusuri",
+    "resolved": "Naresolba",
+    "closed": "Sarado"
+  },
+  "footer": {
+    "label": "Impormasyon ng site",
+    "accessibility": "Accessibility",
+    "privacy": "Privacy",
+    "terms": "Mga Tuntunin",
+    "copyright": "© {{year}} Xposer AI"
+  },
+  "ai": {
+    "feature": {
+      "intake_assistant": "AI chat at voice assistant",
+      "triage": "AI triage pagkatapos maisumite ang report"
+    },
+    "level": {
+      "reporter": "pinili ng reporter ang form na walang AI",
+      "tenant": "naka-off para sa organisasyon",
+      "jurisdiction_pack": "hindi pinapayagan ng jurisdiction pack",
+      "entity": "naka-off para sa entity na ito"
+    },
+    "disabled": "Naka-off dito ang AI assistant. Puwede pa rin kayong mag-file ng report gamit ang form.",
+    "disabledAt": "Hindi available ang AI assistant ({{reason}}). Puwede pa rin kayong mag-file ng report gamit ang form."
+  },
+  "toast": {
+    "region": "Mga notification (Alt+T)",
+    "close": "Isara ang notification"
+  },
+  "approval": {
+    "sent": "Ipinadala para aprubahan. Hindi ipapatupad ang pagbabagong ito hangga't hindi ito inaaprubahan ng isa pang approver."
+  },
+  "userRole": {
+    "reporter": "Reporter"
+  },
+  "access": {
+    "noAccessTitle": "Wala kayong access sa pahinang ito",
+    "noAccessBody": "Walang kasamang pahintulot ang inyong role na kailangan ng pahinang ito. Kung sa tingin ninyo ay dapat mayroon, hilingin sa administrator na i-update ang inyong role.",
+    "noAccessAtAll": "Wala pang access ang inyong account sa anumang bahagi ng workspace na ito. Hilingin sa administrator na bigyan kayo ng role.",
+    "goToDashboard": "Pumunta sa inyong dashboard",
+    "signOut": "Mag-sign out",
+    "notFoundTitle": "Hindi nahanap ang pahina",
+    "notFoundBody": "Walang pahinang tumutugma sa address na ito. Maaaring mali ang pagkaka-type, o nailipat na ang pahina.",
+    "loadingAccess": "Nilo-load ang inyong access…",
+    "checkingSignIn": "Sinusuri ang inyong pag-sign in…",
+    "checkingAddress": "Sinusuri ang address…"
+  }
+}

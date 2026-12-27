@@ -33,7 +33,7 @@ const navLinkClass = 'text-sm font-normal text-ink-muted no-underline px-3.5 py-
 const navCtaClass = 'inline-flex items-center gap-1.5 bg-accent text-on-accent text-sm font-semibold px-4 py-2 rounded-lg no-underline tracking-[-0.01em] transition-all hover:bg-accent-hover hover:-translate-y-px';
 const iconBtnClass = 'inline-flex items-center justify-center h-9 w-9 rounded-lg text-ink-muted bg-transparent border-none transition-colors hover:text-ink hover:bg-hover';
 
-const Navbar = ({ onMenuClick }) => {
+const Navbar = ({ onMenuClick, languages }) => {
   const { user, isAuthenticated, logout } = useAuthStore();
   const roleLabel = useMyRoleLabel(); // the organization's name for it (XPAI-19)
   const { toggleMobileSidebar, sidebarOpen, toggleSidebar } = useUIStore();
@@ -152,7 +152,7 @@ const Navbar = ({ onMenuClick }) => {
         {/* Right Side - Desktop */}
         <div className="hidden md:flex items-center gap-2">
           {startTour && <TourTriggerButton onClick={startTour} />}
-          <LanguageToggle />
+          <LanguageToggle languages={languages} />
           <ThemeToggle variant="surface" className="border-transparent" />
           {orgSlug && !user && (
             <Link to={howToUseLink} className={"border border-line px-2.5 py-1.5 rounded-lg transition-colors hover:bg-hover hover:border-line-strong"}>
@@ -225,7 +225,7 @@ const Navbar = ({ onMenuClick }) => {
               <Compass className="h-5 w-5" />
             </button>
           )}
-          <LanguageToggle compact />
+          <LanguageToggle compact languages={languages} />
           <ThemeToggle variant="surface" className="border-transparent" />
 
           {isAuthenticated && (

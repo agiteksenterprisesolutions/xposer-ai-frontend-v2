@@ -1081,11 +1081,12 @@ p a:not(.no-underline) {
   transform: scaleX(-1);
 }
 
-/* Arabic script needs more line height than Latin, and letter-spacing breaks
-   its joined letters. */
-:root[lang="ar"] body {
+/* Arabic and Urdu script, and the Indic scripts (Hindi, Bengali, Malayalam,
+   XPAI-112), need more line height than Latin for their marks above and
+   below, and letter-spacing breaks their joined letters. */
+:root:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"], [lang="ml"]) body {
   line-height: 1.7;
 }
-:root[lang="ar"] [class*="tracking-"] {
+:root:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"], [lang="ml"]) [class*="tracking-"] {
   letter-spacing: 0;
 }

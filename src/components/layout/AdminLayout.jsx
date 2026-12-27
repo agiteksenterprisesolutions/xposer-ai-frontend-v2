@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next"
 import { Outlet } from "react-router-dom";
+import { STAFF_LANGUAGES } from "../../i18n";
 import Navbar from "./Navbar";
 import RouteAnnouncer from "./RouteAnnouncer";
 import Sidebar from "./Sidebar";
@@ -8,11 +10,17 @@ import { useUIStore } from "../../store/uiStore";
 const AdminLayout = () => {
   // Set by a page that fills the content area itself (the workflow builder).
   const fullBleed = useUIStore((state) => state.fullBleed);
-  const { t } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
+  // Staff screens are in English and Arabic only (XPAI-112). Someone who chose
+  // a reporter-only language on the portal sees them in English.
+  const lang = i18n.resolvedLanguage;
+  useEffect(() => {
+    if (lang && !STAFF_LANGUAGES.some((l) => l.code === lang)) i18n.changeLanguage("en");
+  }, [lang, i18n]);
   return (
   <div className="min-h-screen flex flex-col bg-canvas text-ink">
     <a href="#main-content" className="skip-link">{t("layout.skipToMain")}</a>
-    <Navbar />
+    <Navbar languages={STAFF_LANGUAGES} />
     <div className="flex flex-1 min-w-0">
       <Sidebar />
       {/* min-w-0 lets wide children (tables, charts) scroll inside the main

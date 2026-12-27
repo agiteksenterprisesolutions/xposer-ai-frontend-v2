@@ -1,6 +1,8 @@
 {
   "language": {
-    "switchTo": "Switch to {{language}}"
+    "switchTo": "Switch to {{language}}",
+    "label": "Language",
+    "current": "Language: {{language}}"
   },
   "layout": {
     "skipToMain": "Skip to main content",

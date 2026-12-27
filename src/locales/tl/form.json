@@ -1,0 +1,202 @@
+{
+  "size": {
+    "bytes": "{{value}} B",
+    "kb": "{{value}} KB",
+    "mb": "{{value}} MB"
+  },
+  "panel": {
+    "uploading": "Ina-upload… {{percent}}%",
+    "maxReached_one": "Naabot na ang maximum na {{count}} file",
+    "maxReached_other": "Naabot na ang maximum na {{count}} file",
+    "dropHere": "I-click o i-drag ang mga file dito para i-upload",
+    "loading": "Nilo-load ang mga attachment…",
+    "empty": "Wala pang attachment",
+    "download": "I-download",
+    "downloadFile": "I-download ang {{name}}",
+    "delete": "Burahin",
+    "deleteFile": "Burahin ang {{name}}",
+    "deleteConfirm": "Burahin ang “{{name}}”?",
+    "uploaded": "Na-upload na ang mga file",
+    "uploadFailed": "Hindi na-upload",
+    "downloadFailed": "Hindi nakuha ang download link",
+    "deleted": "Nabura ang attachment",
+    "deleteFailed": "Hindi nabura ang attachment"
+  },
+  "load": {
+    "typeUnavailableAnonymous": "Hindi available dito ang uri ng report na ito. May mga uri ng report na available lang pagkatapos mag-sign in.",
+    "typeUnavailable": "Hindi available ang uri ng report na ito.",
+    "formFailed": "Hindi na-load ang report form. Subukan ulit.",
+    "started": "Nasimulan ang report. Nakakabit ito sa inyong account.",
+    "startFailed": "Hindi nasimulan ang report. Subukan ulit.",
+    "typeSelected": "Napili ang uri ng report na “{{name}}”"
+  },
+  "validation": {
+    "field": "Ang field na ito",
+    "required": "Kailangan ang {{label}}",
+    "negative": "Hindi puwedeng negatibo ang {{label}}",
+    "minAmount": "Dapat hindi bababa sa {{min}} {{currency}} ang {{label}}",
+    "maxAmount": "Dapat hindi hihigit sa {{max}} {{currency}} ang {{label}}",
+    "chooseAtLeast_one": "Pumili ng kahit {{count}} opsyon",
+    "chooseAtLeast_other": "Pumili ng kahit {{count}} opsyon",
+    "chooseAtMost_one": "Pumili ng hanggang {{count}} opsyon lang",
+    "chooseAtMost_other": "Pumili ng hanggang {{count}} opsyon lang",
+    "minLength_one": "Dapat hindi bababa sa {{count}} character ang {{label}}",
+    "minLength_other": "Dapat hindi bababa sa {{count}} character ang {{label}}",
+    "maxLength_one": "Dapat hindi hihigit sa {{count}} character ang {{label}}",
+    "maxLength_other": "Dapat hindi hihigit sa {{count}} character ang {{label}}",
+    "pattern": "Wala sa inaasahang format ang {{label}}",
+    "email": "Dapat wastong email address ang {{label}}",
+    "phone": "Dapat wastong numero ng telepono ang {{label}}",
+    "phoneDigits_one": "Dapat hindi hihigit sa {{count}} digit ang {{label}}",
+    "phoneDigits_other": "Dapat hindi hihigit sa {{count}} digit ang {{label}}",
+    "number": "Dapat numero ang {{label}}",
+    "nonNegative": "Hindi puwedeng negatibo ang {{label}}",
+    "minValue": "Dapat hindi bababa sa {{min}} ang {{label}}",
+    "maxValue": "Dapat hindi hihigit sa {{max}} ang {{label}}",
+    "time": "Dapat wastong oras ang {{label}}",
+    "dateTime": "Dapat wastong petsa at oras ang {{label}}",
+    "date": "Dapat wastong petsa ang {{label}}",
+    "before": "Hindi puwedeng mas maaga sa {{date}} ang {{label}}",
+    "after": "Hindi puwedeng lampas sa {{date}} ang {{label}}",
+    "future": "Hindi puwedeng petsa sa hinaharap ang {{label}}",
+    "futureDateTime": "Hindi puwedeng petsa at oras sa hinaharap ang {{label}}"
+  },
+  "steps": {
+    "notInitialized": "Hindi pa nasisimulan ang report. Bumalik at subukan ulit.",
+    "fixErrors": "Ayusin ang mga naka-highlight na sagot bago i-save",
+    "saved": "Na-save ang hakbang {{step}}",
+    "saveFailed": "Hindi na-save ang hakbang na ito"
+  },
+  "submit": {
+    "success": "Naisumite ang report",
+    "failed": "Hindi naisumite ang report"
+  },
+  "credentials": {
+    "copy": "Kopyahin ang credentials",
+    "clipboard": "Numero ng report: {{number}}\nPassword: {{password}}",
+    "copied": "Nakopya ang credentials",
+    "copyFailed": "Hindi nakopya. Piliin ang credentials at kayo na ang kumopya.",
+    "download": "I-download bilang text"
+  },
+  "loading": {
+    "restoring": "Ibinabalik ang mga na-save ninyong sagot…",
+    "anonymous": "Inihahanda ang inyong secure na anonymous na form…",
+    "linking": "Ikinakabit ang report sa inyong account…"
+  },
+  "attachStage": {
+    "title": "Maglakip ng mga pansuportang file",
+    "description": "Puwede kayong mag-upload ng ebidensya o dokumento bilang suporta sa report. {{hint}}.",
+    "notInitialized": "Hindi pa nasisimulan ang report, kaya hindi pa makakapaglakip ng file.",
+    "backToForm": "Bumalik sa form",
+    "continueToReview": "Magpatuloy sa pagsusuri"
+  },
+  "summary": {
+    "title": "Handa nang isumite",
+    "completed": "Nakumpleto ninyo ang {{completed}} sa {{total}} hakbang.",
+    "stepsCompleted": "Mga hakbang na tapos",
+    "visibleSteps": "Mga hakbang",
+    "completion": "Pagkumpleto",
+    "attachments": "Mga attachment",
+    "percent": "{{value}}%",
+    "reportInfo": "Impormasyon ng report",
+    "reportType": "Uri ng report",
+    "reportNumber": "Numero ng report",
+    "incompleteTitle": "Maaaring may mga hakbang na walang sagot",
+    "incompleteBody": "Nakumpleto ninyo ang {{completed}} sa {{total}} hakbang. Puwede kayong bumalik para sagutan ang kulang, o isumite na ito nang ganito.",
+    "manageAttachments": "Pamahalaan ang mga attachment",
+    "reviewSteps": "Suriin at i-edit ang mga sagot",
+    "submit": "Isumite ang report",
+    "cantRecover": "Makakakuha kayo ng numero ng report at password. Walang makakabawi nito kapag nawala, kahit kami."
+  },
+  "formStage": {
+    "noSectionsTitle": "Walang seksyong maipapakita",
+    "noSectionsBody": "Batay sa mga naunang sagot ninyo, wala nang iba pang seksyon.",
+    "reviewAnswers": "Suriin ang mga sagot",
+    "continueToAttachments": "Magpatuloy sa mga attachment",
+    "back": "Bumalik",
+    "editingDraft": "Ine-edit ang draft <number>{{number}}</number>",
+    "reportNumber": "Report: <number>{{number}}</number>",
+    "linked": "Nakakabit sa inyong account",
+    "sectionStep": "{{section}} • Hakbang {{current}} sa {{total}}",
+    "stepOf": "Hakbang {{current}} sa {{total}}",
+    "step": "Hakbang {{number}}",
+    "conditionalTitle": "May mga tanong na nakadepende sa inyong sagot",
+    "conditionalBody_one": "Ipinapakita ang {{visible}} sa {{count}} tanong.",
+    "conditionalBody_other": "Ipinapakita ang {{visible}} sa {{count}} tanong.",
+    "noQuestionsTitle": "Walang tanong na maipapakita",
+    "noQuestionsBody": "Batay sa mga naunang sagot ninyo, walang tanong para sa inyo sa seksyong ito.",
+    "previous": "Nakaraan",
+    "saveStep": "I-save ang hakbang",
+    "saveAndAttach": "I-save at maglakip ng file",
+    "saveAndContinue": "I-save at magpatuloy",
+    "linkedNoPassword": "Nakakabit ang report sa inyong account, kaya hindi ninyo kailangan ng password."
+  },
+  "success": {
+    "title": "Naisumite ang report",
+    "receivedAnonymous": "Natanggap na ang inyong anonymous na report at pinoproseso na ito.",
+    "receivedAccount": "Natanggap na ang inyong report at pinoproseso na ito. Masusubaybayan ninyo ito sa inyong dashboard.",
+    "password": "Password",
+    "saveTitle": "I-save ang inyong credentials",
+    "saveBody": "Kailangan ninyo ang numero ng report at password para masubaybayan ang report na ito. <strong>Walang makakabawi nito kapag nawala, kahit kami.</strong>",
+    "trackThis": "Subaybayan ang report na ito",
+    "yourNumber": "Numero ng inyong report",
+    "linkedNote": "Nakakabit ang report na ito sa inyong account.",
+    "linkedAlert": "Naisumite na ang inyong report at nakakabit ito sa inyong account.",
+    "dashboard": "Pumunta sa dashboard",
+    "another": "Magsumite ng isa pang report",
+    "savedConfirm": "Na-save ko na sa ligtas na lugar ang numero ng report at password.",
+    "savedFirst": "Lagyan ng tsek ang kahon sa itaas kapag na-save na ninyo."
+  },
+  "error": {
+    "unavailable": "Hindi mabuksan ang form na ito",
+    "generic": "May nangyaring mali",
+    "body": "Hindi na-load ang report form. Subukan ulit.",
+    "goBack": "Bumalik"
+  },
+  "fields": {
+    "selectPlaceholder": "Pumili ng opsyon",
+    "yes": "Oo",
+    "no": "Hindi",
+    "phoneTitle": "Ilagay ang numero kasama ang country code, halimbawa +971501234567",
+    "currency": "Currency",
+    "amount": "Halaga",
+    "date": "Petsa",
+    "time": "Oras"
+  },
+  "upload": {
+    "notInitialized": "Hindi pa nasisimulan ang report, kaya hindi ma-upload ang file.",
+    "uploaded": "Na-upload ang “{{name}}”",
+    "failed": "Hindi na-upload ang file",
+    "remove": "Alisin ang {{name}}"
+  },
+  "answers": {
+    "none": "Walang sagot",
+    "yes": "Oo",
+    "no": "Hindi",
+    "listSeparator": ", "
+  },
+  "attachments": {
+    "types": "Mga larawan, video, audio, PDF, Word, Excel at ZIP",
+    "hint_one": "{{types}} · hanggang {{size}} bawat isa · {{count}} file bawat beses",
+    "hint_other": "{{types}} · hanggang {{size}} bawat isa · {{count}} file bawat beses",
+    "tooMany_one": "Hanggang {{count}} file lang ang puwedeng ilakip.",
+    "tooMany_other": "Hanggang {{count}} file lang ang puwedeng ilakip.",
+    "unsupported": "Hindi suportadong uri ng file ang “{{name}}”. {{types}} lang.",
+    "empty": "Walang laman ang “{{name}}”.",
+    "tooLarge": "Lampas sa limit na {{size}} ang “{{name}}”.",
+    "dropped_one": "Hanggang {{max}} file lang ang puwedeng ilakip. {{count}} file ang hindi naidagdag.",
+    "dropped_other": "Hanggang {{max}} file lang ang puwedeng ilakip. {{count}} file ang hindi naidagdag."
+  },
+  "coach": {
+    "checking": "Sinusuri ang text ninyo para sa mga detalyeng maaaring makapagpakilala sa inyo…",
+    "title": "May makapagpapakilala ba sa inyo rito?",
+    "intro": "Maaaring ituro kayo ng mga detalyeng ito. Kayo ang magpapasya: i-edit, o iwanan nang ganito. Puwede kayong magsumite alinman ang piliin.",
+    "privacy": "Sa sarili naming mga server sa rehiyon ginagawa ang pagsusuring ito, at walang iniimbak tungkol dito.",
+    "edit": "I-edit",
+    "ignore": "Balewalain",
+    "editPhrase": "I-edit ang sagot na may “{{phrase}}”",
+    "ignorePhrase": "Balewalain ang babala tungkol sa “{{phrase}}”",
+    "allIgnored": "Nasuri na ninyo ang lahat ng babala.",
+    "showAgain": "Ipakita ulit"
+  }
+}
