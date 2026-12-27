@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import LoadingSpinner from '../layout/LoadingSpinner';
@@ -23,6 +24,7 @@ const isAllowed = (user, access) => {
  * the page, inside whatever layout surrounds it.
  */
 export const RequireAccess = ({ access, children }) => {
+  const { t } = useTranslation('common');
   const { user, permissionsStatus, refreshUser } = useAuthStore();
   const permissionsKnown = Array.isArray(user?.permissions) || permissionsStatus === 'error';
 
@@ -33,7 +35,7 @@ export const RequireAccess = ({ access, children }) => {
   }, [permissionsKnown, permissionsStatus, refreshUser]);
 
   if (!permissionsKnown) {
-    return <LoadingSpinner message="Loading your access..." />;
+    return <LoadingSpinner message={t('access.loadingAccess')} />;
   }
 
   if (!isAllowed(user, access)) return <NoAccess />;
@@ -57,6 +59,7 @@ export const RequireAccess = ({ access, children }) => {
  *   allowAnonymous    – if true, anonymous (reporter) tokens are allowed through
  */
 const ProtectedRoute = ({ children, access, redirectIfDenied = false, allowAnonymous = false }) => {
+    const { t } = useTranslation('common');
     const { isAuthenticated, user, isLoading } = useAuthStore();
     const location = useLocation();
     const { orgSlug } = useParams();
@@ -66,7 +69,7 @@ const ProtectedRoute = ({ children, access, redirectIfDenied = false, allowAnony
     const foreignExists = useOrgSlugExists(onForeignOrganization ? orgSlug : null);
 
     if (isLoading) {
-        return <LoadingSpinner message="Checking authentication..." />;
+        return <LoadingSpinner message={t('access.checkingSignIn')} />;
     }
 
     if (!isAuthenticated) {
@@ -85,7 +88,7 @@ const ProtectedRoute = ({ children, access, redirectIfDenied = false, allowAnony
     // no organization has goes to that address's "not found" page instead,
     // never to the user's own data (XPAI-91).
     if (onForeignOrganization) {
-        if (foreignExists === undefined) return <LoadingSpinner message="Checking address..." />;
+        if (foreignExists === undefined) return <LoadingSpinner message={t('access.checkingAddress')} />;
         if (foreignExists === false) return <Navigate to={`/${orgSlug}`} replace />;
         return <Navigate to={toOwnOrganizationPath(location, user)} replace />;
     }

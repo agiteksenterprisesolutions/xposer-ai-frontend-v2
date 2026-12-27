@@ -302,13 +302,6 @@ const ComplianceDashboard = () => {
               )}
             </div>
           </Card.Content>
-          {/* {user?.role === 'admin' && (
-            <Card.Footer>
-              <Link to="/compliance/analytics" className="text-sm font-medium text-accent-fg hover:text-accent-fg">
-                View Full Analytics →
-              </Link>
-            </Card.Footer>
-          )} */}
         </Card>
       </div>
     </div>

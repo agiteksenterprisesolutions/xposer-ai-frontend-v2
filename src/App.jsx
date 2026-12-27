@@ -79,6 +79,8 @@ import Accessibility from './pages/public/Accessibility'
 import Help from './pages/public/HelpCenter'
 import HowToUse from './pages/public/HowToUse'
 import PublicLayout from './components/layout/PublicLayout'
+import PageNotFound from './components/auth/PageNotFound'
+import PortalNotFound from './components/public/PortalNotFound'
 import AdminLayout from './components/layout/AdminLayout'
 import DashboardLayout from './components/layout/DashboardLayout'
 import Roles from './pages/admin/Roles'
@@ -206,6 +208,8 @@ function App() {
           <Route path="messages" element={<Messages />} />
           <Route path="change-password" element={<ChangePassword />} />
           <Route path='track-report' element={<TrackReport />} />
+          {/* An address in the area that matches no page (XPAI-49). */}
+          <Route path="*" element={<PageNotFound />} />
         </Route>
 
         {/* Staff — one area for every organization-defined role. The area
@@ -268,6 +272,9 @@ function App() {
           <Route path="question-sets" element={gate(ACCESS.questionSets, <QuestionSets />)} />
           <Route path="voice-profile" element={gate(ACCESS.voiceProfile, <VoiceProfile />)} />
           <Route path="account" element={gate(ACCESS.account, <Account />)} />
+          {/* An address in the staff area that matches no page (XPAI-49):
+              shown inside the layout, so the sidebar still works. */}
+          <Route path="*" element={<PageNotFound />} />
         </Route>
 
         {/* Where Microsoft/Google send a named reporter back (SSO.md §2.5).
@@ -287,6 +294,12 @@ function App() {
         <Route path="/:orgSlug/admin/*" element={<LegacyStaffRedirect />} />
         <Route path="/:orgSlug/compliance/*" element={<LegacyStaffRedirect />} />
         <Route path="/:orgSlug/reviewer/*" element={<LegacyStaffRedirect />} />
+
+        {/* Anything else, e.g. /acme/insurance/typo: the portal's one "page
+            doesn't exist" screen (XPAI-49), never a blank page. */}
+        <Route path="*" element={<PublicLayout />}>
+          <Route path="*" element={<PortalNotFound />} />
+        </Route>
       </Routes>
 
       {/* The library's own labels are English: the region ("Notifications

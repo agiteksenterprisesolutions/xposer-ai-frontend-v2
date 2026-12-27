@@ -15,4 +15,10 @@ export default defineConfig(({ command }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  // Unit tests (`npm test`): plain logic in Node, no DOM (XPAI-49).
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.{js,jsx}'],
+    setupFiles: ['src/test/setup.js'],
+  },
 }))

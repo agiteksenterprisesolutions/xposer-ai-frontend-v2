@@ -54,7 +54,10 @@ To get the panel's context, read `../xposer-superadmin/CLAUDE.md` and its
 - **Builds and checks:** `npx vite build` works. `npm run lint` (ESLint 9) must
   pass with 0 errors; it also blocks role-name checks (`role === 'admin'`), so a
   deliberate exception needs an `eslint-disable-next-line no-restricted-syntax
-  -- <why>` comment. For UI checks, a headless Chrome via `playwright-core` (with
+  -- <why>` comment. `npm test` runs the Vitest unit tests
+  (`src/**/*.test.js`, in Node without a DOM; `src/test/setup.js` stubs
+  i18n). There is no CI, so `npm run check` (lint, i18n check, tests) is the
+  gate to run before every push. For UI checks, a headless Chrome via `playwright-core` (with
   `/usr/bin/google-chrome`) in the session scratchpad works well.
 - **Test accounts:** the user supplies them per session. Pass them only as
   environment variables to a test command. Never write them into files,

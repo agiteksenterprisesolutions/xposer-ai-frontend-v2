@@ -169,18 +169,6 @@ const Sidebar = ({ onClose }) => {
             <HelpCircle className="h-4.5 w-4.5 shrink-0" />
             {showLabels && <span className={labelClass}>{tc('staffNav.help')}</span>}
           </NavLink> */}
-          {/* {user?.role === "reporter" && (
-            <NavLink
-              to={`/${basePath}/submit-anonymous`}
-              onClick={handleLinkClick}
-              className={({ isActive }) => linkClass(isActive)}
-              title={!showLabels ? tc('staffNav.anonymousReport') : undefined}
-              data-tour="sidebar-anonymous"
-            >
-              <Lock className="h-4.5 w-4.5 shrink-0" />
-              {showLabels && <span className={labelClass}>{tc('staffNav.anonymousReport')}</span>}
-            </NavLink>
-          )} */}
         </div>
       </>
     );

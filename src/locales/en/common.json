@@ -233,5 +233,17 @@
   },
   "userRole": {
     "reporter": "Reporter"
+  },
+  "access": {
+    "noAccessTitle": "You don't have access to this page",
+    "noAccessBody": "Your role doesn't include the permission this page needs. If you think it should, ask an administrator to update your role.",
+    "noAccessAtAll": "Your account doesn't have access to any part of this workspace yet. Ask an administrator to assign you a role.",
+    "goToDashboard": "Go to your dashboard",
+    "signOut": "Sign out",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This address doesn't match any page. It may have been mistyped, or the page may have moved.",
+    "loadingAccess": "Loading your access…",
+    "checkingSignIn": "Checking your sign-in…",
+    "checkingAddress": "Checking the address…"
   }
 }
