@@ -13,15 +13,19 @@
 // everywhere, and is never told; an excluded assignee is replaced. Lifting
 // also needs a reason, and leaves the person off if the case is about them.
 // Excluding yourself (stepping aside) is allowed: the page then leaves.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+//
+// "Exclude someone" picks from GET /exclusions/candidates: every active staff
+// account, searched on the server, with those who can't be excluded greyed out
+// with the server's reason (filed the case, already excluded).
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ShieldOff, UserX } from 'lucide-react';
+import { AlertTriangle, Check, Search, ShieldOff, UserX } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
 import Alert from '../ui/Alert';
 import Skeleton from '../ui/Skeleton';
-import { Select, Textarea } from '../ui/Input';
+import Input, { Textarea } from '../ui/Input';
 import { reportsAPI } from '../../api/reports';
 import { describeError } from '../../utils/errors';
 import { formatWhen } from './CaseGovernance';
@@ -29,18 +33,18 @@ import { formatWhen } from './CaseGovernance';
 const REASON_MIN = 3;
 const REASON_MAX = 500;
 const KNOWN_ERRORS = ['user_not_found', 'exclude_reporter', 'already_excluded', 'not_excluded', 'people_only'];
+const PICK_LIMIT = 50;
 
 const personName = (person) => (person && typeof person === 'object' ? person.name || person.username || null : null);
 
 /**
  * Props:
  *   report         – the case
- *   users          – the organization's people, for "Exclude someone"
  *   currentUserId  – the viewer, so stepping aside can leave the page
  *   onChanged()    – after a change: re-read the case (assignee) and timeline
  *   onLeft()       – the viewer excluded themselves
  */
-const ExclusionsCard = ({ report, users = [], currentUserId, onChanged, onLeft }) => {
+const ExclusionsCard = ({ report, currentUserId, onChanged, onLeft }) => {
   const { t } = useTranslation('cases');
   const [data, setData] = useState(null);
   const [loadError, setLoadError] = useState(null);
@@ -59,19 +63,6 @@ const ExclusionsCard = ({ report, users = [], currentUserId, onChanged, onLeft }
       .catch((err) => setLoadError(describeError(err).summary));
   }, [report.id]);
   useEffect(load, [load]);
-
-  const excludedIds = useMemo(
-    () => new Set([...(data?.manual || []), ...(data?.automatic || [])].map((p) => String(p.user_id))),
-    [data],
-  );
-  const choices = useMemo(
-    () =>
-      users
-        .filter((u) => u?.id && u.is_active !== false && !excludedIds.has(String(u.id)))
-        .map((u) => ({ value: String(u.id), label: u.full_name || u.username || u.email || String(u.id) }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    [users, excludedIds],
-  );
 
   const open = (next) => {
     setAction(next);
@@ -258,16 +249,16 @@ const ExclusionsCard = ({ report, users = [], currentUserId, onChanged, onLeft }
                 onSubmit={submit}
                 onCancel={close}
                 picker={
-                  <Select
-                    label={t('exclusions.person')}
-                    value={action.userId || ''}
-                    onChange={(e) => {
-                      setAction((a) => ({ ...a, userId: e.target.value }));
+                  <PersonPicker
+                    t={t}
+                    reportId={report.id}
+                    // Re-read after a refusal (already_excluded), so the row greys out.
+                    refreshKey={data}
+                    selectedId={action.userId}
+                    onSelect={(person) => {
+                      setAction((a) => ({ ...a, userId: person.id, name: person.full_name || person.username }));
                       setError(null);
                     }}
-                    options={choices}
-                    placeholder={t('exclusions.choose')}
-                    required
                   />
                 }
               />
@@ -286,6 +277,143 @@ const ExclusionsCard = ({ report, users = [], currentUserId, onChanged, onLeft }
         )}
       </Card.Content>
     </Card>
+  );
+};
+
+/**
+ * "Person to exclude": a server-side search over the candidates endpoint. Those
+ * who can be picked come first; the rest are greyed out with the reason the
+ * save would give, and stay focusable (aria-disabled) so that reason is heard.
+ */
+const PersonPicker = ({ t, reportId, refreshKey, selectedId, onSelect }) => {
+  const [query, setQuery] = useState('');
+  const [result, setResult] = useState(null); // { items, total, canExclude }
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const requestRef = useRef(0);
+  const labelId = useId();
+
+  // Debounced; a stale answer never overwrites a newer one.
+  useEffect(() => {
+    const ticket = ++requestRef.current;
+    setLoading(true);
+    const timer = setTimeout(() => {
+      reportsAPI
+        .getExclusionCandidates(reportId, { q: query.trim() || undefined, limit: PICK_LIMIT })
+        .then((res) => {
+          if (ticket !== requestRef.current) return;
+          setResult({
+            items: Array.isArray(res?.items) ? res.items : [],
+            total: res?.total ?? 0,
+            canExclude: res?.can_exclude ?? 0,
+          });
+          setLoadError(null);
+        })
+        .catch((err) => {
+          if (ticket !== requestRef.current) return;
+          setLoadError(describeError(err).summary);
+        })
+        .finally(() => {
+          if (ticket === requestRef.current) setLoading(false);
+        });
+    }, query ? 300 : 0);
+    return () => clearTimeout(timer);
+  }, [reportId, query, refreshKey]);
+
+  const items = result?.items || [];
+  const reasonFor = (person) => {
+    if (person.can_exclude) {
+      return person.kept_off === 'automatic' ? t('exclusions.pick.keptOffSubject') : null;
+    }
+    if (person.code === 'already_excluded') return t('exclusions.pick.alreadyOff');
+    if (person.code === 'exclude_reporter') return t('exclusions.errors.exclude_reporter');
+    return person.message || t('exclusions.pick.cantExclude');
+  };
+
+  return (
+    <div className="space-y-2">
+      <span id={labelId} className="block text-sm font-medium text-ink">
+        {t('exclusions.person')}
+      </span>
+      <Input
+        label={t('exclusions.pick.search')}
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        startAdornment={<Search className="h-4 w-4 text-ink-subtle" aria-hidden="true" />}
+      />
+      {loadError ? (
+        <Alert variant="error">{loadError}</Alert>
+      ) : (
+        <>
+          <p className="text-xs text-ink-muted" role="status" aria-live="polite">
+            {loading
+              ? t('exclusions.pick.loading')
+              : result
+                ? t('exclusions.pick.counts', { count: result.canExclude, total: result.total })
+                : ''}
+          </p>
+          <div
+            role="group"
+            aria-labelledby={labelId}
+            aria-busy={loading}
+            className="max-h-64 divide-y divide-line-subtle overflow-y-auto rounded-lg border border-line-subtle bg-surface"
+          >
+            {loading && !result && (
+              <div className="space-y-2 p-3" aria-hidden="true">
+                <Skeleton.Text size="sm" className="w-36" />
+                <Skeleton.Text size="sm" className="w-28" />
+              </div>
+            )}
+            {result && items.length === 0 && (
+              <p className="p-3 text-sm text-ink-muted">{query ? t('exclusions.pick.noMatch') : t('exclusions.pick.none')}</p>
+            )}
+            {items.map((person) => {
+              const name = person.full_name || person.username || person.email || person.id;
+              const selected = String(person.id) === String(selectedId);
+              const note = reasonFor(person);
+              return (
+                <button
+                  key={person.id}
+                  type="button"
+                  aria-pressed={selected}
+                  aria-disabled={!person.can_exclude}
+                  onClick={() => person.can_exclude && onSelect(person)}
+                  className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-start transition-colors ${
+                    !person.can_exclude ? 'cursor-not-allowed' : selected ? 'bg-accent-soft' : 'hover:bg-subtle'
+                  }`}
+                >
+                  {/* Greyed out with lighter theme inks, not opacity, so the text
+                      keeps its contrast. */}
+                  <span className="min-w-0">
+                    <span
+                      className={`block truncate text-sm font-medium ${person.can_exclude ? 'text-ink' : 'text-ink-muted'}`}
+                      dir="auto"
+                    >
+                      {name}
+                    </span>
+                    {person.email && person.email !== name && (
+                      <span className={`block truncate text-xs ${person.can_exclude ? 'text-ink-muted' : 'text-ink-subtle'}`} dir="auto">
+                        {person.email}
+                      </span>
+                    )}
+                    {note && (
+                      <span className={`block text-xs ${person.can_exclude ? 'text-ink-muted' : 'text-warning-fg'}`} dir="auto">
+                        {note}
+                      </span>
+                    )}
+                  </span>
+                  {selected && <Check className="h-4 w-4 shrink-0 text-accent-fg" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+          {result && result.total > items.length && (
+            <p className="text-xs text-ink-muted">{t('exclusions.pick.more', { shown: items.length, total: result.total })}</p>
+          )}
+        </>
+      )}
+    </div>
   );
 };
 

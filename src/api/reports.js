@@ -491,6 +491,10 @@ export const reportsAPI = {
    * `still_excluded: true` when the case is also about them.
    */
   getExclusions: async (id) => (await api.get(`/reports/${id}/exclusions`, { skipErrorToast: true })).data,
+  // Who can be picked in "Person to exclude": every active staff account,
+  // searchable, with the refusal the save would give (XPAI-153).
+  getExclusionCandidates: async (id, { q, limit } = {}) =>
+    (await api.get(`/reports/${id}/exclusions/candidates`, { params: { q, limit }, skipErrorToast: true })).data,
   exclude: async (id, { userId, reason }) =>
     (await api.post(`/reports/${id}/exclusions`, { user_id: userId, reason }, { skipErrorToast: true })).data,
   liftExclusion: async (id, { userId, reason }) =>

@@ -730,7 +730,6 @@
     "lift": "Lift",
     "liftName": "Lift the exclusion of {{name}}",
     "person": "Person to exclude",
-    "choose": "Choose a person",
     "excludeReason": "Why are they excluded?",
     "excludeHint": "Required. They lose the case straight away, everywhere, and are not told. If they hold the case, it is assigned again.",
     "liftReason": "Why is the exclusion lifted?",
@@ -750,6 +749,18 @@
       "already_excluded": "They're already excluded from this case.",
       "not_excluded": "They weren't excluded by hand.",
       "people_only": "Only a person can do this."
+    },
+    "pick": {
+      "search": "Search by name or email",
+      "loading": "Loading people…",
+      "counts_one": "{{count}} of {{total}} can be excluded",
+      "counts_other": "{{count}} of {{total}} can be excluded",
+      "noMatch": "No one matches that search.",
+      "none": "There's no one to choose.",
+      "more": "Showing the first {{shown}} of {{total}}. Search to find someone else.",
+      "alreadyOff": "Already kept off this case.",
+      "cantExclude": "Can't be excluded.",
+      "keptOffSubject": "Kept off as a subject of the case. Excluding them by hand keeps them off even if the subject is dismissed."
     }
   },
   "retaliation": {

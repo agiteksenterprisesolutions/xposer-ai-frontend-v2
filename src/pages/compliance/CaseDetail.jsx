@@ -1037,7 +1037,6 @@ const CaseDetail = () => {
           {can(PERM.reportExclude) && (
             <ExclusionsCard
               report={report}
-              users={users}
               currentUserId={currentUserId}
               onChanged={() => {
                 setHistoryBump((n) => n + 1);
