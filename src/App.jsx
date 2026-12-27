@@ -41,6 +41,8 @@ import AuditLogs from './pages/admin/AuditLogs'
 import CreateReportType from './pages/admin/CreateReportType'
 import EditReportType from './pages/admin/EditReportType'
 import ViewReportType from './pages/admin/ViewReportType'
+import SharedSections from './pages/admin/SharedSections'
+import SharedSectionEditor from './pages/admin/SharedSectionEditor'
 import Workflows from './pages/admin/Workflows'
 import WorkflowEditor from './pages/admin/WorkflowEditor'
 import Agents from './pages/admin/Agents'
@@ -243,6 +245,8 @@ function App() {
           <Route path="users" element={gate(ACCESS.users, <Users />)} />
           <Route path="report-types" element={gate(ACCESS.reportTypes, <ReportTypes />)} />
           <Route path="routing-rules" element={gate(ACCESS.routingRules, <RoutingRules />)} />
+          <Route path="report-types/shared-sections" element={gate(ACCESS.reportTypesManage, <SharedSections />)} />
+          <Route path="report-types/shared-sections/:key" element={gate(ACCESS.reportTypesManage, <SharedSectionEditor />)} />
           <Route path="report-types/:id/view" element={gate(ACCESS.reportTypes, <ViewReportType />)} />
           <Route path="report-types/:id" element={gate(ACCESS.reportTypesManage, <EditReportType />)} />
           <Route path="create-report-type" element={gate(ACCESS.reportTypesManage, <CreateReportType />)} />

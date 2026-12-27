@@ -22,6 +22,7 @@ import { intlLocale } from '../../utils/locale';
 import useSEO from '../../hooks/useSEO';
 import TableSortControl from '../../components/ui/TableSortControl';
 import { useTableSort, byDate, byText } from '../../hooks/useTableSort';
+import i18n from '../../i18n';
 
 // Column order here is the column order in the table. Labels are filled in
 // at render, in the interface language.
@@ -43,6 +44,18 @@ const detailsText = (log) => {
   if (d == null || typeof d !== 'object') return d ?? '';
   if (log.action === 'access_blocked_excluded') {
     return [log.report_number || d.report_number, [d.method, d.path].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  }
+  // A shared section published to many types (XPAI-230): the key, the
+  // version and the types it updated.
+  if (log.action === 'shared_section_published') {
+    const affected = Array.isArray(d.affected) ? d.affected : [];
+    return [
+      d.section_key && d.version != null ? `${d.section_key} v${d.version}` : d.section_key,
+      i18n.t('audit.sharedPublished', { ns: 'admin', count: affected.length }),
+      affected.length ? affected.map((type) => type.name || type.code).filter(Boolean).join(', ') : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
   return Object.entries(d)
     .filter(([, v]) => v != null && typeof v !== 'object')

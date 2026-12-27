@@ -322,8 +322,17 @@
     "noDate": "غير متوفر",
     "system": "النظام",
     "actions": {
-      "access_blocked_excluded": "محاولة وصول محظورة"
-    }
+      "access_blocked_excluded": "محاولة وصول محظورة",
+      "shared_section_created": "إنشاء قسم مشترك",
+      "shared_section_published": "نشر قسم مشترك",
+      "shared_section_unshared": "إيقاف مشاركة قسم"
+    },
+    "sharedPublished_zero": "لم يُحدَّث أي نوع",
+    "sharedPublished_one": "تحديث نوع واحد",
+    "sharedPublished_two": "تحديث نوعين",
+    "sharedPublished_few": "تحديث {{count}} أنواع",
+    "sharedPublished_many": "تحديث {{count}} نوعًا",
+    "sharedPublished_other": "تحديث {{count}} نوع"
   },
   "jurisdiction": {
     "title": "الاختصاص القضائي",

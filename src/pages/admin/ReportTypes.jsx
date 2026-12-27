@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Layers,
   Plus,
   Settings,
   Trash2,
@@ -23,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import { intlLocale, isRtl } from "../../utils/locale";
 import { REPORT_TYPE_STATUSES, reportTypeStatus } from "../../utils/reportTypes";
 import { useNavigate } from "react-router-dom";
+import { staffPath } from "../../utils/navigation";
 import Card from "../../components/ui/Card";
 import Table, { TableLoading } from "../../components/ui/Table";
 import Skeleton from '../../components/ui/Skeleton';
@@ -434,6 +436,10 @@ const ReportTypes = () => {
                   {t('list.transfer.pack')}
                 </Dropdown.Item>
               </Dropdown>
+              {/* Sections many types use, edited once (XPAI-230). */}
+              <Button variant="outline" startIcon={Layers} to={staffPath(user?.organization_slug, 'report-types/shared-sections')}>
+                {t('list.sharedSections')}
+              </Button>
               <Button
                 variant="secondary"
                 startIcon={Plus}

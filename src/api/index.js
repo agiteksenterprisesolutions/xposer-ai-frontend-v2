@@ -4,6 +4,7 @@ export { authAPI } from './auth';
 export { reportsAPI } from './reports';
 export { usersAPI } from './users';
 export { reportTypesAPI } from './reportTypes';
+export { sharedSectionsAPI } from './sharedSections';
 export { messagesAPI } from './messages';
 export { filesAPI } from './files';
 export { analyticsAPI } from './analytics';

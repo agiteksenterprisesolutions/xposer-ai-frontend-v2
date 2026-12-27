@@ -11,7 +11,13 @@
 //
 // Removing a standard question shows what stops working first (its
 // `if_disabled`), from the canvas or the settings panel.
+//
+// A shared section (XPAI-230, `draft.isShared`) is drawn read-only, with a
+// link to Shared sections, where it is changed once for every type. With
+// `draft.single` (the shared section editor) there is one step: none can be
+// added, removed or moved.
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
@@ -44,8 +50,9 @@ const half = (event) => {
 const DropLine = () => <div className="mx-2 h-0.5 rounded-full bg-accent" aria-hidden="true" />;
 
 const Outline = ({ draft, problemIds }) => {
-  const { form, selection, select, addSection, addQuestion, removeSection, catalog, moveSectionTo, moveQuestionTo } = draft;
+  const { form, selection, select, addSection, addQuestion, removeSection, catalog, moveSectionTo, moveQuestionTo, single } = draft;
   const { t } = useTranslation('builder');
+  const shared = (section) => Boolean(draft.isShared?.(section));
   const activeId = selection?.sectionId;
   const total = form.sections.reduce((n, s) => n + s.questions.length, 0);
   const locks = (section) => section.questions.some((q) => isCore(q) || !canTurnOff(entryFor(catalog, q)));
@@ -81,13 +88,13 @@ const Outline = ({ draft, problemIds }) => {
       event.preventDefault();
       const at = half(event) === 'before' ? index : index + 1;
       setDrop((prev) => (prev?.kind === 'step' && prev.index === at ? prev : { kind: 'step', index: at }));
-    } else if (section.id !== dragging.sectionId) {
+    } else if (section.id !== dragging.sectionId && !shared(section)) {
       event.preventDefault();
       setDrop((prev) => (prev?.kind === 'into' && prev.sectionId === section.id ? prev : { kind: 'into', sectionId: section.id }));
     }
   };
   const overQuestion = (event, section, index) => {
-    if (dragging?.kind !== 'question') return;
+    if (dragging?.kind !== 'question' || shared(section)) return;
     event.preventDefault();
     event.stopPropagation();
     const at = half(event) === 'before' ? index : index + 1;
@@ -115,10 +122,10 @@ const Outline = ({ draft, problemIds }) => {
             {drop?.kind === 'step' && drop.index === index && <DropLine />}
             <div className={`rounded-xl ${open ? 'bg-accent-soft/60 p-1' : ''} ${dragging?.sectionId === section.id && dragging.kind === 'step' ? 'opacity-50' : ''}`}>
               <div
-                draggable
+                draggable={!single}
                 onDragStart={(e) => startDrag(e, { kind: 'step', sectionId: section.id })}
                 onDragEnd={endDrag}
-                title={t('outline.dragToReorder')}
+                title={single ? undefined : t('outline.dragToReorder')}
                 className={`group flex items-center rounded-lg transition-colors ${into ? 'bg-accent-soft ring-2 ring-accent' : stepSelected ? 'bg-surface shadow-[0_0_0_1.5px_var(--color-accent)]' : open ? '' : 'hover:bg-hover'
                   }`}
               >
@@ -142,13 +149,14 @@ const Outline = ({ draft, problemIds }) => {
                   <span className="h-2 w-2 shrink-0 rounded-full bg-danger-solid" role="img" aria-label={t('outline.needsAttention')} />
                 )}
                 {isConditional(section) && <GitBranch className="h-3.5 w-3.5 shrink-0 text-accent-fg" aria-label={t('outline.hasCondition')} />}
+                {shared(section) && <Lock className="h-3 w-3 shrink-0 text-ink-muted" aria-label={t('shared.badge')} />}
                 <span className="text-xs text-ink-muted">{section.questions.length}</span>
               </button>
               {/* On the open step: add a question, or delete the step, without
                   leaving the outline. A step holding core questions can't go. */}
               {open && (
                 <span className="flex shrink-0 items-center pe-1">
-                  <button
+                  {!shared(section) && <button
                     type="button"
                     onClick={() => addQuestion(section.id, 'text', selection?.questionId ?? null)}
                     aria-label={t('outline.addQuestionTo', { step: section.title || t('issues.stepN', { n: index + 1 }) })}
@@ -156,8 +164,8 @@ const Outline = ({ draft, problemIds }) => {
                     className="flex h-7 w-7 items-center justify-center rounded-md text-accent-fg transition-colors hover:bg-accent-soft"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  {!locks(section) && (
+                  </button>}
+                  {!locks(section) && !single && (
                     <button
                       type="button"
                       onClick={() => {
@@ -185,7 +193,7 @@ const Outline = ({ draft, problemIds }) => {
                     return (
                       <li
                         key={question.id}
-                        draggable
+                        draggable={!shared(section)}
                         onDragStart={(e) => {
                           e.stopPropagation();
                           startDrag(e, { kind: 'question', sectionId: section.id, questionId: question.id });
@@ -235,14 +243,16 @@ const Outline = ({ draft, problemIds }) => {
           );
         })}
 
-        <button
-          type="button"
-          onClick={() => addSection(activeId)}
-          className="mt-2 flex w-full items-center gap-2 rounded-xl border border-dashed border-line-strong px-3 py-2.5 text-sm font-medium text-link transition-colors hover:border-line-accent hover:bg-accent-soft/50"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          {t('outline.addStep')}
-        </button>
+        {!single && (
+          <button
+            type="button"
+            onClick={() => addSection(activeId)}
+            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-dashed border-line-strong px-3 py-2.5 text-sm font-medium text-link transition-colors hover:border-line-accent hover:bg-accent-soft/50"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            {t('outline.addStep')}
+          </button>
+        )}
       </div>
 
       {!catalog && form.sections.some((s) => s.questions.some(isCore)) && (
@@ -379,7 +389,7 @@ const selectable = (onSelect) => ({
   },
 });
 
-const QuestionCard = ({ draft, section, question, index, count, problem, onRemove }) => {
+const QuestionCard = ({ draft, section, question, index, count, problem, onRemove, readOnly = false }) => {
   const { form, selection, select, moveQuestion, duplicateQuestion, catalog } = draft;
   const { t } = useTranslation('builder');
   const entry = entryFor(catalog, question);
@@ -394,7 +404,7 @@ const QuestionCard = ({ draft, section, question, index, count, problem, onRemov
 
   return (
     <div className="relative" ref={ref}>
-      {active && (
+      {active && !readOnly && (
         <div className="absolute -bottom-4 end-4 z-10 flex gap-0.5 rounded-lg border border-line bg-surface p-0.5 shadow-sm">
           <ToolButton label={t('canvas.moveUp')} disabled={index === 0} onClick={() => moveQuestion(section.id, question.id, -1)}>
             <ArrowUp className="h-3.5 w-3.5" />
@@ -451,8 +461,8 @@ const QuestionCard = ({ draft, section, question, index, count, problem, onRemov
   );
 };
 
-const Canvas = ({ draft, issuesFor, onRemove }) => {
-  const { form, selection, select, addQuestion, addSection, moveSection } = draft;
+const Canvas = ({ draft, issuesFor, onRemove, sharedPath }) => {
+  const { form, selection, select, addQuestion, addSection, moveSection, single } = draft;
   const { t } = useTranslation('builder');
   const sections = form.sections;
   const index = Math.max(
@@ -482,10 +492,11 @@ const Canvas = ({ draft, issuesFor, onRemove }) => {
   const stepProblem = issuesFor(section.id)[0];
   const stepCondition = describeLogic(section.conditional_logic, sections, { subject: 'step' });
   const goTo = (i) => select({ sectionId: sections[i].id, questionId: null });
+  const isShared = Boolean(draft.isShared?.(section));
 
   return (
     <div className="mx-auto flex w-full max-w-170 flex-col gap-4 px-4 py-6 sm:px-8 sm:py-7" data-tour="rtb-canvas">
-      <div className="flex items-center justify-between gap-3">
+      {!single && <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -522,10 +533,24 @@ const Canvas = ({ draft, issuesFor, onRemove }) => {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
+
+      {isShared && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-line bg-subtle px-4 py-3 text-sm text-ink-secondary" role="note">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          <p className="min-w-0 flex-1">
+            {t('shared.canvasNote')}{' '}
+            {sharedPath && (
+              <Link to={sharedPath(section.section_key)} className="font-medium text-link hover:underline">
+                {t('shared.editUnder')}
+              </Link>
+            )}
+          </p>
+        </div>
+      )}
 
       <div className="relative">
-        {stepActive && (
+        {stepActive && !single && (
           <div className="absolute -bottom-4 end-4 z-10 flex gap-0.5 rounded-lg border border-line bg-surface p-0.5 shadow-sm">
             <ToolButton label={t('canvas.stepEarlier')} disabled={index === 0} onClick={() => moveSection(section.id, -1)}>
               <ArrowUp className="h-3.5 w-3.5" />
@@ -572,12 +597,15 @@ const Canvas = ({ draft, issuesFor, onRemove }) => {
           count={section.questions.length}
           problem={issuesFor(question.id)[0]}
           onRemove={onRemove}
+          readOnly={isShared}
         />
       ))}
 
-      <AddQuestionBar onAdd={(type) => addQuestion(section.id, type, selection?.sectionId === section.id ? selection.questionId : null)} />
+      {!isShared && (
+        <AddQuestionBar onAdd={(type) => addQuestion(section.id, type, selection?.sectionId === section.id ? selection.questionId : null)} />
+      )}
 
-      {index < sections.length - 1 ? (
+      {single ? null : index < sections.length - 1 ? (
         <button
           type="button"
           onClick={() => goTo(index + 1)}
@@ -600,7 +628,7 @@ const Canvas = ({ draft, issuesFor, onRemove }) => {
   );
 };
 
-const QuestionsStep = ({ draft, issues }) => {
+const QuestionsStep = ({ draft, issues, sharedPath = null }) => {
   const { t } = useTranslation('builder');
   // Removing a standard question confirms first, with what stops working.
   const [turningOff, setTurningOff] = useState(null); // { section, question, entry }
@@ -636,14 +664,14 @@ const QuestionsStep = ({ draft, issues }) => {
         <Outline draft={draft} problemIds={problemIds} />
       </aside>
       <div className="min-w-0 flex-1 bg-canvas lg:overflow-y-auto lg:scrollbar-thin">
-        <Canvas draft={draft} issuesFor={issuesFor} onRemove={remove} />
+        <Canvas draft={draft} issuesFor={issuesFor} onRemove={remove} sharedPath={sharedPath} />
       </div>
       <aside
         aria-label={t('canvas.settings')}
         className="shrink-0 border-t border-line bg-surface lg:w-88 lg:overflow-y-auto lg:border-s lg:border-t-0 lg:scrollbar-thin"
         data-tour="rtb-inspector"
       >
-        <Inspector draft={draft} issueAbout={issueAbout} onRemove={remove} />
+        <Inspector draft={draft} issueAbout={issueAbout} onRemove={remove} sharedPath={sharedPath} />
       </aside>
       <TurnOffConfirm
         entry={turningOff?.entry}

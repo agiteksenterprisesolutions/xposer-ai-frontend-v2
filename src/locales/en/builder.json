@@ -489,5 +489,13 @@
     "nextStepNamed": "Next step: {{title}}",
     "lastStep": "Last step. Add another?",
     "settings": "Settings"
+  },
+  "shared": {
+    "badge": "Shared",
+    "inspectorTitle": "Shared section",
+    "inspectorBody": "This step is shared by every report type that uses it, so it is changed in one place. Changes there reach all of those types when they are published.",
+    "editUnder": "Edit it under Shared sections",
+    "key": "Section key",
+    "canvasNote": "This step is shared with other report types and can’t be changed here."
   }
 }

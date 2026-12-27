@@ -118,7 +118,8 @@
       "lostImportTitle": "The import's result is unknown",
       "lostImportBody": "The connection was lost before the server answered, so the import may or may not have finished. Look at the list of report types, then check the file again before importing it again.",
       "noProblemsListed": "The server didn't list any problems. Try again, and if it keeps failing, tell your administrator."
-    }
+    },
+    "sharedSections": "Shared sections"
   },
   "create": {
     "seoTitle": "New report type",
@@ -344,5 +345,108 @@
     "manage": "Manage routing rules",
     "inactive": "Off",
     "owner": "owner → {{role}}"
+  },
+  "shared": {
+    "title": "Shared sections",
+    "intro": "Sections that many report types use, such as the reporter’s details, are stored once. Edit one here and publish it, and every draft and active type that uses it gets a new version. Retired types are left alone, and reports already filed keep the version they were filed on.",
+    "backToTypes": "Report types",
+    "adminOnly": "You can edit drafts and see what publishing would change. Only the admin shares, publishes or stops sharing a section.",
+    "empty": "No shared sections yet",
+    "emptyHint": "When the admin shares a section, it is listed here.",
+    "emptyHintAdmin": "Share a section that report types already have, such as sec_reporter, to edit it once for all of them.",
+    "columns": {
+      "section": "Section",
+      "version": "Published version",
+      "usedBy": "Used by",
+      "draft": "Changes"
+    },
+    "versionN": "Version {{version}}",
+    "publishedBy": "{{date}} by {{name}}",
+    "publishedOn": "{{date}}",
+    "usedBy_one": "{{count}} report type",
+    "usedBy_other": "{{count}} report types",
+    "hasDraft": "Unpublished draft",
+    "noDraft": "None",
+    "status": {
+      "active": "Active",
+      "draft": "Draft",
+      "inactive": "Retired"
+    },
+    "share": {
+      "button": "Share a section",
+      "title": "Share a section",
+      "intro": "Pick a section that report types already have. From then on it is edited here, once, for every type that has it.",
+      "none": "Every section the report types have is already shared.",
+      "section": "Section",
+      "pick": "Choose a section",
+      "option_one": "{{title}} ({{key}}), in {{count}} type",
+      "option_other": "{{title}} ({{key}}), in {{count}} types",
+      "from": "Take the first version’s wording from",
+      "fromDefault": "The most recently changed active type",
+      "fromHint": "Types whose copy differs keep it until the next publish, which gives them the shared wording.",
+      "effect_one": "{{count}} report type has this section. It will be locked in the report type editor and in re-imports, and changed here instead.",
+      "effect_other": "{{count}} report types have this section. It will be locked in the report type editor and in re-imports, and changed here instead.",
+      "confirm": "Share",
+      "done": "{{key}} is now shared."
+    },
+    "impact": {
+      "title": "Publish to report types",
+      "headline_one": "This will create a new version of {{count}} report type.",
+      "headline_other": "This will create new versions of {{count}} report types.",
+      "headlineNone": "No report type changes: every type already has this wording.",
+      "explainVersion": "The draft becomes version {{version}} of the shared section. It all happens at once: if one type fails, none change.",
+      "explain": "The draft becomes the next version of the shared section. It all happens at once: if one type fails, none change.",
+      "affected_one": "Will change ({{count}})",
+      "affected_other": "Will change ({{count}})",
+      "unchanged_one": "Already the same ({{count}})",
+      "unchanged_other": "Already the same ({{count}})",
+      "skipped_one": "Retired, left alone ({{count}})",
+      "skipped_other": "Retired, left alone ({{count}})",
+      "versionChange": "Version {{from}} → {{to}}",
+      "pinned": "Reports already filed stay on the version they were filed on, so they open exactly as filed.",
+      "changed_one": "The list changed while you were looking: {{count}} type would now change, not {{before}}. Check it and confirm again.",
+      "changed_other": "The list changed while you were looking: {{count}} types would now change, not {{before}}. Check it and confirm again.",
+      "confirm_one": "Publish to {{count}} type",
+      "confirm_other": "Publish to {{count}} types",
+      "confirmNone": "Publish"
+    },
+    "versions": {
+      "title": "Published versions",
+      "none": "Nothing has been published yet.",
+      "updated_one": "Updated {{count}} type",
+      "updated_other": "Updated {{count}} types",
+      "noTypes": "This version didn’t change any report type."
+    },
+    "editor": {
+      "seoTitle": "Shared section {{key}}",
+      "back": "Back to shared sections",
+      "notShared": "{{key}} isn’t a shared section.",
+      "unsaved": "Unsaved changes",
+      "draftSaved": "Draft saved, not published",
+      "noChanges": "No unpublished changes",
+      "preview": "Preview",
+      "previewTitle": "Preview of the shared section",
+      "versions": "Versions",
+      "discard": "Discard draft",
+      "discardTitle": "Discard the draft?",
+      "discardMessage": "The saved changes are thrown away and the section goes back to its published version. No report type changes.",
+      "discarded": "Draft discarded.",
+      "save": "Save draft",
+      "saved": "Draft saved. No report type changes until it is published.",
+      "fixFirst_one": "Fix {{count}} problem before saving.",
+      "fixFirst_other": "Fix {{count}} problems before saving.",
+      "publish": "Publish…",
+      "saveBeforePublish": "Save the draft first",
+      "nothingToPublish": "There is no draft to publish",
+      "published_one": "Version {{version}} published to {{count}} report type.",
+      "published_other": "Version {{version}} published to {{count}} report types.",
+      "noteAdmin": "Changes are saved as a draft. Publishing gives every draft and active type that uses this section a new version.",
+      "noteOthers": "Changes are saved as a draft. The admin publishes them to the report types that use this section.",
+      "leaveUnsaved": "Leave without saving your changes?",
+      "unshare": "Stop sharing",
+      "unshareTitle": "Stop sharing {{key}}?",
+      "unshareMessage": "Each report type keeps its own copy of the section and can be edited on its own again. Published versions are kept.",
+      "unshared": "{{key}} is no longer shared."
+    }
   }
 }

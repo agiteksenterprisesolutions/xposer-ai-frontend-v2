@@ -20,7 +20,11 @@
 // live type, `liveLocked` (not the admin) leaves only the name and
 // description editable: the questions show read-only, the settings are
 // disabled, and the page sends only those two fields.
-import { useEffect, useMemo, useState } from 'react';
+//
+// Shared sections (XPAI-230): the organization's shared section keys are
+// fetched too, and a step with one of them shows read-only, linking to where
+// it is edited once for every type.
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Clock, Eye, History, Info, Lock, Send } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +38,9 @@ import ReviewStep from './ReviewStep';
 import ReporterPreview from './ReporterPreview';
 import { findIssues, saveErrorFields } from './model';
 import { buildCatalog } from './catalog';
-import { reportTypesAPI } from '../../api';
+import { reportTypesAPI, sharedSectionsAPI } from '../../api';
+import { useAuthStore } from '../../store/authStore';
+import { staffPath } from '../../utils/navigation';
 import { reportTypeStatus, toReportTypePayload } from '../../utils/reportTypes';
 import VersionHistory, { VersionForm } from './VersionHistory';
 import { describeError } from '../../utils/errors';
@@ -113,6 +119,24 @@ const ReportTypeEditor = ({
       live = false;
     };
   }, [setCatalog]);
+
+  const { setSharedKeys } = draft;
+  useEffect(() => {
+    let live = true;
+    sharedSectionsAPI
+      .list({ quiet: true })
+      .then((data) => live && setSharedKeys((data?.items || []).map((item) => item.section_key)))
+      // Without it nothing shows as shared; the server still refuses a change.
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [setSharedKeys]);
+  const orgSlug = useAuthStore((state) => state.user?.organization_slug);
+  const sharedPath = useCallback(
+    (key) => staffPath(orgSlug, `report-types/shared-sections/${encodeURIComponent(key)}`),
+    [orgSlug],
+  );
 
   // `language`: the messages are worded in the interface language when found.
   const issues = useMemo(
@@ -383,7 +407,7 @@ const ReportTypeEditor = ({
 
       <div id="rtb-scroll" className={`flex min-h-0 flex-1 flex-col ${step === 'questions' ? '' : 'lg:overflow-y-auto lg:scrollbar-thin'}`}>
         {step === 'questions' && !liveLocked && (
-          <QuestionsStep draft={draft} issues={visibleIssues} />
+          <QuestionsStep draft={draft} issues={visibleIssues} sharedPath={sharedPath} />
         )}
         {step === 'questions' && liveLocked && (
           // The live form, read-only: only the admin may change it.

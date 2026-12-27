@@ -8,7 +8,13 @@
 // guarded here as well as in the UI: their field name never changes, the
 // attributes in their `locked` list can't be edited, and one that can't be
 // turned off can't be removed.
-import { useCallback, useMemo, useState } from 'react';
+//
+// Shared sections (XPAI-230) are changed once, under Shared sections, never
+// inside a type: with their keys set (setSharedKeys), any edit that would
+// change one is refused here, so a save never meets 422
+// shared_section_locked. Moving the step, or removing it from this type, is
+// still allowed.
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { GOVERNANCE_DEFAULTS, normalizeOption } from '../../utils/reportTypes';
 import {
   fieldNameFrom,
@@ -52,7 +58,18 @@ const renameReferences = (sections, from, to) => {
   }));
 };
 
-const useReportTypeDraft = (initialData) => {
+/** What a shared section's content is, for telling whether an edit changed it. */
+const sharedContent = (section) =>
+  JSON.stringify([section.title || '', section.description || '', section.conditional_logic || null, section.questions]);
+
+/** True when `next` changes a shared section that `prev` already had. */
+export const changesShared = (prev, next, keys) => {
+  if (!keys.size || prev.sections === next.sections) return false;
+  const before = new Map(prev.sections.filter((s) => keys.has(s.section_key)).map((s) => [s.section_key, sharedContent(s)]));
+  return next.sections.some((s) => before.has(s.section_key) && before.get(s.section_key) !== sharedContent(s));
+};
+
+const useReportTypeDraft = (initialData, { single = false } = {}) => {
   const [form, setForm] = useState(() => initialForm(initialData));
   // What the right-hand panel edits: { sectionId, questionId? }.
   const [selection, setSelection] = useState(() => {
@@ -69,9 +86,28 @@ const useReportTypeDraft = (initialData) => {
   }, []);
   const reserved = useMemo(() => (catalog ? [...catalog.byName.keys()] : []), [catalog]);
 
+  // Keys of the organization's shared sections; a ref too, so `update` reads
+  // the current set without being remade.
+  const [sharedKeys, setSharedKeysState] = useState(() => new Set());
+  const sharedRef = useRef(sharedKeys);
+  const setSharedKeys = useCallback((keys) => {
+    const next = new Set(keys || []);
+    sharedRef.current = next;
+    setSharedKeysState(next);
+  }, []);
+  const isShared = useCallback((section) => Boolean(section?.section_key && sharedKeys.has(section.section_key)), [sharedKeys]);
+
   const update = useCallback((fn) => {
-    setForm(fn);
-    setDirty(true);
+    let refused = false;
+    setForm((prev) => {
+      const next = typeof fn === 'function' ? fn(prev) : fn;
+      if (changesShared(prev, next, sharedRef.current)) {
+        refused = true;
+        return prev;
+      }
+      return next;
+    });
+    if (!refused) setDirty(true);
   }, []);
 
   const setField = useCallback((field, value) => update((prev) => ({ ...prev, [field]: value })), [update]);
@@ -369,6 +405,12 @@ const useReportTypeDraft = (initialData) => {
     form,
     dirty,
     catalog,
+    // One section on its own (the shared section editor): no steps to add,
+    // remove or move.
+    single,
+    sharedKeys,
+    setSharedKeys,
+    isShared,
     setCatalog,
     turnOnStandard,
     turnOffStandard,

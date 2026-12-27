@@ -290,8 +290,13 @@
     "noDate": "N/A",
     "system": "System",
     "actions": {
-      "access_blocked_excluded": "Blocked access attempt"
-    }
+      "access_blocked_excluded": "Blocked access attempt",
+      "shared_section_created": "Shared section created",
+      "shared_section_published": "Shared section published",
+      "shared_section_unshared": "Shared section stopped"
+    },
+    "sharedPublished_one": "{{count}} type updated",
+    "sharedPublished_other": "{{count}} types updated"
   },
   "jurisdiction": {
     "title": "Jurisdiction",

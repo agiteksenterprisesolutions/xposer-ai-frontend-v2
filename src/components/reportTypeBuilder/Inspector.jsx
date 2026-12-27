@@ -9,7 +9,11 @@
 // wording and type, and for the core question its answers too — read-only,
 // so nobody types an edit the server would undo on save. Its field name is
 // its identity and never changes.
+//
+// A shared section (XPAI-230) shows read-only here, with a link to where it
+// is edited once for every type that uses it.
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Lock, Plus, Trash2, X, GripVertical, Layers } from 'lucide-react';
 import QuestionValidationEditor, { validationFieldsFor } from '../forms/QuestionValidationEditor';
@@ -320,8 +324,9 @@ const QuestionInspector = ({ draft, section, question, issueAbout, onRemove }) =
               className={inputClass}
             >
               {form.sections.map((s, i) => (
-                <option key={s.id} value={s.id}>
+                <option key={s.id} value={s.id} disabled={s.id !== section.id && draft.isShared?.(s)}>
                   {i + 1}. {s.title || t('preview.untitledStep')}
+                  {s.id !== section.id && draft.isShared?.(s) ? ` (${t('shared.badge')})` : ''}
                 </option>
               ))}
             </select>
@@ -456,7 +461,7 @@ const SectionInspector = ({ draft, section, sectionIndex, issueAbout }) => {
             {t('inspector.questionCount', { count: section.questions.length })}
           </p>
         </div>
-        {!holdsCore && (
+        {!holdsCore && !draft.single && (
           <button
             type="button"
             onClick={() => {
@@ -511,9 +516,41 @@ const SectionInspector = ({ draft, section, sectionIndex, issueAbout }) => {
   );
 };
 
-const Inspector = ({ draft, issueAbout, onRemove }) => {
+/** A shared section, read-only: it is edited under Shared sections. */
+const SharedInspector = ({ section, question, sharedPath }) => {
+  const { t } = useTranslation('builder');
+  return (
+    <div className="flex flex-col gap-4 px-5 py-5">
+      <div className="flex items-center gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-fg">
+          <Lock className="h-4.5 w-4.5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm font-semibold text-ink">{t('shared.inspectorTitle')}</h2>
+          <p className="truncate text-xs text-ink-muted" dir="auto">
+            {question ? question.label || t('preview.untitledQuestion') : section.title || t('preview.untitledStep')}
+          </p>
+        </div>
+      </div>
+      <p className="text-sm leading-relaxed text-ink-secondary">{t('shared.inspectorBody')}</p>
+      {sharedPath && (
+        <Link to={sharedPath(section.section_key)} className="text-sm font-medium text-link hover:underline">
+          {t('shared.editUnder')}
+        </Link>
+      )}
+      <p className="text-xs text-ink-muted">
+        {t('shared.key')}: <code className="font-mono">{section.section_key}</code>
+      </p>
+    </div>
+  );
+};
+
+const Inspector = ({ draft, issueAbout, onRemove, sharedPath }) => {
   const { t } = useTranslation('builder');
   const { selected } = draft;
+  if (selected && draft.isShared?.(selected.section)) {
+    return <SharedInspector section={selected.section} question={selected.question} sharedPath={sharedPath} />;
+  }
   if (!selected) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 px-8 text-center">
