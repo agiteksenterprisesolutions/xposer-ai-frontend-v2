@@ -11,7 +11,8 @@
 const AUTH_DEBUG = import.meta.env.DEV || import.meta.env.VITE_AUTH_DEBUG === 'true';
 
 export function authLog(message, ...details) {
-  if (AUTH_DEBUG) console.log(`[auth] ${message}`, ...details);
+  // console.info, not console.log: production builds strip console.log (XPAI-204).
+  if (AUTH_DEBUG) console.info(`[auth] ${message}`, ...details);
 }
 
 export function authError(message, ...details) {

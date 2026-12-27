@@ -486,7 +486,6 @@ const PricingTable = () => {
 
   const handleSelectPlan = (tier) => {
     navigate(orgSlug ? `/${orgSlug}/checkout?plan=${tier}` : `/checkout?plan=${tier}`)
-    console.log(`Selected ${tier}`);
   };
 
   return (

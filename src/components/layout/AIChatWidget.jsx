@@ -676,7 +676,6 @@ function AIChatWidget() {
         setIsAuthCredentailsGenerated(true);
         setIsLoading(false);
       }
-      console.log(initResponse);
     } catch (error) {
       setIsLoading(false);
       setIsAuthCredentailsGenerated(false);
@@ -684,7 +683,7 @@ function AIChatWidget() {
         showBeforeYouReport("auth", ackOutdatedMessage(error) || t("submit:beforeYouReport.outdated"));
         return;
       }
-      console.log(error);
+      console.error("AIChatWidget - couldn't start the chat:", error);
     } finally {
       setIsLoading(false);
     }
@@ -1035,7 +1034,6 @@ function AIChatWidget() {
         return;
       }
 
-      console.log("AIChatWidget - report event", event?.type, event);
 
       // The agent's own report of whether it is speaking. It fires once when
       // the room goes live, so the button starts correct, and after every

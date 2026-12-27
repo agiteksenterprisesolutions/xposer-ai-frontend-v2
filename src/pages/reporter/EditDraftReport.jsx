@@ -45,7 +45,6 @@ const EditDraftReport = () => {
       setLoading(true);
       try {
         const data = await reportsAPI.getReport(id);
-        console.log(data)
         if (!isDraftReport(data)) {
           toast.error(t('reporterDraft.alreadySubmitted'));
           navigate(`/${orgSlug}/reporter/reports/${id}`, { replace: true });

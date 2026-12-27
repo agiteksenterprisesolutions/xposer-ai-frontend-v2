@@ -3,12 +3,16 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base: '/',   // THIS IS CRITICAL
   plugins: [react(), tailwindcss()],
+  // Production builds drop console.log and console.debug, so no case content
+  // can reach the browser console through them (XPAI-204). console.error and
+  // console.warn stay; src/lib/safeConsole.js redacts request errors there.
+  esbuild: command === 'build' ? { pure: ['console.log', 'console.debug'] } : undefined,
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
   },
-})
+}))

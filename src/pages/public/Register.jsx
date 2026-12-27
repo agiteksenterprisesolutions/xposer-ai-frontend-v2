@@ -138,13 +138,8 @@ const Register = () => {
         })
       );
 
-      console.log('Original user data:', userData);
-      console.log('Cleaned data for backend:', cleanedData);
-
       // Call the store register method with CLEANED data
       const result = await register(cleanedData);
-
-      console.log('Registration result:', result);
 
       if (result.success) {
         if (result.autoLoggedIn) {
