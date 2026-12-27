@@ -9,7 +9,7 @@
 // Clicks to a form: close the popup → category → type is three; a category
 // with one type, "Other / not sure" with one type, and a search result each
 // save a click.
-import { useMemo, useRef, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronRight, ExternalLink, HelpCircle, Search, ShieldCheck, X } from 'lucide-react';
 import Card from '../ui/Card';
@@ -18,9 +18,34 @@ import Skeleton from '../ui/Skeleton';
 import Button from '../ui/Button';
 import Modal from '../ui/Modal';
 import { localized } from '../../api/jurisdiction';
-import { contentLang, isolate } from '../../utils/contentLang';
+import { contentLang } from '../../utils/contentLang';
 
 // Pack text is `{ en, ar }`; show the interface language when the pack has it.
+
+// The types under a category card: "A، B و3 أنواع أخرى". Each name is its own
+// <bdi lang>, so a screen reader reads an English name in English inside an
+// Arabic sentence (XPAI-229, WCAG 3.1.2). The sentence around them is
+// translated; the names are slotted into its {{names}} placeholder.
+const NAMES_SLOT = '\u2063';
+const TypeNames = ({ types, t }) => {
+  const shown = types.length > 2 ? types.slice(0, 2) : types;
+  const names = shown.map((type, index) => (
+    <Fragment key={type.id || type.code || type.name}>
+      {index > 0 && t('picker.listSeparator')}
+      <bdi lang={contentLang(type.name)}>{type.name}</bdi>
+    </Fragment>
+  ));
+  if (types.length <= 2) return names;
+  const [before, after = ''] = t('picker.andMore', { names: NAMES_SLOT, count: types.length - 2 }).split(NAMES_SLOT);
+  return (
+    <>
+      {before}
+      {names}
+      {after}
+    </>
+  );
+};
+
 const pick = (text, lang) => (text && typeof text === 'object' && text[lang]) || localized(text);
 
 const GENERAL = 'General';
@@ -291,9 +316,7 @@ const PickerBody = ({ types, loading = false, error = null, onSelect, disabled =
               <span className="mt-1 block text-sm text-ink-muted line-clamp-2">
                 {c.types.length === 1
                   ? <bdi lang={contentLang(c.types[0].description || c.types[0].name)}>{c.types[0].description || c.types[0].name}</bdi>
-                  : c.types.length > 2
-                    ? t('picker.andMore', { names: c.types.slice(0, 2).map((type) => isolate(type.name)).join(t('picker.listSeparator')), count: c.types.length - 2 })
-                    : c.types.map((type) => isolate(type.name)).join(t('picker.listSeparator'))}
+                  : <TypeNames types={c.types} t={t} />}
               </span>
             </RowButton>
           ))}
