@@ -114,7 +114,7 @@ const RuleEditor = ({ isOpen, rule, onClose, onSaved, types = [], entities = [],
   const categories = useMemo(() => [...new Set(types.map((ty) => ty.category).filter(Boolean))].sort().map((c) => ({ value: c, label: c })), [types]);
   const prefixes = useMemo(() => prefixSuggestions(types).map((p) => ({ value: p, label: `${p}*` })), [types]);
   const entityOptions = entities.map((e) => ({ value: e.code, label: localized(e.name) || e.code, hint: e.code }));
-  const flagOptions = triggers.map((tr) => ({ value: tr.code, label: tr.label ? `${tr.code} · ${localized(tr.label)}` : tr.code, hint: tr.regulator }));
+  const flagOptions = triggers.map((tr) => ({ value: tr.code, label: tr.label ? `${tr.code} · ${localized(tr.label)}` : tr.code, hint: localized(tr.regulator) }));
 
   const save = async () => {
     const next = {};

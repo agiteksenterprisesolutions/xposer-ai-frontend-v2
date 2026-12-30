@@ -124,7 +124,8 @@ const RegulatoryDecisionsCard = ({ report, canManage, onChanged }) => {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-ink" dir="auto">{triggerLabel(d, lang)}</p>
-                    {d.regulator_name && <p className="text-xs text-ink-muted" dir="auto">{d.regulator_name}</p>}
+                    {/* Pack text: `{en, ar}` from a bilingual pack (XPAI-158). */}
+                    {d.regulator_name && <p className="text-xs text-ink-muted" dir="auto">{pickLang(d.regulator_name, lang)}</p>}
                   </div>
                   <div className="flex shrink-0 flex-wrap justify-end gap-1">
                     {d.overdue && d.status === 'pending' && (

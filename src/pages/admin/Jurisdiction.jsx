@@ -79,7 +79,7 @@ const Named = ({ items, nameKey = 'name' }) =>
         <li key={item.code}>
           <span className="font-medium" dir="auto">{localized(item[nameKey]) || item.code}</span>
           {localized(item[nameKey]) && <span className="ms-1 font-mono text-xs text-ink-muted">{item.code}</span>}
-          {item.regulator && <span className="text-xs text-ink-muted"> · {item.regulator}</span>}
+          {item.regulator && <span className="text-xs text-ink-muted" dir="auto"> · {localized(item.regulator)}</span>}
           {localized(item.description) && <span className="block text-xs text-ink-muted" dir="auto">{localized(item.description)}</span>}
           {item.url && (
             <a href={item.url} target="_blank" rel="noreferrer" dir="ltr" className="block text-xs text-link hover:underline">

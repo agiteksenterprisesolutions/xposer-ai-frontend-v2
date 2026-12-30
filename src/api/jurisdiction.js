@@ -4,6 +4,7 @@
 // for tenants. Packs are created and activated by the super admin; here a
 // tenant only reads them. Every text field in a pack is { en, ar }.
 import api from './axios';
+import i18n from '../i18n';
 
 // Packs change rarely; each response is fetched once per session.
 const cache = new Map();
@@ -45,9 +46,9 @@ export const jurisdictionAPI = {
     ),
 };
 
-/** A `{ en, ar }` text in the UI's language (English here), falling back to the other. */
-export const localized = (text) => {
+/** A `{ en, ar }` text in the UI's language, falling back to English, then Arabic. */
+export const localized = (text, lang = i18n.resolvedLanguage) => {
   if (text === null || text === undefined) return '';
   if (typeof text === 'string') return text;
-  return text.en || text.ar || '';
+  return (lang && text[lang]) || text.en || text.ar || '';
 };

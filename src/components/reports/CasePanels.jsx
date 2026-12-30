@@ -16,6 +16,7 @@ import { useState } from 'react';
 import { ArrowLeft, Archive, CalendarClock, CheckCircle2, FlaskConical, Gavel, Info, Landmark, Mic, Send } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
+import { pickLang } from '../../utils/interviews';
 import i18n from '../../i18n';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
@@ -29,7 +30,7 @@ import { SLA_CLOCKS, SlaBadge, TierBadge, formatWhen, slaClock } from './CaseGov
 // ─── Notices above the case ──────────────────────────────────────────────
 
 export const CaseNotices = ({ report }) => {
-  const { t } = useTranslation('cases');
+  const { t, i18n } = useTranslation('cases');
   const warnings = Array.isArray(report?.eligibility_warnings) ? report.eligibility_warnings.filter(Boolean) : [];
   if (!report?.regulatory_trigger && !warnings.length) return null;
   return (
@@ -39,7 +40,7 @@ export const CaseNotices = ({ report }) => {
           <Landmark className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>
             <span className="font-semibold">{t('notices.regulator')} </span>
-            <span dir="auto">{report.regulatory_trigger}</span>
+            <span dir="auto">{pickLang(report.regulatory_trigger, i18n.resolvedLanguage)}</span>
             <span className="mt-0.5 block text-xs">{t('notices.regulatorNote')}</span>
           </p>
         </div>

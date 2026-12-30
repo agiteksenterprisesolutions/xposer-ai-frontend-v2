@@ -17,7 +17,8 @@ export const flagLabel = (flag, lang) => {
 const FlagBadge = ({ flag, size = 'small' }) => {
   const { i18n } = useTranslation();
   const text = flagLabel(flag, i18n.resolvedLanguage);
-  const title = [flag.code !== text ? flag.code : null, flag.regulator].filter(Boolean).join(' · ') || undefined;
+  const regulator = flag.regulator && typeof flag.regulator === 'object' ? flagLabel({ label: flag.regulator }, i18n.resolvedLanguage) : flag.regulator;
+  const title = [flag.code !== text ? flag.code : null, regulator].filter(Boolean).join(' · ') || undefined;
   return (
     <span
       title={title}
