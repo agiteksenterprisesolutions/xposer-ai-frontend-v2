@@ -44,6 +44,7 @@ import {
 } from 'lucide-react';
 import { reportsAPI } from '../../api/reports';
 import { useReportAckStore } from '../../store/reportAckStore';
+import { currentPortalPath } from '../../store/portalStore';
 import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
 import { contentLang, isolate } from '../../utils/contentLang';
@@ -70,7 +71,9 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
     setStatus('loading');
     setTicked(false);
     try {
-      setSent(await reportsAPI.getBeforeYouReport(slug));
+      // The address this tab came in through, as on /reports/init, so an
+      // entity's portal shows its own pack's AI notice (XPAI-85).
+      setSent(await reportsAPI.getBeforeYouReport(slug, currentPortalPath(slug)));
       setStatus('ready');
     } catch {
       setStatus('error');
@@ -218,9 +221,23 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
   );
 };
 
+/**
+ * The pack's own AI notice (XPAI-85), `{ en, ar }` or null: in the reporter's
+ * language when the pack has it, else in English, marked as such.
+ */
+const packNoticeText = (notice, lang) => {
+  if (!notice) return null;
+  if (typeof notice === 'string') return { text: notice, lang: contentLang(notice) };
+  if (notice[lang]) return { text: notice[lang], lang };
+  if (notice.en) return { text: notice.en, lang: 'en' };
+  if (notice.ar) return { text: notice.ar, lang: 'ar' };
+  return null;
+};
+
 /** The AI notice, from the page's facts; a null fact is left out. */
 const AiNotice = ({ ai, compact }) => {
-  const { t } = useTranslation('submit');
+  const { t, i18n } = useTranslation('submit');
+  const packNotice = packNoticeText(ai.pack_notice, i18n.resolvedLanguage || i18n.language);
   const features = Array.isArray(ai.features) ? ai.features : [];
   const lines = [
     ...features.map((f) => t(`beforeYouReport.ai.feature.${f}`, { defaultValue: '' })).filter(Boolean),
@@ -231,7 +248,7 @@ const AiNotice = ({ ai, compact }) => {
     ai.trains_on_your_data === true ? t('beforeYouReport.ai.training') : null,
     ai.plain_form_available ? t('beforeYouReport.ai.plainForm') : null,
   ].filter(Boolean);
-  if (!lines.length) return null;
+  if (!lines.length && !packNotice) return null;
   return (
     <section
       aria-labelledby="byr-ai-title"
@@ -242,11 +259,22 @@ const AiNotice = ({ ai, compact }) => {
       </span>
       <div className="min-w-0 flex-1">
         <h3 id="byr-ai-title" className="font-semibold text-ink">{t('beforeYouReport.ai.title')}</h3>
-        <ul className="mt-2 flex list-disc flex-col gap-1.5 ps-5 text-sm text-ink-secondary leading-relaxed marker:text-ink-subtle">
-          {lines.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
+        {lines.length > 0 && (
+          <ul className="mt-2 flex list-disc flex-col gap-1.5 ps-5 text-sm text-ink-secondary leading-relaxed marker:text-ink-subtle">
+            {lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        )}
+        {packNotice && (
+          <p
+            lang={packNotice.lang}
+            dir="auto"
+            className="mt-2 whitespace-pre-line text-sm text-ink-secondary leading-relaxed"
+          >
+            {packNotice.text}
+          </p>
+        )}
       </div>
     </section>
   );

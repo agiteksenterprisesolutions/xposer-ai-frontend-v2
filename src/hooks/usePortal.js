@@ -29,12 +29,17 @@ export function usePortal(tenant, entity = null) {
     if (!tenant) return undefined;
     let cancelled = false;
     setState({ status: 'loading', portal: null });
+    // A tenant's test link: /<slug>?test=<token> (XPAI-213).
+    const testToken = new URLSearchParams(window.location.search).get('test');
+    // Record the address from the URL at once: a reporter who clicks on before
+    // the page data arrives leaves this page, and the answer below is then
+    // dropped. Without this their report and its "Before you report" page
+    // would be the tenant's, not the entity's (XPAI-85, XPAI-226).
+    enter(tenant, entity || null, testToken);
     portalAPI
       .getPublicPortal(tenant, entity)
       .then((portal) => {
         if (cancelled) return;
-        // A tenant's test link: /<slug>?test=<token> (XPAI-213).
-        const testToken = new URLSearchParams(window.location.search).get('test');
         enter(portal.organization?.slug || tenant, portal.entity?.slug || null, testToken, portal.ai);
         const lang = portal.default_language;
         if (lang && !visitorChoseLanguage() && LANGUAGES.some((l) => l.code === lang) && i18n.resolvedLanguage !== lang) {

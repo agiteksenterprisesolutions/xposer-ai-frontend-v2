@@ -308,11 +308,13 @@ export const reportsAPI = {
   /**
    * The "Before you report" page (XPAI-114), public. Render whatever sections
    * come back, in order; `content_hash` is what the reporter acknowledges.
+   * `portalPath` ("acme/insurance") is the same address sent on /reports/init:
+   * it picks that entity's jurisdiction pack for `ai.pack_notice` (XPAI-85).
    */
-  getBeforeYouReport: async (organizationSlug) => {
+  getBeforeYouReport: async (organizationSlug, portalPath = null) => {
     const response = await api.get(
       `/organizations/by-slug/${encodeURIComponent(organizationSlug)}/before-you-report`,
-      { skipErrorToast: true },
+      { skipErrorToast: true, params: portalPath ? { portal_path: portalPath } : undefined },
     );
     return response.data;
   },
