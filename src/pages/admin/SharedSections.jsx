@@ -31,13 +31,16 @@ import { personName } from '../../utils/sharedSections';
 const selectClass =
   'block h-10 w-full rounded-lg border border-line bg-subtle px-3 text-base text-ink outline-none hover:border-line-strong focus:border-line-accent focus:ring-2 focus:ring-accent-ring sm:text-sm';
 
-/** Every section key the organization's types use, with the types using it. */
+/** Every section key the organization's draft and active types use, with the types using it. */
 const collectSections = async () => {
   const byKey = new Map();
   for (let page = 1, pages = 1; page <= pages && page <= 20; page += 1) {
     const data = await reportTypesAPI.listReportTypes({ page, pageSize: 100, includeSections: true });
     pages = data?.total_pages || 1;
     for (const type of data?.items || []) {
+      // Sharing reads only draft and active types, so a section left only in
+      // retired types can't be shared (the API answers 404). Leave them out (XPAI-230).
+      if (reportTypeStatus(type) === 'inactive') continue;
       for (const section of type.sections || []) {
         const key = section.section_key;
         if (!key) continue;
