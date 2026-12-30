@@ -15,6 +15,7 @@ import Skeleton from '../ui/Skeleton';
 import Badge, { StatusBadge } from '../ui/Badge';
 import Button from '../ui/Button';
 import { formatDate, truncateText } from '../../utils/formatters';
+import { reportDate } from '../../utils/reports';
 import { useTranslation } from 'react-i18next';
 
 const ReportCard = ({
@@ -31,7 +32,6 @@ const ReportCard = ({
     description,
     status,
     status_label,
-    created_at,
     messages_count = 0,
   } = report;
 
@@ -89,7 +89,7 @@ const ReportCard = ({
           <div className="flex flex-wrap items-center gap-4 text-sm text-ink-muted">
             <div className="flex items-center">
               <Calendar className="w-4 h-4 me-1" />
-              {formatDate(created_at)}
+              {formatDate(reportDate(report))}
             </div>
             
             <div className="flex items-center">
@@ -137,7 +137,7 @@ export const ReportGridCardSkeleton = () => (
 
 // Grid view variant
 export const ReportGridCard = ({ report, onClick }) => {
-  const { report_number, title, status, status_label, created_at } = report;
+  const { report_number, title, status, status_label } = report;
 
   return (
     <Card 
@@ -162,7 +162,7 @@ export const ReportGridCard = ({ report, onClick }) => {
         <div className="mt-auto pt-4 border-t border-line-subtle">
           <div className="flex items-center text-xs text-ink-muted">
             <Clock className="w-3 h-3 me-1" />
-            {formatDate(created_at, 'MMM dd')}
+            {formatDate(reportDate(report), 'MMM dd')}
           </div>
         </div>
       </div>

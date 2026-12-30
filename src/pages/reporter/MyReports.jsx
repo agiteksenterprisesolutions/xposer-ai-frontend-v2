@@ -21,6 +21,7 @@ import {
     byRank,
     STATUS_RANK,
 } from '../../hooks/useTableSort';
+import { parseServerDate } from '../../utils/formatters';
 import { StatusBadge } from '../../components/ui/Badge';
 import { REPORTER_STATUSES, reporterStatusLabel } from '../../utils/reporterStatus';
 import Skeleton from '../../components/ui/Skeleton';
@@ -28,7 +29,7 @@ import { ReportGridCardSkeleton } from '../../components/reports/ReportCard';
 import DashboardTour from '../../components/tour/DashboardTour';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import useSEO from '../../hooks/useSEO';
-import { getReportTitle, isDraftReport } from '../../utils/reports';
+import { getReportTitle, isDraftReport, reportDate } from '../../utils/reports';
 import { useTranslation } from 'react-i18next';
 import { isRtl } from '../../utils/locale';
 
@@ -42,7 +43,7 @@ const MY_REPORTS_TOUR_KEY = 'xposer_my_reports_tour_seen';
 // table doesn't show a column for but are still useful to order by. Labels
 // are read when the page renders, so they follow the interface language.
 const sortColumns = (t) => ({
-    created_at: { label: t('myReports.sortNewest'), defaultOrder: 'desc', value: byDate('created_at') },
+    created_at: { label: t('myReports.sortNewest'), defaultOrder: 'desc', value: (report) => parseServerDate(reportDate(report))?.getTime() ?? null },
     updated_at: { label: t('myReports.sortLastUpdated'), defaultOrder: 'desc', value: byDate('updated_at') },
     report_number: { label: t('myReports.colReportId'), defaultOrder: 'desc', value: byText('report_number') },
     status: { label: t('myReports.colProcessingStatus'), defaultOrder: 'asc', value: byRank('status', STATUS_RANK) },

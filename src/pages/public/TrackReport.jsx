@@ -38,7 +38,7 @@ import { useAuthStore } from "../../store/authStore";
 import { Trans, useTranslation } from "react-i18next";
 import { SUPPORT_EMAIL } from "../../utils/constants";
 import useSEO from '../../hooks/useSEO';
-import { isDraftReport, getReportDescription, getReportTitle } from "../../utils/reports";
+import { isDraftReport, getReportDescription, getReportTitle, reportDate } from "../../utils/reports";
 import { isIdentifiedUser, isStaffUser } from "../../utils/roles";
 import { copyToClipboard } from "../../utils/clipboard";
 import VoiceAnswers from "../../components/reports/VoiceAnswers";
@@ -533,7 +533,6 @@ const TrackReport = () => {
       report_number,
       status,
       status_label,
-      created_at,
       updated_at,
       form_data = {},
     } = report;
@@ -556,7 +555,7 @@ const TrackReport = () => {
               </div>
               <div className="flex items-center text-sm text-ink-muted">
                 <Clock className="w-4 h-4 me-1.5" />
-                {t("details.createdUpdated", { created: formatDate(created_at), updated: formatDate(updated_at) })}
+                {t("details.createdUpdated", { created: formatDate(reportDate(report)), updated: formatDate(updated_at) })}
               </div>
             </div>
             <div className="flex gap-3">
@@ -712,7 +711,7 @@ const TrackReport = () => {
                     <div className="flex justify-between">
                       <span className="text-ink-muted">{t("details.created")}</span>
                       <span className="font-medium text-ink">
-                        {formatDate(created_at)}
+                        {formatDate(reportDate(report))}
                       </span>
                     </div>
                     <div className="flex justify-between">

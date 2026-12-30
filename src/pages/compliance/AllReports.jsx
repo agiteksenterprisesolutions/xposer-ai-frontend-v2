@@ -28,6 +28,7 @@ import { intlLocale, isRtl } from '../../utils/locale';
 import { useAuthStore } from '../../store/authStore';
 import DashboardTour from '../../components/tour/DashboardTour';
 import { parseServerDate } from '../../utils/formatters';
+import { reportDate } from '../../utils/reports';
 import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import useSEO from '../../hooks/useSEO';
 import { casePath, staffPath } from '../../utils/navigation';
@@ -46,7 +47,6 @@ import FlagBadge, { flagLabel } from '../../components/reports/FlagBadge';
 import FlagFilter from '../../components/reports/FlagFilter';
 import {
   useTableSort,
-  byDate,
   byText,
   byRank,
   PRIORITY_RANK,
@@ -114,7 +114,7 @@ const ReportSummary = ({ report, typeName }) => {
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="min-w-0 truncate text-ink-secondary" dir="auto">{typeName ?? <Skeleton.Text className="w-32" />}</span>
         <span className="shrink-0 text-xs text-ink-muted">
-          {parseServerDate(report.created_at)?.toLocaleDateString(intlLocale()) || ''}
+          {parseServerDate(reportDate(report))?.toLocaleDateString(intlLocale()) || ''}
         </span>
       </div>
       {(urgentPriority || urgentClocks.length > 0 || report.flags?.length > 0) && (
@@ -133,7 +133,7 @@ const ReportSummary = ({ report, typeName }) => {
 // Column order here is the column order in the table.
 const buildSortColumns = (typeNameFor, nameFor, t) => ({
   report_number: { label: t('list.col.reportId'), defaultOrder: 'desc', value: byText('report_number') },
-  created_at: { label: t('list.col.submittedOn'), defaultOrder: 'desc', value: byDate('created_at') },
+  created_at: { label: t('list.col.submittedOn'), defaultOrder: 'desc', value: (report) => parseServerDate(reportDate(report))?.getTime() ?? null },
   report_type_name: {
     label: t('list.col.category'),
     defaultOrder: 'asc',
@@ -823,7 +823,7 @@ const AllReports = () => {
                   <Table.Cell className="text-ink-muted">
                     <div className="flex items-center">
                       <Calendar className="h-3 w-3 me-1.5" aria-hidden="true" />
-                      {parseServerDate(report.created_at)?.toLocaleDateString(intlLocale()) || t('detail.notAvailable')}
+                      {parseServerDate(reportDate(report))?.toLocaleDateString(intlLocale()) || t('detail.notAvailable')}
                     </div>
                   </Table.Cell>
                   <Table.Cell>

@@ -25,6 +25,7 @@ import { StatusBadge } from '../ui/Badge';
 import { reportsAPI } from '../../api';
 import { describeError, errorSummary } from '../../utils/errors';
 import { parseServerDate } from '../../utils/formatters';
+import { reportDate } from '../../utils/reports';
 import { SLA_CLOCKS, SlaBadge, TierBadge, formatWhen, slaClock } from './CaseGovernance';
 
 // ─── Notices above the case ──────────────────────────────────────────────
@@ -561,7 +562,7 @@ export const DisposedCase = ({ report, typeName, onBack }) => {
   const years = report.disposal?.retention_years ?? report.retention_years;
   const rows = [
     [t('disposed.reportType'), typeName],
-    [t('disposed.submitted'), formatDay(report.created_at)],
+    [t('disposed.submitted'), formatDay(reportDate(report))],
     [t('disposed.closed'), formatDay(report.disposal?.closed_at || report.closed_at)],
     [t('disposed.disposed'), formatDay(report.redacted_at)],
   ].filter(([, value]) => value);

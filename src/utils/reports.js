@@ -8,6 +8,14 @@
 export const isDraftReport = (report) =>
   report?.status === 'draft' || report?.submission_status === 'draft';
 
+/**
+ * When the report was received: `submitted_at`. For a report logged by staff
+ * (post, in person, phone) that is the received date the officer entered, and
+ * `created_at` is only when it was typed in (XPAI-119). Older records without
+ * `submitted_at` fall back to `created_at`.
+ */
+export const reportDate = (report) => report?.submitted_at || report?.created_at || null;
+
 /** Trimmed string, or '' — title and description are both optional. */
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 

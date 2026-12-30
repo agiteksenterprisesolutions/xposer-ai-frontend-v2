@@ -50,7 +50,7 @@ import RegulatoryDecisionsCard from '../../components/reports/RegulatoryDecision
 import CheckinsCard from '../../components/reports/CheckinsCard';
 import OutcomeCard from '../../components/reports/OutcomeCard';
 import { useAuthStore } from '../../store/authStore';
-import { getReportDescription, getReportTitle } from '../../utils/reports';
+import { getReportDescription, getReportTitle, reportDate } from '../../utils/reports';
 import { toast } from 'react-toastify';
 import { formatRelativeTime, formatDateTime } from "../../utils/formatters";
 import useSEO from "../../hooks/useSEO";
@@ -613,7 +613,7 @@ const CaseDetail = () => {
             <Card.Header>
               <Card.Title>{t("detail.originalSubmission")}</Card.Title>
               <Card.Description>
-                {t("detail.submittedOn", { date: parseServerDate(report.created_at)?.toLocaleString(intlLocale()) || t("detail.notAvailable") })}
+                {t("detail.submittedOn", { date: parseServerDate(reportDate(report))?.toLocaleString(intlLocale()) || t("detail.notAvailable") })}
               </Card.Description>
             </Card.Header>
             <Card.Content className="space-y-4">

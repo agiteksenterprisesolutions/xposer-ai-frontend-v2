@@ -28,7 +28,7 @@ import Alert from "../../components/ui/Alert";
 import { Textarea } from "../../components/ui/Input";
 import { formatDateTime, formatRelativeTime, formatFileSize } from "../../utils/formatters";
 import useSEO from '../../hooks/useSEO';
-import { isDraftReport, getReportDescription, getReportTitle } from '../../utils/reports';
+import { isDraftReport, getReportDescription, getReportTitle, reportDate } from '../../utils/reports';
 import VoiceAnswers from '../../components/reports/VoiceAnswers';
 import { toast } from "react-toastify";
 import { formatAnswer, orderedAnswers } from '../../utils/reportAnswers';
@@ -329,7 +329,7 @@ const ReportDetail = () => {
             <div className="flex items-center gap-4 text-sm text-ink-muted">
               <span className="flex items-center">
                 <Calendar className="w-4 h-4 me-1.5" />
-                {t('detail.submittedAt', { date: formatDateTime(report.created_at) })}
+                {t('detail.submittedAt', { date: formatDateTime(reportDate(report)) })}
               </span>
               <span className="flex items-center">
                 <Clock className="w-4 h-4 me-1.5" />
@@ -591,7 +591,7 @@ const ReportDetail = () => {
                     {t('detail.reportSubmitted')}
                   </p>
                   <p className="text-xs text-ink-muted">
-                    {formatDateTime(report.created_at)}
+                    {formatDateTime(reportDate(report))}
                   </p>
                 </div>
               </div>

@@ -21,7 +21,7 @@ import { useIsDesktop } from '../../components/tour/useIsDesktop';
 import { parseServerDate } from '../../utils/formatters';
 import { tone } from '../../utils/tone';
 import useSEO from '../../hooks/useSEO';
-import { normalizeReportsResponse } from '../../utils/reports';
+import { normalizeReportsResponse, reportDate } from '../../utils/reports';
 import { useTranslation } from 'react-i18next';
 import { intlLocale, isRtl } from '../../utils/locale';
 import WaitingForPersonCard from '../../components/agents/WaitingForPersonCard';
@@ -250,7 +250,7 @@ const ReviewerDashboard = () => {
                   <Table.Cell>
                     <div className="flex flex-col">
                       <span className="font-medium text-ink">#{report.report_number}</span>
-                      <span className="text-xs text-ink-muted">{parseServerDate(report.created_at)?.toLocaleDateString(intlLocale()) || t('shared.notAvailable')}</span>
+                      <span className="text-xs text-ink-muted">{parseServerDate(reportDate(report))?.toLocaleDateString(intlLocale()) || t('shared.notAvailable')}</span>
                     </div>
                   </Table.Cell>
                   <Table.Cell>

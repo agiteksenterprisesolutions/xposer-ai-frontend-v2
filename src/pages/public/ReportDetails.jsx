@@ -30,7 +30,7 @@ import { toast } from 'react-toastify';
 import { formatFileSize, formatRelativeTime, parseServerDate } from '../../utils/formatters';
 import DashboardTour from '../../components/tour/DashboardTour';
 import useSEO from '../../hooks/useSEO';
-import { isDraftReport, getReportDescription, getReportTitle } from '../../utils/reports';
+import { isDraftReport, getReportDescription, getReportTitle, reportDate } from '../../utils/reports';
 import { copyToClipboard } from '../../utils/clipboard';
 import VoiceAnswers from '../../components/reports/VoiceAnswers';
 import { formatAnswer, orderedAnswers } from '../../utils/reportAnswers';
@@ -553,7 +553,7 @@ const ReportDetails = () => {
                   </div>
                   <div className="ms-3">
                     <p className="text-sm font-medium text-ink">{t('reportPage.submitted')}</p>
-                    <p className="text-sm text-ink-subtle">{formatDate(report.created_at)}</p>
+                    <p className="text-sm text-ink-subtle">{formatDate(reportDate(report))}</p>
                   </div>
                 </div>
 
