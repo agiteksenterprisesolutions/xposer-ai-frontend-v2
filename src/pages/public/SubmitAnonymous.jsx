@@ -24,6 +24,7 @@ import ReportTypePicker, { DeflectionModal } from '../../components/forms/Report
 import { useDeflectionExits } from '../../hooks/useDeflectionExits';
 import { reportsAPI, isAckOutdated, ackOutdatedMessage } from '../../api/reports';
 import BeforeYouReport from '../../components/reports/BeforeYouReport';
+import CredentialValue from '../../components/reports/CredentialValue';
 import { focusMainHeadingSoon } from '../../utils/focus';
 import { currentAckHash, currentAiOptOut } from '../../store/reportAckStore';
 import { toast } from 'react-toastify';
@@ -397,6 +398,8 @@ const SubmitAnonymous = () => {
  autoComplete="new-password"
                     label={t('anonymous.init.passwordLabel')}
                     type={showPassword ? 'text' : 'password'}
+                    // Typed as stored, left to right, also when shown (XPAI-229).
+                    dir="ltr"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -485,7 +488,7 @@ const SubmitAnonymous = () => {
                       {t('anonymous.select.reportNumber')}
                     </span>
                     <div className="text-base sm:text-lg font-bold text-accent-fg font-mono break-all mt-0.5">
-                      {credentials.reportNumber}
+                      <CredentialValue value={credentials.reportNumber} />
                     </div>
                   </div>
                   {hasReportPassword && (
@@ -494,7 +497,7 @@ const SubmitAnonymous = () => {
                         {t('anonymous.select.password')}
                       </span>
                       <div className="text-base sm:text-lg font-bold text-ink font-mono break-all mt-0.5">
-                        {credentials.password}
+                        <CredentialValue value={credentials.password} />
                       </div>
                     </div>
                   )}

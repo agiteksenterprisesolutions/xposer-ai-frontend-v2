@@ -323,6 +323,8 @@ const TrackReport = () => {
                 <Input
  autoComplete="username"
                   label={t("form.reportNumber")}
+                  // Credentials read left to right, as stored (XPAI-229).
+                  dir="ltr"
                   value={reportNumber}
                   onChange={(e) => setReportNumber(e.target.value)}
                   maxLength={8}
@@ -355,6 +357,7 @@ const TrackReport = () => {
  autoComplete="current-password"
                     label={t("form.reportPassword")}
                     type={showPassword ? "text" : "password"}
+                    dir="ltr"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     startAdornment={<Lock className="w-4 h-4" />}

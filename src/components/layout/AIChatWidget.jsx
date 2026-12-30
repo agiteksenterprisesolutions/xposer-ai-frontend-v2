@@ -1,3 +1,4 @@
+import CredentialValue from '../reports/CredentialValue';
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   MessageCircle,
@@ -1784,6 +1785,8 @@ function AIChatWidget() {
               >
                 <input
                   type={showPassword ? "text" : "password"}
+                  // Typed as stored, left to right, also when shown (XPAI-229).
+                  dir="ltr"
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
@@ -1866,7 +1869,7 @@ function AIChatWidget() {
             {t("credentials.reportNumber")}
           </div>
           <div className="text-ink text-base sm:text-lg tracking-wider break-all">
-            {credentials?.reportNumber}
+            <CredentialValue value={credentials?.reportNumber} />
           </div>
         </div>
 
@@ -1875,7 +1878,7 @@ function AIChatWidget() {
             {t("credentials.password")}
           </div>
           <div className="text-ink text-base sm:text-lg tracking-wider break-all">
-            {credentials?.password}
+            <CredentialValue value={credentials?.password} />
           </div>
         </div>
 
@@ -1940,7 +1943,7 @@ function AIChatWidget() {
               {credentials?.organization_slug ? credentials.organization_slug.toUpperCase() : t("chat.anonymous")}
             </div>
             <div className="text-[10px] text-ink-muted font-mono truncate">
-              {credentials?.reportNumber}
+              <CredentialValue value={credentials?.reportNumber} />
             </div>
           </div>
           {/* Fixed for the session — changing it means ending the call and
@@ -2590,7 +2593,7 @@ function AIChatWidget() {
                     {t("credentials.reportNumber")}
                   </div>
                   <div className="text-ink text-base sm:text-lg tracking-wider break-all">
-                    {credentials?.reportNumber}
+                    <CredentialValue value={credentials?.reportNumber} />
                   </div>
                 </div>
 

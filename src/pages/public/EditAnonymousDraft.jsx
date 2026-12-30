@@ -187,6 +187,8 @@ const EditAnonymousDraft = () => {
  autoComplete="current-password"
                   label={t('draft.passwordLabel')}
                   type={showPassword ? 'text' : 'password'}
+                  // Typed as stored, left to right, also when shown (XPAI-229).
+                  dir="ltr"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                   startAdornment={<Lock className="w-4 h-4" />}

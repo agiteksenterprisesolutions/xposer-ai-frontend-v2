@@ -1,6 +1,7 @@
 // src/components/ui/Input.jsx
 import { useTranslation } from 'react-i18next';
-import { forwardRef, useId } from 'react';
+import { forwardRef, useId, useState } from 'react';
+import { fieldDir, isEmptyValue } from '../../utils/fieldDir';
 
 // ─── Shared style tokens ────────────────────────────────────────────────────
 // Every color resolves through App.css, so the controls follow the active
@@ -74,9 +75,23 @@ const Input = forwardRef(({
   onFocus,
   onBlur,
   onKeyDown,
+  onInput,
   ...props
 }, ref) => {
   const id = useId();
+  // Free text follows what is typed; passwords read left to right (XPAI-229).
+  const controlled = props.value !== undefined;
+  const [typedEmpty, setTypedEmpty] = useState(() => isEmptyValue(props.defaultValue));
+  const textDir = fieldDir({
+    type: props.type,
+    dir: props.dir,
+    empty: controlled ? isEmptyValue(props.value) : typedEmpty,
+    placeholder: props.placeholder,
+  });
+  const handleInput = (event) => {
+    if (!controlled) setTypedEmpty(event.target.value === '');
+    onInput?.(event);
+  };
   const isNonNegativeNumber = props.type === 'number' && Number(props.min) >= 0;
   const isPickerOnlyType = props.type === 'date' || props.type === 'datetime-local';
   const raiseLabel = hasText(props.placeholder);
@@ -124,6 +139,7 @@ const Input = forwardRef(({
           onFocus={handleFocus}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
+          onInput={handleInput}
           aria-invalid={error ? 'true' : undefined}
           // Required is announced, not just shown by the asterisk (WCAG 3.3.2, XPAI-111).
           aria-required={required || undefined}
@@ -138,6 +154,7 @@ const Input = forwardRef(({
             className,
           ].filter(Boolean).join(' ')}
           {...props}
+          dir={textDir}
         />
 
         {label && (
@@ -185,9 +202,23 @@ export const Textarea = forwardRef(({
   containerClassName = '',
   rows = 4,
   fullWidth = true,
+  onInput,
   ...props
 }, ref) => {
   const id = useId();
+  // The direction follows what is typed, or the placeholder while empty (XPAI-229).
+  const controlled = props.value !== undefined;
+  const [typedEmpty, setTypedEmpty] = useState(() => isEmptyValue(props.defaultValue));
+  const textDir = fieldDir({
+    textarea: true,
+    dir: props.dir,
+    empty: controlled ? isEmptyValue(props.value) : typedEmpty,
+    placeholder: props.placeholder,
+  });
+  const handleInput = (event) => {
+    if (!controlled) setTypedEmpty(event.target.value === '');
+    onInput?.(event);
+  };
   const errorRing = error
     ? 'border-danger-line focus:border-danger-solid focus:ring-danger-soft hover:border-danger-solid'
     : '';
@@ -204,6 +235,7 @@ export const Textarea = forwardRef(({
           readOnly={readOnly}
           rows={rows}
           placeholder=" "
+          onInput={handleInput}
           aria-invalid={error ? 'true' : undefined}
           // Required is announced, not just shown by the asterisk (WCAG 3.3.2, XPAI-111).
           aria-required={required || undefined}
@@ -223,6 +255,7 @@ export const Textarea = forwardRef(({
             className,
           ].filter(Boolean).join(' ')}
           {...props}
+          dir={textDir}
         />
 
         {label && (

@@ -1,4 +1,5 @@
 // src/components/forms/MultiStepReportForm.jsx
+import CredentialValue from '../reports/CredentialValue';
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useTranslation, Trans } from "react-i18next";
 import {
@@ -1266,7 +1267,7 @@ const MultiStepReportForm = ({
                 {currentReportNumber && (
                   <div>
                     <div className="text-sm font-medium text-ink-muted">{t("summary.reportNumber")}</div>
-                    <div className="text-lg font-semibold text-accent-fg font-mono">{currentReportNumber}</div>
+                    <div className="text-lg font-semibold text-accent-fg font-mono"><CredentialValue value={currentReportNumber} /></div>
                   </div>
                 )}
               </div>
@@ -1887,7 +1888,7 @@ const MultiStepReportForm = ({
             <div className="bg-success-soft rounded-xl p-6 mb-6">
               <div className="text-center">
                 <div className="text-sm font-medium text-ink-muted mb-2">{t("success.yourNumber")}</div>
-                <div className="text-2xl font-bold text-accent-fg font-mono">{currentReportNumber}</div>
+                <div className="text-2xl font-bold text-accent-fg font-mono"><CredentialValue value={currentReportNumber} /></div>
                 <p className="text-sm text-ink-muted mt-2">{t("success.linkedNote")}</p>
               </div>
             </div>
