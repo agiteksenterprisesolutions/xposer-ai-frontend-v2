@@ -20,10 +20,12 @@ import { languageList } from '../../utils/locale';
 const HOME_TOUR_KEY = 'xposer_home_tour_seen';
 
 // Labels are keys under public:home.triage.items, translated at render.
+// Status tokens, not fixed colours: they keep 4.5:1 contrast in light and
+// dark mode (XPAI-111, WCAG 1.4.3).
 const triageItems = [
-  { key: 'financial', dot: 'bg-red-400', badge: 'high', badgeClass: 'bg-amber-400/10 text-amber-400' },
-  { key: 'safety', dot: 'bg-amber-400', badge: 'medium', badgeClass: 'bg-blue-400/10 text-blue-400' },
-  { key: 'hr', dot: 'bg-emerald-400', badge: 'triaged', badgeClass: 'bg-emerald-400/10 text-emerald-400' },
+  { key: 'financial', dot: 'bg-danger-solid', badge: 'high', badgeClass: 'bg-danger-soft text-danger-fg' },
+  { key: 'safety', dot: 'bg-warning-solid', badge: 'medium', badgeClass: 'bg-warning-soft text-warning-fg' },
+  { key: 'hr', dot: 'bg-success-solid', badge: 'triaged', badgeClass: 'bg-success-soft text-success-fg' },
 ];
 
 const Home = () => {
