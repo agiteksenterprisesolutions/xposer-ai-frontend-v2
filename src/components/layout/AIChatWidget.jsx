@@ -561,17 +561,28 @@ function AIChatWidget() {
     }
   }, [messages, step]);
 
-  // Attention seeker: periodically pop up a helpful hint near the button when the widget is closed
+  // Attention seeker: a hint near the button while the widget is closed. Each
+  // hint shows once, then the bubble stays away; on a short screen (a phone
+  // held sideways, 200% zoom) it never shows, because it would sit on top of
+  // the page's own buttons (XPAI-111, WCAG 2.4.11).
   useEffect(() => {
     if (isOpen) {
       setShowAttention(false);
-      return;
+      return undefined;
     }
+    if (typeof window !== "undefined" && window.matchMedia?.("(max-height: 559px)").matches) return undefined;
 
+    let shown = 1;
+    let swapTimer;
     const initialTimer = setTimeout(() => setShowAttention(true), 2000);
     const cycleInterval = setInterval(() => {
       setShowAttention(false);
-      setTimeout(() => {
+      if (shown >= attentionMessages.length) {
+        clearInterval(cycleInterval);
+        return;
+      }
+      shown += 1;
+      swapTimer = setTimeout(() => {
         setAttentionIndex((prev) => (prev + 1) % attentionMessages.length);
         setShowAttention(true);
       }, 400);
@@ -579,8 +590,10 @@ function AIChatWidget() {
 
     return () => {
       clearTimeout(initialTimer);
+      clearTimeout(swapTimer);
       clearInterval(cycleInterval);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- attentionMessages is rebuilt each render; only its length matters
   }, [isOpen]);
 
   // "Before you report" (XPAI-114) comes before every report the assistant

@@ -143,6 +143,10 @@ const PublicLayout = ({ requireOrg = false }) => {
       </main>
       {orgSlug && !unknownOrganization && <AIChatWidget />}
       <PortalFooter />
+      {/* Room under the footer for the chat launcher fixed in the corner, so
+          the last button and footer link can scroll clear of it, also at
+          200% zoom (XPAI-111, WCAG 2.4.11). */}
+      {orgSlug && !unknownOrganization && <div aria-hidden="true" className="h-20 shrink-0" />}
     </div>
   )
 }
