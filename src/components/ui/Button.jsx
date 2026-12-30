@@ -27,6 +27,7 @@ const Button = React.forwardRef(({
     'transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out-xp',
     'focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
     'disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-y-0',
+    'aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:shadow-none aria-disabled:translate-y-0',
   ].join(' ');
 
   const variants = {
@@ -85,13 +86,28 @@ const Button = React.forwardRef(({
     );
   }
 
+  // While loading, the button stays focusable (XPAI-111, WCAG 2.4.3): a
+  // disabled button drops keyboard focus to <body> as it is pressed. It is
+  // announced as unavailable and busy, and a second press (a click, or Enter
+  // submitting its form) does nothing until the work is done.
+  const busy = isLoading;
+  const handleClick = (event) => {
+    if (busy) {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event);
+  };
+
   return (
     <button
       ref={ref}
       type={type}
-      disabled={disabled || isLoading}
+      disabled={busy ? undefined : disabled}
+      aria-disabled={busy || undefined}
+      aria-busy={busy || undefined}
       className={`${baseClasses} ${variantClass} ${sizeClass} ${widthClass} ${className}`}
-      onClick={onClick}
+      onClick={handleClick}
       {...props}
     >
       {content}

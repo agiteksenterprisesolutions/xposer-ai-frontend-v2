@@ -44,7 +44,11 @@ const RouteAnnouncer = () => {
       if (document.activeElement?.closest('[role="dialog"]')) return;
       if (pageH1) {
         if (!pageH1.hasAttribute('tabindex')) pageH1.setAttribute('tabindex', '-1');
-        pageH1.focus({ preventScroll: true });
+        // Scrolled into view if needed: the router keeps the last page's
+        // scroll position, which could leave the focused heading under the
+        // sticky bar or off screen (XPAI-111, WCAG 2.4.11). The root's
+        // scroll-padding keeps it below the bar.
+        pageH1.focus({ preventScroll: false });
       } else {
         setFocusOwn((n) => n + 1); // focused once it has rendered, below
       }

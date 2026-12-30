@@ -166,6 +166,10 @@ html {
   font-size: 96.875%;
   /* Prevent the canvas color from flashing white behind an overscroll */
   background-color: var(--xp-canvas);
+  /* Whatever is scrolled into view (a focused step heading, an anchor)
+     stops below the sticky top bar (h-16), with a little room to spare,
+     not underneath it (XPAI-111, WCAG 2.4.11). */
+  scroll-padding-top: 5rem;
 }
 
 body {
