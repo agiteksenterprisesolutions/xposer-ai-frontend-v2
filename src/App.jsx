@@ -318,18 +318,23 @@ function App() {
         aria-label={t('toast.region')}
         closeButton={({ closeToast }) => (
           // react-toastify's own button is labelled "close" in English only (XPAI-229).
-          <button
-            type="button"
-            onClick={closeToast}
-            aria-label={t('toast.close')}
-            // Not the library's Toastify__close-button class: its unlayered
-            // `color: #fff` beat these classes and left a white X on the white
-            // toast. The toast keeps the library's light colours in both themes,
-            // so the X takes the toast's text colour (4.6:1 on white).
-            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center self-start rounded text-[color:var(--toastify-text-color-light)] hover:bg-black/5"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+          // The message is a bare text node in the toast's flex row, so the
+          // wrapper's auto margin puts the X at the toast's end however short
+          // the message is, and its padding keeps it clear of a long one.
+          <span className="ms-auto flex shrink-0 ps-2">
+            <button
+              type="button"
+              onClick={closeToast}
+              aria-label={t('toast.close')}
+              // Not the library's Toastify__close-button class: its unlayered
+              // `color: #fff` beat these classes and left a white X on the white
+              // toast. The toast keeps the library's light colours in both themes,
+              // so the X takes the toast's text colour (4.6:1 on white).
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-[color:var(--toastify-text-color-light)] hover:bg-black/5"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </span>
         )}
         hideProgressBar
 
