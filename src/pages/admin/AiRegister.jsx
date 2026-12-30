@@ -13,9 +13,10 @@
 // - Each export carries a SHA-256 of its content, without the generation
 //   time: the same configuration gives the same hash in every format and
 //   language, so a reader can tell two copies describe the same set-up.
-// - The register's text comes from the backend, in the language asked for.
-//   The screen draws whatever sections it sends, so a new section shows up
-//   without a frontend release.
+// - The register's wording comes from the backend (`labels.en` / `labels.ar`),
+//   the same text the downloads use. Any field may be null: location and
+//   training read "Not yet confirmed" until XPAI-145 confirms them.
+// - A response without `core` falls back to drawing whatever it sends.
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, FileSpreadsheet, FileText, RefreshCw } from 'lucide-react';
@@ -32,7 +33,7 @@ import useSEO from '../../hooks/useSEO';
 
 const HASH_KEYS = ['content_hash', 'sha256', 'hash'];
 const TIME_KEYS = ['generated_at', 'created_at', 'as_of'];
-const META_KEYS = [...HASH_KEYS, ...TIME_KEYS, 'lang', 'language', 'format', 'version', 'organization', 'tenant'];
+const META_KEYS = [...HASH_KEYS, ...TIME_KEYS, 'labels', 'lang', 'language', 'format', 'version', 'organization', 'tenant'];
 
 /** "prohibited_uses" → "Prohibited uses": the backend's own field names, for sections it doesn't title. */
 const humanise = (key) => {
@@ -50,9 +51,9 @@ const Plain = ({ value }) => {
   return <span dir="auto">{String(value)}</span>;
 };
 
-/** Any value from the register: text, a list, a table of rows, or nested fields. */
+/** Any value from the register: text, a list, a table of rows, or nested fields. Never throws on null. */
 const Value = ({ value, depth = 0 }) => {
-  if (isPlain(value)) return <Plain value={value} />;
+  if (value === undefined || isPlain(value)) return <Plain value={value} />;
   if (Array.isArray(value)) {
     if (value.length === 0) return <span className="text-ink-subtle">—</span>;
     if (value.every(isPlain)) {
@@ -89,6 +90,7 @@ const Value = ({ value, depth = 0 }) => {
       </div>
     );
   }
+  if (typeof value !== 'object') return <Plain value={String(value)} />;
   return (
     <dl className={depth > 0 ? 'space-y-1' : 'grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(10rem,auto)_1fr]'}>
       {Object.entries(value).map(([k, v]) => (
@@ -101,7 +103,7 @@ const Value = ({ value, depth = 0 }) => {
   );
 };
 
-/** The register's sections, in the order sent: `sections: [{ title, … }]` or one per top-level field. */
+/** Fallback when the register has no `core`: its sections in the order sent, or one per top-level field. */
 const sectionsOf = (register) => {
   if (Array.isArray(register?.sections)) {
     return register.sections.map((s, i) => {
@@ -113,6 +115,214 @@ const sectionsOf = (register) => {
   return Object.entries(register || {})
     .filter(([k]) => !META_KEYS.includes(k))
     .map(([k, v]) => ({ key: k, title: humanise(k), body: v }));
+};
+
+const asList = (v) => (Array.isArray(v) ? v.filter((x) => x !== null && x !== undefined) : []);
+
+/**
+ * The wording the downloads use (`labels.<lang>`), so the screen says the same
+ * thing. A missing key falls back to English, then to the code made readable.
+ */
+const labelReader = (labels, lang) => {
+  const own = (labels && typeof labels === 'object' && labels[lang]) || {};
+  const en = (labels && typeof labels === 'object' && labels.en) || {};
+  return (key, fallback) => {
+    const text = own[key] ?? en[key];
+    if (typeof text === 'string' && text) return text;
+    return fallback ?? humanise(String(key).split('.').pop());
+  };
+};
+
+/** An entity name: text, or `{en, ar}`. */
+const entityName = (entity, lang) => {
+  const name = entity?.name;
+  if (name && typeof name === 'object') return name[lang] || name.en || Object.values(name).find(Boolean) || entity?.code;
+  return name || entity?.code || '—';
+};
+
+const Th = ({ children }) => (
+  <th scope="col" className="px-2 py-1.5 text-start text-xs font-medium">{children}</th>
+);
+
+const SimpleTable = ({ head, children }) => (
+  <div className="overflow-x-auto">
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="border-b border-line text-ink-muted">{head}</tr>
+      </thead>
+      <tbody className="divide-y divide-line-subtle">{children}</tbody>
+    </table>
+  </div>
+);
+
+const Field = ({ label, children }) => (
+  <div className="contents">
+    <dt className="text-xs font-medium text-ink-muted">{label}</dt>
+    <dd className="text-sm text-ink-secondary">{children}</dd>
+  </div>
+);
+
+/** The register laid out as the backend's guide describes (AI_REGISTER.md §2). */
+const StructuredRegister = ({ core, labels, lang }) => {
+  const L = labelReader(labels, lang);
+  const notConfirmed = <span className="text-ink-muted">{L('not_confirmed')}</span>;
+  // null means "not yet confirmed" (XPAI-145); a value is shown as given.
+  const confirmed = (v) => (v === null || v === undefined || v === '' ? notConfirmed : <span dir="auto">{String(v)}</span>);
+  const training = core.trains_on_customer_data;
+  const features = asList(core.features);
+  const agents = asList(core.agents);
+  const prohibited = asList(core.prohibited_uses);
+
+  const model = (item) => {
+    if (!item?.model) return <span className="text-ink-subtle">—</span>;
+    return (
+      <span dir="ltr">
+        {item.model}
+        {item.model_is_default && <span className="text-ink-muted"> ({L('service_default')})</span>}
+      </span>
+    );
+  };
+
+  return (
+    <div lang={lang} className="space-y-4">
+      <Card>
+        <Card.Header>
+          <Card.Title>{L('summary')}</Card.Title>
+        </Card.Header>
+        <Card.Content className="space-y-3">
+          <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(10rem,auto)_1fr]">
+            {core.organization?.name && <Field label={L('organization')}><span dir="auto">{core.organization.name}</span></Field>}
+            <Field label={L('processing_location')}>{confirmed(core.processing_location)}</Field>
+            <Field label={L('training')}>
+              {training === false ? L('training_no') : training === true ? L('yes') : notConfirmed}
+            </Field>
+          </dl>
+          {core.model_list_available === false && <Alert variant="warning">{L('model_list_unavailable')}</Alert>}
+        </Card.Content>
+      </Card>
+
+      {features.map((feature, i) => {
+        const off = asList(feature?.entities_off);
+        const components = asList(feature?.components);
+        return (
+          <Card key={feature?.key || i}>
+            <Card.Header>
+              <Card.Title>{L(`feature.${feature?.key}`, humanise(feature?.key || ''))}</Card.Title>
+            </Card.Header>
+            <Card.Content className="space-y-4">
+              <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(10rem,auto)_1fr]">
+                <Field label={L('purpose')}>{L(`purpose.${feature?.key}`, '—')}</Field>
+                <Field label={L('status')}>
+                  {feature?.enabled ? L('on') : L('off')}
+                  {!feature?.enabled && feature?.off_at && (
+                    <span className="text-ink-muted"> ({L(`off_at.${feature.off_at}`)})</span>
+                  )}
+                </Field>
+                <Field label={L('entities_off')}>
+                  {off.length === 0 ? (
+                    L('none')
+                  ) : (
+                    <ul className="list-disc space-y-0.5 ps-5">
+                      {off.map((e, j) => (
+                        <li key={e?.code || j}>
+                          <span dir="auto">{entityName(e, lang)}</span>
+                          {e?.off_at && <span className="text-ink-muted"> ({L(`off_at.${e.off_at}`)})</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Field>
+                <Field label={L('oversight')}>{L(`oversight.${feature?.key}`, '—')}</Field>
+              </dl>
+              {components.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold text-ink">{L('components')}</h3>
+                  <SimpleTable
+                    head={
+                      <>
+                        <Th>{L('role')}</Th>
+                        <Th>{L('model')}</Th>
+                        <Th>{L('provider')}</Th>
+                        <Th>{L('location')}</Th>
+                        <Th>{L('source')}</Th>
+                      </>
+                    }
+                  >
+                    {components.map((c, j) => (
+                      <tr key={`${c?.role}-${j}`} className="align-top text-ink-secondary">
+                        <td className="px-2 py-1.5">{L(`role.${c?.role}`, humanise(c?.role || ''))}</td>
+                        <td className="px-2 py-1.5">{model(c)}</td>
+                        <td className="px-2 py-1.5">{c?.provider ? <span dir="auto">{c.provider}</span> : <span className="text-ink-subtle">—</span>}</td>
+                        <td className="px-2 py-1.5">{confirmed(c?.location)}</td>
+                        <td className="px-2 py-1.5">{c?.source ? L(c.source) : '—'}</td>
+                      </tr>
+                    ))}
+                  </SimpleTable>
+                </div>
+              )}
+            </Card.Content>
+          </Card>
+        );
+      })}
+
+      <Card>
+        <Card.Header>
+          <Card.Title>{L('agents')}</Card.Title>
+        </Card.Header>
+        <Card.Content>
+          {agents.length === 0 ? (
+            <p className="text-sm text-ink-muted">{L('no_agents')}</p>
+          ) : (
+            <SimpleTable
+              head={
+                <>
+                  <Th>{L('agent')}</Th>
+                  <Th>{L('kind')}</Th>
+                  <Th>{L('active')}</Th>
+                  <Th>{L('model')}</Th>
+                  <Th>{L('provider')}</Th>
+                  <Th>{L('location')}</Th>
+                  <Th>{L('capabilities')}</Th>
+                  <Th>{L('decisions')}</Th>
+                </>
+              }
+            >
+              {agents.map((a, j) => (
+                <tr key={a?.code || j} className="align-top text-ink-secondary">
+                  <td className="px-2 py-1.5"><span dir="auto">{a?.name || a?.code || '—'}</span></td>
+                  <td className="px-2 py-1.5">{a?.kind ? L(`kind.${a.kind}`) : '—'}</td>
+                  <td className="px-2 py-1.5">{a?.active ? L('yes') : L('no')}</td>
+                  <td className="px-2 py-1.5">{model(a)}</td>
+                  <td className="px-2 py-1.5">{a?.provider ? <span dir="auto">{a.provider}</span> : <span className="text-ink-subtle">—</span>}</td>
+                  <td className="px-2 py-1.5">{confirmed(a?.location)}</td>
+                  <td className="px-2 py-1.5">
+                    {asList(a?.capabilities).length ? asList(a.capabilities).map((c) => L(`cap.${c}`)).join(', ') : '—'}
+                  </td>
+                  <td className="px-2 py-1.5">
+                    {asList(a?.decisions).length ? asList(a.decisions).map((d) => L(`decision.${d}`)).join(', ') : '—'}
+                  </td>
+                </tr>
+              ))}
+            </SimpleTable>
+          )}
+        </Card.Content>
+      </Card>
+
+      <Card>
+        <Card.Header>
+          <Card.Title>{L('prohibited')}</Card.Title>
+        </Card.Header>
+        <Card.Content className="space-y-2">
+          <p className="text-sm text-ink-muted">{L('prohibited_intro')}</p>
+          <ul className="list-disc space-y-0.5 ps-5 text-sm text-ink-secondary">
+            {prohibited.map((p) => (
+              <li key={p}>{L(`prohibited.${p}`)}</li>
+            ))}
+          </ul>
+        </Card.Content>
+      </Card>
+    </div>
+  );
 };
 
 const FILES = [
@@ -242,20 +452,24 @@ const AiRegister = () => {
           {generatedAt && (
             <p className="text-xs text-ink-muted">{t('aiRegister.generatedAt', { when: formatWhen(generatedAt) })}</p>
           )}
-          <div lang={lang} className="space-y-4">
-            {sectionsOf(register).map((section) => (
-              <Card key={section.key}>
-                <Card.Header>
-                  <Card.Title>
-                    <span dir="auto">{section.title}</span>
-                  </Card.Title>
-                </Card.Header>
-                <Card.Content>
-                  <Value value={section.body} />
-                </Card.Content>
-              </Card>
-            ))}
-          </div>
+          {register.core && typeof register.core === 'object' ? (
+            <StructuredRegister core={register.core} labels={register.labels} lang={lang} />
+          ) : (
+            <div lang={lang} className="space-y-4">
+              {sectionsOf(register).map((section) => (
+                <Card key={section.key}>
+                  <Card.Header>
+                    <Card.Title>
+                      <span dir="auto">{section.title}</span>
+                    </Card.Title>
+                  </Card.Header>
+                  <Card.Content>
+                    <Value value={section.body} />
+                  </Card.Content>
+                </Card>
+              ))}
+            </div>
+          )}
         </>
       )}
     </div>
