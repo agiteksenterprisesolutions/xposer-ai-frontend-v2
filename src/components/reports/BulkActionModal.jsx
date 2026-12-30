@@ -6,17 +6,23 @@
 // went through, and each refusal with its reason.
 //
 //   assign       pick one person; report:manage + report:read_all
-//   acknowledge  posts the standard acknowledgement to each reporter, from
-//                the caller, and stops the acknowledgement clock
-import { useMemo, useState } from 'react';
+//   acknowledge  posts the acknowledgement to each reporter, from the
+//                caller, and stops the acknowledgement clock. The dialog
+//                shows the real text first (POST /reports/bulk/acknowledge-
+//                preview): each case's template, in the case's language, and
+//                the cases that would be skipped, with the reason. No
+//                wording of our own stands in for the message.
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Search, XCircle } from 'lucide-react';
+import { CheckCircle2, MinusCircle, Search, XCircle } from 'lucide-react';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
 import Alert from '../ui/Alert';
 import Input from '../ui/Input';
+import Skeleton from '../ui/Skeleton';
 import { reportsAPI } from '../../api/reports';
 import { describeError } from '../../utils/errors';
+import { intlLocale } from '../../utils/locale';
 
 const KNOWN_CODES = [
   'not_found', 'disposed', 'already_assigned', 'not_cleared', 'excluded', 'assignee_out_of_scope',
@@ -32,8 +38,20 @@ const KNOWN_CODES = [
  *   nameFor     – role code → role name
  *   onDone(result) – after the request, whatever the outcome per case
  */
+/** A language code as a name in the reader's language: "ar" → "Arabic". */
+const languageName = (code) => {
+  if (!code) return null;
+  try {
+    return new Intl.DisplayNames([intlLocale()], { type: 'language' }).of(code) || code;
+  } catch {
+    return code;
+  }
+};
+
 const BulkActionModal = ({ isOpen, onClose, action, cases, assignees = [], nameFor = (c) => c, onDone }) => {
   const { t } = useTranslation('cases');
+  // The acknowledgement preview: what each reporter would get, and the cases that would be skipped.
+  const [preview, setPreview] = useState({ status: 'idle', items: [], skipped: [], error: null });
   const [assigneeId, setAssigneeId] = useState('');
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
@@ -49,8 +67,34 @@ const BulkActionModal = ({ isOpen, onClose, action, cases, assignees = [], nameF
       : assignees;
   }, [assignees, query]);
 
+  const caseKey = cases.map((c) => c.id).join(',');
+  const loadPreview = useCallback(async () => {
+    setPreview({ status: 'loading', items: [], skipped: [], error: null });
+    try {
+      const data = await reportsAPI.acknowledgePreview(cases.map((c) => c.id));
+      setPreview({
+        status: 'ready',
+        items: Array.isArray(data?.items) ? data.items.filter(Boolean) : [],
+        skipped: Array.isArray(data?.skipped) ? data.skipped.filter(Boolean) : [],
+        error: null,
+      });
+    } catch (err) {
+      setPreview({ status: 'error', items: [], skipped: [], error: describeError(err).summary });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the selection changes
+  }, [caseKey]);
+
+  useEffect(() => {
+    if (isOpen && action === 'acknowledge' && !result && cases.length) loadPreview();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening / selection
+  }, [isOpen, action, caseKey]);
+
+  // The cases that will really be acknowledged: those the preview lists, once it has loaded.
+  const toAcknowledge = action === 'acknowledge' && preview.status === 'ready' ? preview.items : cases;
+
   const close = () => {
     if (busy) return;
+    setPreview({ status: 'idle', items: [], skipped: [], error: null });
     setAssigneeId('');
     setQuery('');
     setError(null);
@@ -63,9 +107,10 @@ const BulkActionModal = ({ isOpen, onClose, action, cases, assignees = [], nameF
     if (action === 'assign' && !assigneeId) return setError(t('bulk.pickPerson'));
     setBusy(true);
     setError(null);
+    const targets = action === 'acknowledge' ? toAcknowledge : cases;
     setRan(cases);
     try {
-      const res = await reportsAPI.bulkAction({ action, caseIds: cases.map((c) => c.id), assigneeId: action === 'assign' ? assigneeId : null });
+      const res = await reportsAPI.bulkAction({ action, caseIds: targets.map((c) => c.id), assigneeId: action === 'assign' ? assigneeId : null });
       setResult(res);
       onDone?.(res);
     } catch (err) {
@@ -91,12 +136,19 @@ const BulkActionModal = ({ isOpen, onClose, action, cases, assignees = [], nameF
       <Button variant="secondary" onClick={close} disabled={busy}>
         {t('common:actions.cancel')}
       </Button>
-      <Button onClick={run} isLoading={busy} disabled={action === 'assign' && !assigneeId}>
+      <Button
+        onClick={run}
+        isLoading={busy}
+        disabled={
+          (action === 'assign' && !assigneeId) ||
+          (action === 'acknowledge' && (preview.status === 'loading' || toAcknowledge.length === 0))
+        }
+      >
         {action === 'assign'
           ? chosen
             ? t('bulk.assign.confirmTo', { count: cases.length, name: chosen.full_name || chosen.username })
             : t('bulk.assign.confirm', { count: cases.length })
-          : t('bulk.acknowledge.confirm', { count: cases.length })}
+          : t('bulk.acknowledge.confirm', { count: toAcknowledge.length })}
       </Button>
     </div>
   );
@@ -135,12 +187,12 @@ const BulkActionModal = ({ isOpen, onClose, action, cases, assignees = [], nameF
         <div className="space-y-4">
           <p className="text-sm text-ink-secondary">{t(`bulk.${action}.intro`, { count: cases.length })}</p>
           {action === 'acknowledge' && (
-            <blockquote className="rounded-lg border-s-4 border-line-accent bg-sunken px-3 py-2 text-sm text-ink-secondary">
-              {/* The case number is filled in per case when the message is sent (XPAI-220). */}
-              {t('bulk.acknowledge.message', {
-                number: cases.length === 1 && cases[0]?.report_number ? `#${cases[0].report_number}` : t('bulk.acknowledge.eachNumber'),
-              })}
-            </blockquote>
+            <AcknowledgePreview
+              preview={preview}
+              onRetry={loadPreview}
+              numberOf={(id) => cases.find((c) => String(c.id) === String(id))?.report_number}
+              skippedText={failureText}
+            />
           )}
           {action === 'assign' && (
             <>
@@ -181,6 +233,73 @@ const BulkActionModal = ({ isOpen, onClose, action, cases, assignees = [], nameF
         </div>
       )}
     </Modal>
+  );
+};
+
+/** The text each reporter would get, and the cases that would be skipped (XPAI-220 §1a). */
+const AcknowledgePreview = ({ preview, onRetry, numberOf, skippedText }) => {
+  const { t } = useTranslation('cases');
+  if (preview.status === 'loading' || preview.status === 'idle') {
+    return (
+      <div className="space-y-2" aria-busy="true">
+        <span className="sr-only">{t('bulk.acknowledge.previewLoading')}</span>
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+      </div>
+    );
+  }
+  if (preview.status === 'error') {
+    return (
+      <Alert variant="error">
+        <p>{t('bulk.acknowledge.previewFailed', { error: preview.error })}</p>
+        <Button variant="secondary" size="small" className="mt-2" onClick={onRetry}>
+          {t('common:actions.retry')}
+        </Button>
+      </Alert>
+    );
+  }
+  const { items, skipped } = preview;
+  return (
+    <div className="space-y-4">
+      {items.length > 0 ? (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-ink">{t('bulk.acknowledge.previewTitle', { count: items.length })}</h3>
+          <ul className="max-h-72 space-y-2 overflow-y-auto">
+            {items.map((item, i) => (
+              <li key={`${item.id}-${i}`} className="rounded-lg border-s-4 border-line-accent bg-sunken px-3 py-2">
+                <p className="text-xs text-ink-muted">
+                  <span dir="ltr">#{item.report_number || numberOf(item.id) || item.id}</span>
+                  {item.language && <> · {t('bulk.acknowledge.inLanguage', { language: languageName(item.language) })}</>}
+                </p>
+                <p className="mt-1 whitespace-pre-line text-sm text-ink-secondary" dir="auto" lang={item.language || undefined}>
+                  {item.content || '—'}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <Alert variant="warning">{t('bulk.acknowledge.noneToSend')}</Alert>
+      )}
+      {skipped.length > 0 && (
+        <div className="space-y-2">
+          <p className="flex items-center gap-2 text-sm font-medium text-ink">
+            <MinusCircle className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+            {t('bulk.acknowledge.skipped', { count: skipped.length })}
+          </p>
+          <ul className="max-h-48 divide-y divide-line overflow-y-auto rounded-lg border border-line text-sm">
+            {skipped.map((f, i) => (
+              <li key={`${f.id}-${i}`} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2">
+                <span className="font-medium text-ink" dir="ltr">
+                  #{f.report_number || numberOf(f.id) || f.id}
+                </span>
+                <span className="text-ink-muted">{skippedText(f)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 };
 

@@ -724,6 +724,17 @@ export const reportsAPI = {
    * action, succeeded: [{ id, report_number }], failed: [{ id, report_number,
    * code, message }] }.
    */
+  /**
+   * What a bulk acknowledgement would send (XPAI-220 §1a), report:manage.
+   * Sends and records nothing. `{ items: [{ id, report_number, language,
+   * content, template }], skipped: [{ id, report_number, code, message }] }`:
+   * `content` is exactly what that reporter would get.
+   */
+  acknowledgePreview: async (caseIds) => {
+    const response = await api.post('/reports/bulk/acknowledge-preview', { case_ids: caseIds }, { skipErrorToast: true });
+    return response.data;
+  },
+
   bulkAction: async ({ action, caseIds, assigneeId = null }) => {
     const body = { action, case_ids: caseIds, ...(action === 'assign' ? { assignee_id: assigneeId } : {}) };
     const response = await api.post('/reports/bulk', body, { skipErrorToast: true });
