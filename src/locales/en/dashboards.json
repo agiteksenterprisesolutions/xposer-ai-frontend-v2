@@ -397,9 +397,9 @@
     "tenant": "Tenant",
     "total": "Total",
     "none": "No cases were received in this period.",
-    "hidden": "fewer than {{n}}",
-    "hiddenTitle": "Fewer than {{n}}: hidden to protect reporters",
-    "note": "Met + breached + open + no deadline = received, for each step. Counts below {{n}} are hidden, together across rows and the total, to protect reporters. Escalated: routed up the reporting line because someone in it was implicated.",
+    "hidden": "Hidden",
+    "hiddenTitle": "Hidden to protect reporters",
+    "note": "Met + breached + open + no deadline = received, for each step. Counts below {{n}}, and any count that could be worked out from the rest of its row or the total, are hidden to protect reporters. Escalated: routed up the reporting line because someone in it was implicated.",
     "frozen": {
       "title": "Frozen on {{date}} by {{name}}",
       "someone": "someone",

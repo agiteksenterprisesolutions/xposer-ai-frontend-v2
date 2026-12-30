@@ -113,7 +113,9 @@ const SlaHistory = () => {
   const below = data?.suppressed_below ?? 5;
   const n = (value) =>
     value == null ? (
-      <span className="text-ink-muted" title={t('slaHistory.hiddenTitle', { n: below })}>{t('slaHistory.hidden', { n: below })}</span>
+      // A hidden count may be any size (the server also hides counts that
+      // could be worked out from the rest of the row), so never "fewer than".
+      <span className="text-ink-muted" title={t('slaHistory.hiddenTitle')}>{t('slaHistory.hidden')}</span>
     ) : (
       value
     );
