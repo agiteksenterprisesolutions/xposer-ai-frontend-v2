@@ -322,7 +322,11 @@ function App() {
             type="button"
             onClick={closeToast}
             aria-label={t('toast.close')}
-            className="Toastify__close-button flex h-6 w-6 shrink-0 items-center justify-center self-start rounded opacity-70 hover:opacity-100 focus-visible:opacity-100"
+            // Not the library's Toastify__close-button class: its unlayered
+            // `color: #fff` beat these classes and left a white X on the white
+            // toast. The toast keeps the library's light colours in both themes,
+            // so the X takes the toast's text colour (4.6:1 on white).
+            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center self-start rounded text-[color:var(--toastify-text-color-light)] hover:bg-black/5"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
