@@ -128,7 +128,9 @@ export function answerErrors(error) {
     else if (!field) messages.push(text);
   };
 
-  if (d.code === 'invalid_answers' || (d.errors && d.message)) {
+  // 422 INVALID_OPTION (XPAI-267): a choice that isn't one of the question's
+  // options. Same `errors` object as 400 invalid_answers.
+  if (d.code === 'invalid_answers' || d.code === 'INVALID_OPTION' || (d.errors && d.message)) {
     const errs = d.errors;
     if (Array.isArray(errs)) {
       errs.forEach((e) => {

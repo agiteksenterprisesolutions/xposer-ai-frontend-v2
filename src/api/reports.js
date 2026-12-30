@@ -1,6 +1,7 @@
 import api from './axios';
 import { withReportPassword } from './reportPassword';
 import i18n from '../i18n';
+import { ALL_LANGUAGES } from '../i18n/languages';
 import { currentAckHash, currentAiOptOut, useReportAckStore } from '../store/reportAckStore';
 import { currentPortalPath, currentTestToken, isTestLinkRefused, usePortalStore } from '../store/portalStore';
 import { apiErrorToast } from '../utils/toastGuard';
@@ -48,6 +49,12 @@ export const toReporterView = (report) => {
 };
 
 /** POST /reports/init with the acknowledgement attached. */
+/** The interface language as one of the codes the backend records: en, ar, ur, hi, bn, tl, ml. */
+export const formLanguage = () => {
+  const code = String(i18n.resolvedLanguage || i18n.language || 'en').toLowerCase().split('-')[0];
+  return ALL_LANGUAGES.some((l) => l.code === code) ? code : 'en';
+};
+
 const startReport = async ({ customPassword = null, organizationSlug = null } = {}) => {
   const requestData = {};
   if (customPassword) requestData.password = customPassword;
@@ -157,6 +164,8 @@ export const reportsAPI = {
 
     if (requestPassword) requestData.password = requestPassword;
     if (organizationSlug) requestData.organization_slug = organizationSlug;
+    // The language the form was shown in (XPAI-268, recorded by XPAI-267).
+    if (!requestData.language) requestData.language = formLanguage();
     // The form shows a refusal itself, and takes the reporter to the
     // question it names (400 anonymous_election_not_allowed + field).
     const response = await api.post(`/reports/${reportNumber}/submit`, requestData, { skipErrorToast: true });
