@@ -28,6 +28,7 @@ import { parseServerDate } from '../../utils/formatters';
 import { intlLocale } from '../../utils/locale';
 import { casePath } from '../../utils/navigation';
 import useSEO from '../../hooks/useSEO';
+import { useOrgRoles } from '../../hooks/useOrgRoles';
 import i18n from '../../i18n';
 
 const PAGE_SIZE = 50;
@@ -45,13 +46,37 @@ const eventVariant = (code = '') => {
   return 'info';
 };
 
+/** A role in words, with the entity it is held for: "Entity admin (acme_bank)". */
+const roleText = (roleName, code, entity) => {
+  if (!code) return null;
+  const name = code === 'reporter' ? i18n.t('userRole.reporter', { ns: 'common' }) : roleName(code);
+  return entity ? i18n.t('audit.roleWithEntity', { ns: 'admin', role: name, entity }) : name;
+};
+
 // Details differ per event. A blocked access attempt shows the path tried and
-// why; a shared section its version and the types it updated; anything else
-// its plain fields as "key: value".
-const detailsText = (item) => {
+// why; a shared section its version and the types it updated; role events the
+// person and the roles or entities in words (XPAI-232); anything else its
+// plain fields as "key: value".
+const detailsText = (item, roleName) => {
   const d = item?.details;
   if (d == null) return '';
   if (typeof d !== 'object') return String(d);
+  const person = d.user?.name || d.user?.id || null;
+  if (item.event === 'role_holding_changed') {
+    return i18n.t('audit.change', {
+      ns: 'admin',
+      name: person || '—',
+      from: roleText(roleName, d.from, d.from_entity_code) || '—',
+      to: roleText(roleName, d.to, d.to_entity_code) || '—',
+    });
+  }
+  if (item.event === 'entity_admin_moved') {
+    return i18n.t('audit.change', { ns: 'admin', name: person || '—', from: d.from_entity_code || '—', to: d.to_entity_code || '—' });
+  }
+  if (item.event === 'user_created' && person) {
+    const role = roleText(roleName, d.role, d.entity_code);
+    return role ? i18n.t('audit.created', { ns: 'admin', name: person, role }) : person;
+  }
   if (item.event === 'access_blocked_excluded') {
     const reasons = Array.isArray(d.reasons)
       ? d.reasons.map((r) => i18n.t(r === 'manual' ? 'exclusions.manual' : `exclusions.autoReason.${r}`, { ns: 'cases', defaultValue: r })).join(', ')
@@ -88,6 +113,8 @@ const AuditLogs = () => {
   const { t } = useTranslation('admin');
   // Loads the case texts that detailsText() reads for blocked-access reasons.
   useTranslation('cases');
+  // Role names for role changes; an admin gets every role, retired ones too.
+  const { nameFor } = useOrgRoles({ activeOnly: false });
   const { orgSlug } = useParams();
   useSEO({ title: t('audit.title'), description: t('audit.seoDescription'), noIndex: true });
 
@@ -300,7 +327,7 @@ const AuditLogs = () => {
                       </Table.Cell>
                       <Table.Cell>
                         <p className="max-w-md break-words text-sm text-ink-muted" dir="auto">
-                          {detailsText(item) || '—'}
+                          {detailsText(item, nameFor) || '—'}
                         </p>
                       </Table.Cell>
                     </Table.Row>

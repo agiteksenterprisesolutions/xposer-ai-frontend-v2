@@ -534,7 +534,7 @@ const Users = () => {
         <div className="flex items-center justify-between gap-2 ps-12">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
             <RoleBadge role={user.role} label={roleLabel(user)} />
-            <span>{authProviderLabel(user.auth_provider)}</span>
+            {user.auth_provider != null && <span>{authProviderLabel(user.auth_provider)}</span>}
             {placementProblem && renderPlacement(user)}
             {user.must_change_password && <span className="font-medium text-warning-fg">{t('users.noPasswordYet')}</span>}
           </div>
@@ -805,9 +805,14 @@ const Users = () => {
                     )}
                   </Table.Cell>
                   <Table.Cell>
-                    <Badge variant={isPasswordAccount(user) ? 'default' : 'info'}>
-                      {authProviderLabel(user.auth_provider)}
-                    </Badge>
+                    {/* Sign-in details are sent only to tenant admins (and for
+                        your own account); without them, say nothing rather
+                        than guess "Password" (XPAI-232). */}
+                    {user.auth_provider != null && (
+                      <Badge variant={isPasswordAccount(user) ? 'default' : 'info'}>
+                        {authProviderLabel(user.auth_provider)}
+                      </Badge>
+                    )}
                   </Table.Cell>
                   <Table.Cell>
                     <span className="text-xs text-ink-muted">{formatDate(user.created_at)}</span>
