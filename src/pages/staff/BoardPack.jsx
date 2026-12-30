@@ -26,6 +26,7 @@ import { describeError } from '../../utils/errors';
 import { formatDate } from '../../utils/formatters';
 import { intlLocale } from '../../utils/locale';
 import { saveBlob } from '../../utils/download';
+import { HiddenCount, HiddenList } from '../../components/stats/Hidden';
 import { blobErrorBody, byName, humanise, isOwnPack, quarterText, readCount, readGroup, readRatio } from '../../utils/boardPack';
 
 const fieldClass =
@@ -64,11 +65,10 @@ const Section = ({ id, title, note, children }) => (
   </Card>
 );
 
-/** A count, or "fewer than N" when it is hidden. */
-const Count = ({ value, below, className = '' }) => {
-  const { t } = useTranslation('boardPack');
+/** A count, or "Hidden" when it is hidden (XPAI-178). */
+const Count = ({ value, className = '' }) => {
   const { count, hidden } = readCount(value);
-  if (hidden) return <span className={`text-ink-muted ${className}`}>{t('fewerThan', { count: Number(below) || 5 })}</span>;
+  if (hidden) return <HiddenCount className={className} />;
   return <span className={`tabular-nums ${className}`}>{new Intl.NumberFormat(intlLocale()).format(count)}</span>;
 };
 
@@ -80,12 +80,15 @@ const Tile = ({ label, children, sub }) => (
   </div>
 );
 
-/** Rows of label, bar and count; hidden counts show as "fewer than N" with no bar. */
-const Bars = ({ rows, labelOf, below }) => {
+/** Rows of label, bar and count; hidden counts get no bar and are listed under it as "Hidden". */
+const Bars = ({ rows: all, labelOf }) => {
   const { t } = useTranslation('boardPack');
-  if (!rows.length) return <p className="text-sm text-ink-muted">{t('none')}</p>;
+  const rows = all.filter((r) => !r.hidden);
+  const hidden = <HiddenList labels={all.filter((r) => r.hidden).map(labelOf)} />;
+  if (!rows.length) return all.length ? hidden : <p className="text-sm text-ink-muted">{t('none')}</p>;
   const max = Math.max(1, ...rows.map((r) => r.count || 0));
   return (
+    <>
     <ul className="space-y-1">
       {rows.map((row) => (
         <li key={row.key} className="flex items-center gap-3 px-1 py-1.5">
@@ -93,16 +96,18 @@ const Bars = ({ rows, labelOf, below }) => {
             {labelOf(row)}
           </span>
           <span className="relative h-3 min-w-0 flex-1 rounded-full bg-subtle" aria-hidden="true">
-            {!row.hidden && row.count > 0 && (
+            {row.count > 0 && (
               <span className="absolute inset-y-0 start-0 rounded-full bg-accent" style={{ width: `${Math.max(2, (row.count / max) * 100)}%` }} />
             )}
           </span>
           <span className="w-28 shrink-0 text-end text-sm font-semibold text-ink">
-            <Count value={row.hidden ? null : row.count} below={below} />
+            <Count value={row.count} />
           </span>
         </li>
       ))}
     </ul>
+    {hidden}
+    </>
   );
 };
 
@@ -113,7 +118,7 @@ const Numbers = ({ numbers }) => {
   const locale = intlLocale();
   const pct = (raw) => {
     const r = readRatio(raw);
-    if (r.hidden) return <span className="text-ink-muted">{t('hidden')}</span>;
+    if (r.hidden) return <HiddenCount />;
     return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(r.value * 100)}%`;
   };
   const summary = numbers?.summary || {};
@@ -131,10 +136,10 @@ const Numbers = ({ numbers }) => {
       <Section id="bp-summary" title={t('sections.summary')}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Tile label={t('summary.received')}>
-            <Count value={summary.received} below={below} />
+            <Count value={summary.received} />
           </Tile>
           <Tile label={t('summary.closed')}>
-            <Count value={summary.closed} below={below} />
+            <Count value={summary.closed} />
           </Tile>
           <Tile label={t('summary.anonymousShare')}>{pct(summary.anonymous_share)}</Tile>
           <Tile label={t('summary.substantiation')}>{pct(summary.substantiation_rate)}</Tile>
@@ -142,10 +147,10 @@ const Numbers = ({ numbers }) => {
             label={t('summary.timeToClose')}
             sub={ttc.p90 != null && !ttc.suppressed ? t('summary.p90', { value: days(ttc.p90) }) : null}
           >
-            {ttc.median != null && !ttc.suppressed ? days(ttc.median) : <span className="text-ink-muted">{t('hidden')}</span>}
+            {ttc.median != null && !ttc.suppressed ? days(ttc.median) : <HiddenCount />}
           </Tile>
           <Tile label={t('summary.retaliation')}>
-            <Count value={summary.retaliation_reports} below={below} />
+            <Count value={summary.retaliation_reports} />
           </Tile>
         </div>
       </Section>
@@ -168,10 +173,10 @@ const Numbers = ({ numbers }) => {
                   <tr key={row.quarter} className="border-b border-line-subtle last:border-0">
                     <th scope="row" className="py-2 pe-4 text-start font-medium text-ink">{quarterText(row.quarter)}</th>
                     <td className="py-2 pe-4 text-end text-ink">
-                      <Count value={row.received} below={below} />
+                      <Count value={row.received} />
                     </td>
                     <td className="py-2 text-end text-ink">
-                      <Count value={row.closed} below={below} />
+                      <Count value={row.closed} />
                     </td>
                   </tr>
                 ))}
@@ -185,14 +190,12 @@ const Numbers = ({ numbers }) => {
         <Section id="bp-themes" title={t('sections.themes')} note={t('themesNote')}>
           <Bars
             rows={readGroup(numbers?.themes)}
-            below={below}
             labelOf={(row) => (row.key === '__uncategorised__' ? t('uncategorised') : row.label || row.key)}
           />
         </Section>
         <Section id="bp-channels" title={t('sections.channels')}>
           <Bars
             rows={readGroup(numbers?.channels)}
-            below={below}
             labelOf={(row) => tc(`ops.channel.${row.key}`, { defaultValue: row.label || humanise(row.key) })}
           />
         </Section>
@@ -201,10 +204,10 @@ const Numbers = ({ numbers }) => {
       <Section id="bp-sla" title={t('sections.sla')}>
         <div className="mb-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
           <span className="text-ink-secondary">
-            {t('sla.received')}: <Count value={sla.received} below={below} className="font-semibold text-ink" />
+            {t('sla.received')}: <Count value={sla.received} className="font-semibold text-ink" />
           </span>
           <span className="text-ink-secondary">
-            {t('sla.escalated')}: <Count value={sla.escalated} below={below} className="font-semibold text-ink" />
+            {t('sla.escalated')}: <Count value={sla.escalated} className="font-semibold text-ink" />
           </span>
         </div>
         <div className="overflow-x-auto">
@@ -225,7 +228,7 @@ const Numbers = ({ numbers }) => {
                   <th scope="row" className="py-2 pe-4 text-start font-medium text-ink">{t(`sla.${stage}`)}</th>
                   {['met', 'breached', 'open', 'not_set'].map((k) => (
                     <td key={k} className="py-2 pe-4 text-end text-ink last:pe-0">
-                      <Count value={sla[stage]?.[k]} below={below} />
+                      <Count value={sla[stage]?.[k]} />
                     </td>
                   ))}
                 </tr>
@@ -240,28 +243,30 @@ const Numbers = ({ numbers }) => {
         title={t('sections.outcomes')}
         note={
           outcomes.cases_with_outcome !== undefined
-            ? t('outcomes.note', { cases: readCount(outcomes.cases_with_outcome).hidden ? t('fewerThan', { count: Number(below) || 5 }) : outcomes.cases_with_outcome })
+            ? readCount(outcomes.cases_with_outcome).hidden
+              ? t('outcomes.noteHidden')
+              : t('outcomes.note', { cases: outcomes.cases_with_outcome })
             : null
         }
       >
         <div className="grid gap-6 lg:grid-cols-2">
           <div>
             <h3 className="mb-2 text-sm font-semibold text-ink">{t('outcomes.byOutcome')}</h3>
-            <Bars rows={readGroup(outcomes.by_outcome)} below={below} labelOf={outcomeLabel('values')} />
+            <Bars rows={readGroup(outcomes.by_outcome)} labelOf={outcomeLabel('values')} />
           </div>
           <div>
             <h3 className="mb-2 text-sm font-semibold text-ink">{t('outcomes.byRootCause')}</h3>
-            <Bars rows={readGroup(outcomes.by_root_cause)} below={below} labelOf={outcomeLabel('rootCause')} />
+            <Bars rows={readGroup(outcomes.by_root_cause)} labelOf={outcomeLabel('rootCause')} />
           </div>
           <div>
             <h3 className="mb-2 text-sm font-semibold text-ink">
-              {t('outcomes.actionsByType')} (<Count value={outcomes.total_actions} below={below} />)
+              {t('outcomes.actionsByType')} (<Count value={outcomes.total_actions} />)
             </h3>
-            <Bars rows={readGroup(outcomes.actions_by_type)} below={below} labelOf={outcomeLabel('actionType')} />
+            <Bars rows={readGroup(outcomes.actions_by_type)} labelOf={outcomeLabel('actionType')} />
           </div>
           <div>
             <h3 className="mb-2 text-sm font-semibold text-ink">{t('outcomes.actionsByStatus')}</h3>
-            <Bars rows={readGroup(outcomes.actions_by_status)} below={below} labelOf={outcomeLabel('actionStatus')} />
+            <Bars rows={readGroup(outcomes.actions_by_status)} labelOf={outcomeLabel('actionStatus')} />
           </div>
         </div>
       </Section>

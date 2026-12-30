@@ -138,7 +138,7 @@
       "suppression_threshold": "Hide counts below"
     },
     "headcountHint": "Used for “reports per 100 employees”. Leave empty to use the number of active people in your directory.",
-    "suppressionHint": "In statistics, any count from 1 up to one below this number is shown as “fewer than” it, so a small group can't point at someone. 5 to 10."
+    "suppressionHint": "In statistics, any count from 1 up to one below this number is hidden, along with any count that would give one away, so a small group can't point at someone. 5 to 10."
   },
   "case": {
     "label": "Legal entity",

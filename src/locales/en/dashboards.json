@@ -329,11 +329,7 @@
     "allEntities": "All entities",
     "forTenant": "Whole organization, {{quarter}}",
     "forEntity": "{{name}}, {{quarter}}",
-    "suppressedNote_one": "Values based on fewer than {{count}} cases are hidden, so a small group can't point at someone.",
-    "suppressedNote_other": "Values based on fewer than {{count}} cases are hidden, so a small group can't point at someone.",
     "none": "No KPIs for this quarter yet.",
-    "notEnough": "Not enough cases",
-    "notEnoughShort": "Hidden",
     "noTrend": "No comparison with last quarter",
     "lastQuarter": "last quarter",
     "trendUp": "Up from {{value}} in {{quarter}}",
@@ -364,7 +360,9 @@
       "other_share": "Share of reports filed under the “Other / not sure” type. Above 10% suggests the report types need work.",
       "mailbox_engagement": "Of the cases where staff wrote to the reporter, the share where the reporter replied.",
       "retaliation_reports": "Retaliation concerns raised in the quarter."
-    }
+    },
+    "suppressedNote_one": "Values based on fewer than {{count}} cases, and any value that could give one away, are hidden so a small group can't point at someone.",
+    "suppressedNote_other": "Values based on fewer than {{count}} cases, and any value that could give one away, are hidden so a small group can't point at someone."
   },
   "slaHistory": {
     "title": "SLA history",
@@ -397,8 +395,6 @@
     "tenant": "Tenant",
     "total": "Total",
     "none": "No cases were received in this period.",
-    "hidden": "Hidden",
-    "hiddenTitle": "Hidden to protect reporters",
     "note": "Met + breached + open + no deadline = received, for each step. Counts below {{n}}, and any count that could be worked out from the rest of its row or the total, are hidden to protect reporters. Escalated: routed up the reporting line because someone in it was implicated.",
     "frozen": {
       "title": "Frozen on {{date}} by {{name}}",
@@ -426,5 +422,10 @@
       "by": "Frozen {{date}} by {{name}}",
       "open": "Open"
     }
+  },
+  "suppression": {
+    "hidden": "Hidden",
+    "hiddenTitle": "Hidden to protect reporters",
+    "hiddenList": "Hidden: <list/>"
   }
 }

@@ -1,13 +1,8 @@
 {
   "quarter": "Q{{q}} {{year}}",
-  "fewerThan_one": "fewer than {{count}}",
-  "fewerThan_other": "fewer than {{count}}",
-  "hidden": "Hidden (too few)",
   "none": "Nothing to show for this quarter.",
   "days_one": "{{value}} day",
   "days_other": "{{value}} days",
-  "suppressedNote_one": "Counts below {{count}} show as “fewer than {{count}}” so a small group can’t point at anyone. The pack never shows case numbers, names or counts per entity.",
-  "suppressedNote_other": "Counts below {{count}} show as “fewer than {{count}}” so a small group can’t point at anyone. The pack never shows case numbers, names or counts per entity.",
   "uncategorised": "Uncategorised",
   "themesNote": "By report type category, as written in the report types.",
   "list": {
@@ -85,7 +80,8 @@
     "byOutcome": "By outcome",
     "byRootCause": "By root cause",
     "actionsByType": "Actions by type",
-    "actionsByStatus": "Actions by status"
+    "actionsByStatus": "Actions by status",
+    "noteHidden": "The number of cases closed with an outcome is hidden."
   },
   "items": {
     "title": "Text review",
@@ -141,5 +137,7 @@
     "pending_one": "{{count}} text item is still waiting for review and won’t be in the pack.",
     "pending_other": "{{count}} text items are still waiting for review and won’t be in the pack.",
     "arabicNote": "In the Arabic pack, report type categories stay in English, and approved text without an Arabic wording appears in English."
-  }
+  },
+  "suppressedNote_one": "Counts below {{count}}, and any count that could give one away, show as “Hidden” so a small group can’t point at anyone. The pack never shows case numbers, names or counts per entity.",
+  "suppressedNote_other": "Counts below {{count}}, and any count that could give one away, show as “Hidden” so a small group can’t point at anyone. The pack never shows case numbers, names or counts per entity."
 }

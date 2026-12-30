@@ -21,6 +21,7 @@ import { localized } from '../../api/jurisdiction';
 import { useCan } from '../../hooks/useCan';
 import { PERM } from '../../utils/permissions';
 import { dayToDate, periodDays, recentQuarters } from '../../utils/quarters';
+import { HiddenCount } from '../../components/stats/Hidden';
 import { formatDate, formatDateTime } from '../../utils/formatters';
 import { describeError } from '../../utils/errors';
 import useSEO from '../../hooks/useSEO';
@@ -112,13 +113,7 @@ const SlaHistory = () => {
 
   const below = data?.suppressed_below ?? 5;
   const n = (value) =>
-    value == null ? (
-      // A hidden count may be any size (the server also hides counts that
-      // could be worked out from the rest of the row), so never "fewer than".
-      <span className="text-ink-muted" title={t('slaHistory.hiddenTitle')}>{t('slaHistory.hidden')}</span>
-    ) : (
-      value
-    );
+    value == null ? <HiddenCount /> : value;
   const copyHash = async () => {
     try {
       await navigator.clipboard.writeText(data.frozen.sha256);

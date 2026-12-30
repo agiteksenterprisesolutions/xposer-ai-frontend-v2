@@ -2,7 +2,7 @@
 //
 // HR detriment checks per entity for one quarter (XPAI-131,
 // GET /hr-checks/stats): due, completed, with a concern, completion rate.
-// Counts only. A null count is hidden because it's below `suppressed_below`.
+// Counts only. A null count is hidden (XPAI-178) and reads "Hidden".
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClipboardCheck } from 'lucide-react';
@@ -13,6 +13,7 @@ import { hrChecksAPI } from '../../api/hrChecks';
 import { localized } from '../../api/jurisdiction';
 import { describeError } from '../../utils/errors';
 import { intlLocale } from '../../utils/locale';
+import { HiddenCount } from '../stats/Hidden';
 
 const HrStatsCard = ({ quarter }) => {
   const { t } = useTranslation('hr');
@@ -33,7 +34,7 @@ const HrStatsCard = ({ quarter }) => {
   }, [quarter]);
 
   const below = data?.suppressed_below;
-  const count = (value) => (value == null ? <span title={t('stats.hiddenTitle', { n: below })}>{t('stats.hidden', { n: below })}</span> : value);
+  const count = (value) => (value == null ? <HiddenCount /> : value);
   const rate = (value) =>
     value == null ? '—' : new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(value);
   const rows = data?.by_entity || [];

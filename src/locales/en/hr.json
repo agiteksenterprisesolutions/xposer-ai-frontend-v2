@@ -25,9 +25,7 @@
     "rate": "Completion",
     "total": "Total",
     "tenant": "Tenant",
-    "hidden": "<{{n}}",
-    "hiddenTitle": "Fewer than {{n}}: hidden to protect reporters",
-    "note": "Counts below {{n}} are hidden to protect reporters.",
+    "note": "Counts below {{n}}, and any count that could give one away, are hidden to protect reporters.",
     "none": "No HR checks fell due in this quarter."
   },
   "case": {

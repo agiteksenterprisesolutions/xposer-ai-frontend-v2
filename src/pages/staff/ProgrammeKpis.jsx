@@ -30,6 +30,7 @@ import { recentQuarters } from '../../utils/quarters';
 import HrStatsCard from '../../components/hr/HrStatsCard';
 import { useCan } from '../../hooks/useCan';
 import { ACCESS } from '../../utils/permissions';
+import { HiddenCount } from '../../components/stats/Hidden';
 
 // The seven KPIs, in the order of their definitions, with how each is shown.
 const KNOWN = {
@@ -160,7 +161,9 @@ const Tile = ({ kpiKey, kpi, previous, format, previousQuarter }) => {
     <div className={`rounded-xl border bg-surface p-4 shadow-sm ${flagged ? 'border-danger-line' : 'border-line'}`}>
       <h3 className="text-sm font-medium text-ink-secondary">{label}</h3>
       {kpi.suppressed ? (
-        <p className="mt-1 text-lg font-semibold text-ink-muted">{t('kpis.notEnough')}</p>
+        <p className="mt-1 text-lg font-semibold">
+          <HiddenCount />
+        </p>
       ) : (
         <p className="mt-1 text-3xl font-bold tabular-nums text-ink">
           <bdi>{format(kpiKey, kpi.value)}</bdi>
@@ -313,7 +316,7 @@ const ProgrammeKpis = () => {
                         return (
                           <td key={k} className={`px-2 py-2 text-end tabular-nums ${flagged ? 'font-semibold text-danger-fg' : 'text-ink-secondary'}`}>
                             {!kpi || kpi.suppressed ? (
-                              <span className="text-ink-muted">{t('kpis.notEnoughShort')}</span>
+                              <HiddenCount />
                             ) : (
                               <bdi>
                                 {format(k, kpi.value)}
