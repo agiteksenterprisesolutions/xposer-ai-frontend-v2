@@ -24,6 +24,7 @@ import RoutingPreview from '../../components/routing/RoutingPreview';
 import { caseRoles, errorsOf, warningsOf } from '../../components/routing/ruleUtils';
 import { isApprovalRequired } from '../../utils/approval';
 import PendingApprovalNotice from '../../components/settings/PendingApprovalNotice';
+import { usePendingChanges } from '../../store/pendingChangesStore';
 import { routingRulesAPI } from '../../api/routingRules';
 import { reportTypesAPI } from '../../api/reportTypes';
 import { entitiesAPI } from '../../api/entities';
@@ -60,6 +61,12 @@ const ConditionSummary = ({ match = {}, entityName }) => {
 
 const RoutingRules = () => {
   const { t } = useTranslation('routing');
+  // Four-eyes is on unless the platform switched it off (FOUR_EYES.md §5).
+  const fourEyes = usePendingChanges((s) => s.fourEyes);
+  const ensurePending = usePendingChanges((s) => s.ensure);
+  useEffect(() => {
+    ensurePending();
+  }, [ensurePending]);
   useSEO({ title: t('page.title'), description: t('page.intro'), noIndex: true });
   const [rules, setRules] = useState(null);
   const [loadError, setLoadError] = useState(null);
@@ -285,7 +292,7 @@ const RoutingRules = () => {
           isLoading={busy}
           destructive
           title={t('delete.title', { name: deleting.name })}
-          message={t('delete.body')}
+          message={fourEyes === false ? t('delete.body') : `${t('delete.body')} ${t('delete.needsApproval')}`}
           confirmText={t('delete.confirm')}
         />
       )}

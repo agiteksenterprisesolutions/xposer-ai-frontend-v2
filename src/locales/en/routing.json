@@ -100,7 +100,8 @@
   "delete": {
     "title": "Delete {{name}}?",
     "body": "Cases already filed keep the routing they got. New cases won’t use this rule.",
-    "confirm": "Delete rule"
+    "confirm": "Delete rule",
+    "needsApproval": "Deleting a rule needs a second person’s approval: it stays in force until they approve."
   },
   "chips": {
     "add": "Add",

@@ -562,7 +562,9 @@
       "actions": "Then",
       "rule_ids": "Order",
       "features": "AI features"
-    }
+    },
+    "notSet": "Not set",
+    "removed": "Removed"
   },
   "messageTemplates": {
     "title": "Messages to reporters",

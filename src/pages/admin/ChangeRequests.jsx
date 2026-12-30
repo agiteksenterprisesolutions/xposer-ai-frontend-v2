@@ -51,11 +51,39 @@ const errorText = (t, err) => {
   return describeError(err).summary;
 };
 
+/**
+ * The rows to show the approver. The API's `changes` list (28-Dec) is in words
+ * already: one row per change, `before` null when nothing was set, `after` null
+ * when it is being removed. Older requests without it fall back to the raw
+ * before/after fields.
+ */
+const rowsOf = (cr, t) => {
+  if (Array.isArray(cr.changes) && cr.changes.length) {
+    const text = (value, empty) => (value === null || value === undefined || value === '' ? empty : showValue(value));
+    return cr.changes
+      .filter((c) => c && typeof c === 'object')
+      .map((c, i) => ({
+        key: `${c.field ?? 'change'}-${i}`,
+        label: c.label || fieldLabel(c.field ?? ''),
+        before: text(c.before, t('changeRequests.notSet')),
+        after: text(c.after, t('changeRequests.removed')),
+        now: c.field && cr.current && c.field in cr.current ? showValue(cr.current[c.field], c.field) : null,
+      }));
+  }
+  return changedFields(cr).map((field) => ({
+    key: field,
+    label: fieldLabel(field),
+    before: showValue(cr.before?.[field], field),
+    after: showValue(cr.after?.[field], field),
+    now: cr.current && typeof cr.current === 'object' ? showValue(cr.current[field], field) : null,
+  }));
+};
+
 const Values = ({ cr }) => {
   const { t } = useTranslation('admin');
-  const fields = changedFields(cr);
-  const showCurrent = cr.status === 'pending' && cr.current && typeof cr.current === 'object';
-  if (!fields.length) return null;
+  const rows = rowsOf(cr, t);
+  const showCurrent = cr.status === 'pending' && rows.some((row) => row.now !== null);
+  if (!rows.length) return null;
   return (
     <div className="mt-4 overflow-x-auto">
       <table className="w-full min-w-[28rem] text-sm">
@@ -69,12 +97,12 @@ const Values = ({ cr }) => {
           </tr>
         </thead>
         <tbody>
-          {fields.map((field) => (
-            <tr key={field} className="border-b border-line-subtle align-top last:border-0">
-              <th scope="row" className="py-2 pe-4 text-start font-medium text-ink">{fieldLabel(field)}</th>
-              <td className="py-2 pe-4 text-ink-muted break-words" dir="auto">{showValue(cr.before?.[field], field)}</td>
-              <td className="py-2 pe-4 font-medium text-ink break-words" dir="auto">{showValue(cr.after?.[field], field)}</td>
-              {showCurrent && <td className="py-2 text-ink-secondary break-words" dir="auto">{showValue(cr.current?.[field], field)}</td>}
+          {rows.map((row) => (
+            <tr key={row.key} className="border-b border-line-subtle align-top last:border-0">
+              <th scope="row" className="py-2 pe-4 text-start font-medium text-ink" dir="auto">{row.label}</th>
+              <td className="py-2 pe-4 text-ink-muted break-words whitespace-pre-line" dir="auto">{row.before}</td>
+              <td className="py-2 pe-4 font-medium text-ink break-words whitespace-pre-line" dir="auto">{row.after}</td>
+              {showCurrent && <td className="py-2 text-ink-secondary break-words whitespace-pre-line" dir="auto">{row.now ?? '—'}</td>}
             </tr>
           ))}
         </tbody>
@@ -137,7 +165,7 @@ const RequestCard = ({ cr, mine, canApprove, busy, onApprove, onReject, onWithdr
               <Button variant="secondary" size="small" startIcon={X} onClick={() => onReject(cr)} disabled={busy}>
                 {t('changeRequests.reject')}
               </Button>
-              <Button size="small" startIcon={Check} onClick={() => onApprove(cr)} loading={busy} disabled={busy}>
+              <Button size="small" startIcon={Check} onClick={() => onApprove(cr)} isLoading={busy} disabled={busy}>
                 {t('changeRequests.approve')}
               </Button>
             </>
@@ -292,7 +320,7 @@ const ChangeRequests = () => {
             <Button variant="secondary" onClick={() => setRejecting(null)} disabled={Boolean(busyId)}>
               {t('common:actions.cancel')}
             </Button>
-            <Button variant="danger" onClick={confirmReject} loading={Boolean(busyId)} disabled={Boolean(busyId)}>
+            <Button variant="danger" onClick={confirmReject} isLoading={Boolean(busyId)} disabled={Boolean(busyId)}>
               {t('changeRequests.reject')}
             </Button>
           </div>
