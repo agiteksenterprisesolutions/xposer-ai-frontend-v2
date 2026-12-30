@@ -2,17 +2,23 @@
 //
 // "Before you report" (XPAI-114). Shown before every report: before the
 // report-type picker and before the AI assistant. The text comes from
-// GET /organizations/by-slug/{slug}/before-you-report and is rendered as
-// sent, in order; `key` only picks an icon. The reporter ticks the
-// acknowledgement and continues; the page's content_hash goes into page
-// memory (store/reportAckStore) and is sent on POST /reports/init.
+// GET /organizations/by-slug/{slug}/before-you-report, in English, and is
+// rendered in order; `key` picks the icon and the translation. The reporter
+// ticks the acknowledgement and continues; the page's content_hash goes into
+// page memory (store/reportAckStore) and is sent on POST /reports/init.
+//
+// Translations (XPAI-229): submit.json beforeYouReport.page holds the page in
+// each language, and the English it was translated from. When the API's
+// English still matches it, the page shows in the reporter's language;
+// otherwise in the API's English, marked as English (utils/beforeYouReport).
 //
 // Loads nothing from third parties: the text is ours, the icons are bundled.
 //
 //   <BeforeYouReport slug="acme" onContinue={() => …} notice={…} />
 //
-// The API text can be in a different language from the interface, so each
-// card takes its direction from its own text (dir="auto"), bullets included.
+// Untranslated text can be in a different language from the interface, so
+// it carries its own lang and takes its direction from its own text
+// (dir="auto"), bullets included. Translated text inherits the page's.
 //
 // `notice` is shown above the page, e.g. after a 409 ack_outdated ("the page
 // changed, please read it again"). `compact` fits the chat panel.
@@ -24,7 +30,7 @@
 // continuing with AI and the form without AI; the choice goes into the ack
 // store and from there onto POST /reports/init (ai_opt_out), and
 // onContinue(hash, { aiOptOut }) tells the host which way to go.
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
@@ -40,7 +46,8 @@ import { reportsAPI } from '../../api/reports';
 import { useReportAckStore } from '../../store/reportAckStore';
 import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
-import { contentLang } from '../../utils/contentLang';
+import { contentLang, isolate } from '../../utils/contentLang';
+import { localizeBeforeYouReport } from '../../utils/beforeYouReport';
 
 const ICONS = {
   clarify_concern: ClipboardCheck,
@@ -51,9 +58,9 @@ const ICONS = {
 };
 
 const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = false }) => {
-  const { t } = useTranslation('submit');
+  const { t, i18n } = useTranslation('submit');
   const acknowledge = useReportAckStore((s) => s.acknowledge);
-  const [page, setPage] = useState(null);
+  const [sent, setSent] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [ticked, setTicked] = useState(false);
   const checkboxId = useId();
@@ -63,7 +70,7 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
     setStatus('loading');
     setTicked(false);
     try {
-      setPage(await reportsAPI.getBeforeYouReport(slug));
+      setSent(await reportsAPI.getBeforeYouReport(slug));
       setStatus('ready');
     } catch {
       setStatus('error');
@@ -74,6 +81,20 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
   useEffect(() => {
     if (slug) load();
   }, [slug, load, notice]);
+
+  // The page in the reporter's language when our translation still fits the API's English.
+  const lang = i18n.resolvedLanguage || i18n.language;
+  const { page, translated } = useMemo(
+    () =>
+      localizeBeforeYouReport(
+        sent,
+        i18n.getResource('en', 'submit', 'beforeYouReport.page'),
+        lang === 'en' ? null : i18n.getResource(lang, 'submit', 'beforeYouReport.page'),
+      ),
+    [sent, lang, i18n],
+  );
+  // Text as sent keeps its own language; translated text inherits the page's.
+  const mark = (text) => (translated ? {} : { dir: 'auto', lang: contentLang(text) });
 
   const ai = page?.ai && typeof page.ai === 'object' ? page.ai : null;
   const offerPlainForm = Boolean(ai?.plain_form_available);
@@ -87,7 +108,8 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
   const sectionGap = compact ? 'gap-4' : 'gap-6';
   const headingSize = compact ? 'text-lg' : 'text-2xl sm:text-3xl';
   const pageName = t('anonymous.seo.before');
-  const showOwnTitle = Boolean(page?.title) && page.title.trim().toLowerCase() !== pageName.trim().toLowerCase();
+  // A translated title is this page's own name in the reporter's language.
+  const showOwnTitle = !translated && Boolean(page?.title) && page.title.trim().toLowerCase() !== pageName.trim().toLowerCase();
 
   return (
     <section
@@ -123,7 +145,7 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
       {status === 'ready' && page && (
         <>
           {compact ? (
-            <header dir="auto" lang={contentLang(page.title)} className="flex flex-col gap-2">
+            <header {...mark(page.title)} className="flex flex-col gap-2">
               <h2 id={titleId} className={`${headingSize} font-bold text-ink`}>{page.title}</h2>
               {page.intro && <p className="text-ink-secondary leading-relaxed">{page.intro}</p>}
             </header>
@@ -133,8 +155,8 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
             // follows it when it says something different.
             <header className="flex flex-col gap-2">
               <h1 id={titleId} className={`${headingSize} font-bold text-ink tracking-[-0.02em]`}>{pageName}</h1>
-              {showOwnTitle && <h2 dir="auto" lang={contentLang(page.title)} className="text-lg font-semibold text-ink">{page.title}</h2>}
-              {page.intro && <p dir="auto" lang={contentLang(page.intro)} className="text-ink-secondary leading-relaxed">{page.intro}</p>}
+              {showOwnTitle && <h2 {...mark(page.title)} className="text-lg font-semibold text-ink">{page.title}</h2>}
+              {page.intro && <p {...mark(page.intro)} className="text-ink-secondary leading-relaxed">{page.intro}</p>}
             </header>
           )}
 
@@ -142,7 +164,7 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
             {(page.sections || []).map((section, index) => {
               const Icon = ICONS[section.key] || Info;
               return (
-                <li key={section.key || index} dir="auto" lang={contentLang(section.heading)} className="flex gap-3 rounded-xl border border-line bg-surface p-4">
+                <li key={section.key || index} {...mark(section.heading)} className="flex gap-3 rounded-xl border border-line bg-surface p-4">
                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-fg">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
@@ -172,7 +194,7 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
                 onChange={(e) => setTicked(e.target.checked)}
                 className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--xp-accent)]"
               />
-              <span dir="auto" lang={contentLang(page.acknowledgement)}>{page.acknowledgement}</span>
+              <span {...mark(page.acknowledgement)}>{page.acknowledgement}</span>
             </label>
             <div className={`flex gap-3 ${compact ? 'flex-col-reverse' : 'flex-col-reverse sm:flex-row sm:justify-end'}`}>
               {onBack && (
@@ -202,7 +224,9 @@ const AiNotice = ({ ai, compact }) => {
   const features = Array.isArray(ai.features) ? ai.features : [];
   const lines = [
     ...features.map((f) => t(`beforeYouReport.ai.feature.${f}`, { defaultValue: '' })).filter(Boolean),
-    ai.processing_location ? t('beforeYouReport.ai.location', { location: ai.processing_location }) : null,
+    // The location comes from the API as written ("UAE and KSA"): isolated, so it
+    // keeps its own direction inside an Arabic or Urdu sentence.
+    ai.processing_location ? t('beforeYouReport.ai.location', { location: isolate(ai.processing_location) }) : null,
     ai.trains_on_your_data === false ? t('beforeYouReport.ai.noTraining') : null,
     ai.trains_on_your_data === true ? t('beforeYouReport.ai.training') : null,
     ai.plain_form_available ? t('beforeYouReport.ai.plainForm') : null,

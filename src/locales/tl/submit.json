@@ -185,6 +185,49 @@
       "withAi": "Magpatuloy nang may suporta ng AI",
       "withAssistant": "Magpatuloy gamit ang AI assistant",
       "withoutAi": "Gamitin ang form na walang AI"
+    },
+    "page": {
+      "title": "Bago Ka Mag-ulat",
+      "intro": "Hinihikayat ka naming magsalita kapag nakasaksi ka o naghihinala ng maling gawain, pero bago magsumite ng pormal na whistleblower report, pakigawa ang mga sumusunod na hakbang:",
+      "acknowledgement": "Nabasa ko at naunawaan ko ito",
+      "sections": {
+        "clarify_concern": {
+          "heading": "Linawin ang Alalahanin",
+          "points": [
+            "Tiyaking malinaw sa iyo ang isyu.",
+            "Mangalap ng mga makatotohanang detalye tulad ng mga petsa, lugar, mga taong sangkot, at anumang sumusuportang ebidensya."
+          ]
+        },
+        "internal_resolution": {
+          "heading": "Isaalang-alang ang Panloob na Solusyon",
+          "points": [
+            "Kung ligtas at angkop, pag-usapan ito sa iyong direktang superbisor o kinatawan ng HR.",
+            "Minsan, nalulutas ang hindi pagkakaunawaan nang impormal nang hindi na umaabot sa pormal na ulat.",
+            "Hindi mo ito kailangang gawin, at huwag itong gawin kung maaaring sangkot sila."
+          ]
+        },
+        "protect_confidentiality": {
+          "heading": "Protektahan ang Pagiging Kumpidensyal",
+          "points": [
+            "Iwasang magbahagi ng sensitibong impormasyon sa mga kasamahang hindi kasali sa paglutas ng usapin.",
+            "Itago nang ligtas ang anumang ebidensya at iwasang baguhin o sirain ang mga dokumento."
+          ]
+        },
+        "understand_policy": {
+          "heading": "Unawain ang Patakaran",
+          "points": [
+            "Basahin ang whistleblower policy ng kumpanya para malaman ang iyong mga karapatan, proteksyon, at mga paraan ng pag-uulat na maaari mong gamitin.",
+            "Alamin kung paano hahawakan ang iyong ulat at kung anong follow-up ang maaari mong asahan."
+          ]
+        },
+        "personal_safety": {
+          "heading": "Suriin ang Iyong Personal na Kaligtasan",
+          "points": [
+            "Kung sa tingin mo ay maaaring malagay ka sa panganib dahil sa pag-uulat, gamitin ang mga ibinigay na paraan ng anonymous na pag-uulat.",
+            "Priyoridad namin ang iyong kaligtasan at kapakanan."
+          ]
+        }
+      }
     }
   }
 }

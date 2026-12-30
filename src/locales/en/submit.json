@@ -185,6 +185,49 @@
       "withAi": "Continue with AI support",
       "withAssistant": "Continue with the AI assistant",
       "withoutAi": "Use the form without AI"
+    },
+    "page": {
+      "title": "Before You Report",
+      "intro": "We encourage you to speak up when you witness or suspect misconduct, but before submitting a formal whistleblower report, please take the following steps:",
+      "acknowledgement": "I have read and understood this",
+      "sections": {
+        "clarify_concern": {
+          "heading": "Clarify the Concern",
+          "points": [
+            "Ensure you have a clear understanding of the issue.",
+            "Gather factual details such as dates, locations, involved parties, and any supporting evidence."
+          ]
+        },
+        "internal_resolution": {
+          "heading": "Consider Internal Resolution",
+          "points": [
+            "If safe and appropriate, discuss the matter with your immediate supervisor or HR representative.",
+            "Sometimes, misunderstandings can be resolved informally without escalating to a formal report.",
+            "You are not required to do this, and should not if they may be involved."
+          ]
+        },
+        "protect_confidentiality": {
+          "heading": "Protect Confidentiality",
+          "points": [
+            "Avoid sharing sensitive information with colleagues who are not involved in resolving the matter.",
+            "Keep any evidence secure and avoid altering or destroying documents."
+          ]
+        },
+        "understand_policy": {
+          "heading": "Understand the Policy",
+          "points": [
+            "Review the company's whistleblower policy to know your rights, protections, and the reporting channels available.",
+            "Familiarize yourself with how your report will be handled and what follow-up you can expect."
+          ]
+        },
+        "personal_safety": {
+          "heading": "Assess Personal Safety",
+          "points": [
+            "If you believe reporting could put you at risk, use the anonymous reporting channels provided.",
+            "Your safety and well-being are our priority."
+          ]
+        }
+      }
     }
   }
 }
