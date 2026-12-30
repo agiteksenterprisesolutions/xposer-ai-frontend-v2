@@ -132,8 +132,8 @@ Malayalam (XPAI-112) cover the reporter side only: the namespaces in
 `REPORTER_NAMESPACES` (`src/i18n/languages.js`); anything else falls back to
 English, and staff screens offer English and Arabic only (`STAFF_LANGUAGES`).
 `VITE_LANGUAGES` / `VITE_VOICE_LANGUAGES` limit what reporters are offered,
-because a language may be shown only once its test result is published. Voice
-defaults to English and Arabic. Adding a key to a reporter namespace means
+because a language may be shown only once its test result is published. Both
+default to English and Arabic (`VITE_LANGUAGES=all` offers every built language). Adding a key to a reporter namespace means
 adding it in all seven languages. The backend still sends some text in English only (error
 messages, coverage and routing reasons, role descriptions); that needs
 backend support (requests already send `Accept-Language`).

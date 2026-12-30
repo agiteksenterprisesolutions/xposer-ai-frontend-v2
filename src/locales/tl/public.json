@@ -12,13 +12,13 @@
   "home": {
     "seo": {
       "title": "Xposer AI | Secure na Whistleblowing at Anonymous na Pag-report",
-      "description": "Ang Xposer AI ay isang autonomous at voice-first na whistleblowing platform. Mula insidente hanggang insight na handa sa audit sa loob ng wala pang 60 segundo — 24/7, 100+ wika."
+      "description": "Ang Xposer AI ay isang autonomous at voice-first na whistleblowing platform. Mula insidente hanggang insight na handa sa audit sa loob ng wala pang 60 segundo — 24/7, sa {{languages}}."
     },
     "hero": {
       "line1": "Agarang AI Triage.",
       "line2": "Tao ang Nagpapasya.",
       "line3": "Whistleblowing Platform na Handa sa Audit.",
-      "lead": "Ang XPOSER.AI ay isang AI-powered at voice-first na whistleblowing platform. Mula insidente hanggang insight na handa sa audit sa loob ng wala pang 60 segundo — 24/7, 100+ wika, walang bottleneck na dulot ng tao."
+      "lead": "Ang XPOSER.AI ay isang AI-powered at voice-first na whistleblowing platform. Mula insidente hanggang insight na handa sa audit sa loob ng wala pang 60 segundo — 24/7, sa {{languages}}, walang bottleneck na dulot ng tao."
     },
     "cta": {
       "submit": "Magsumite ng Anonymous na Report",

@@ -21,6 +21,28 @@ export const intlLocale = (lang = currentLanguage()) => {
   return 'en-US';
 };
 
+/**
+ * Language codes as one phrase in the reader's language: ["en", "ar"] reads
+ * "English and Arabic", or "الإنجليزية والعربية" in Arabic. Used where the site
+ * says which languages it offers, so the claim follows VITE_LANGUAGES.
+ */
+export const languageList = (codes, lang = currentLanguage()) => {
+  const locale = intlLocale(lang);
+  let names;
+  try {
+    const display = new Intl.DisplayNames([locale], { type: 'language' });
+    // Intl calls Tagalog "Filipino"; the language menu says Tagalog.
+    names = codes.map((code) => (code === 'tl' ? 'Tagalog' : display.of(code) || code));
+  } catch {
+    names = [...codes];
+  }
+  try {
+    return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(names);
+  } catch {
+    return names.join(', ');
+  }
+};
+
 /** The date-fns locale, for `format(date, pattern, { locale })`. */
 // `ar`, not `arSA`: it has the full Gregorian month names (نوفمبر). Arabic
 // doesn't abbreviate months, and arSA's short forms (نوفـ) read oddly.

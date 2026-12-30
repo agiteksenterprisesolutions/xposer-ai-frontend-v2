@@ -11,9 +11,10 @@ describe('interface languages (XPAI-112)', () => {
     expect(REPORTER_NAMESPACES).toContain('submit');
   });
 
-  it('offers every language when nothing is configured', () => {
-    expect(releasedCodes(undefined)).toEqual(['en', 'ar', 'ur', 'hi', 'bn', 'tl', 'ml']);
-    expect(releasedCodes('')).toEqual(['en', 'ar', 'ur', 'hi', 'bn', 'tl', 'ml']);
+  it('offers the tested languages when nothing is configured, every one with "all"', () => {
+    expect(releasedCodes(undefined)).toEqual(['en', 'ar']);
+    expect(releasedCodes('')).toEqual(['en', 'ar']);
+    expect(releasedCodes('all')).toEqual(['en', 'ar', 'ur', 'hi', 'bn', 'tl', 'ml']);
   });
 
   it('offers only released languages, always English, in list order', () => {
@@ -49,5 +50,15 @@ describe('formatting locale', () => {
     expect(isRtl('ur')).toBe(true);
     expect(isRtl('ar')).toBe(true);
     expect(isRtl('hi')).toBe(false);
+  });
+});
+
+describe('offered languages as text (XPAI-112)', () => {
+  it('names the languages in the reader\'s language', async () => {
+    const { languageList } = await import('../locale');
+    expect(languageList(['en', 'ar'], 'en')).toBe('English and Arabic');
+    expect(languageList(['en', 'ar', 'ur'], 'en')).toBe('English, Arabic, and Urdu');
+    expect(languageList(['en', 'ar'], 'ar')).toBe('الإنجليزية والعربية');
+    expect(languageList(['en', 'tl'], 'en')).toBe('English and Tagalog');
   });
 });

@@ -14,6 +14,8 @@ import usePortal from '../../hooks/usePortal';
 import PortalNotFound from '../../components/public/PortalNotFound';
 import PortalHeader from '../../components/public/PortalHeader';
 import { useOrgPublic } from '../../hooks/useOrgPublic';
+import { LANGUAGES } from '../../i18n';
+import { languageList } from '../../utils/locale';
 
 const HOME_TOUR_KEY = 'xposer_home_tour_seen';
 
@@ -25,11 +27,13 @@ const triageItems = [
 ];
 
 const Home = () => {
-  const { t } = useTranslation('public');
+  const { t, i18n } = useTranslation('public');
+  // The languages reporters are offered (VITE_LANGUAGES), named in the reader's language.
+  const offeredLanguages = languageList(LANGUAGES.map((l) => l.code), i18n.resolvedLanguage);
   useSEO({
     title: t('home.seo.title'),
     titleTemplate: null,
-    description: t('home.seo.description'),
+    description: t('home.seo.description', { languages: offeredLanguages }),
     keywords: ['whistleblowing', 'anonymous reporting', 'compliance', 'AI triage', 'speak up platform'],
   });
   const { user } = useAuthStore();
@@ -134,7 +138,7 @@ const Home = () => {
               </h1>
 
               <p className="text-ink-muted text-base sm:text-[1.0625rem] leading-[1.75] text-pretty max-w-xl mb-9 font-light">
-                {t('home.hero.lead')}
+                {t('home.hero.lead', { languages: offeredLanguages })}
               </p>
 
               <div className="flex flex-wrap items-center gap-3">

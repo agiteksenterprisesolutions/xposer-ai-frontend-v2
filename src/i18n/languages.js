@@ -17,10 +17,13 @@ export const ALL_LANGUAGES = [
 export const REPORTER_NAMESPACES = ['common', 'public', 'submit', 'form', 'track', 'chat', 'reporter', 'sso'];
 
 // A language is offered only once its test result is published (XPAI-112).
-// VITE_LANGUAGES lists the released codes, e.g. "en,ar,ur"; unset means all.
-// English is always offered.
+// VITE_LANGUAGES lists the released codes, e.g. "en,ar,ur"; "all" offers every
+// language built. Unset means the tested ones: English and Arabic. English is
+// always offered.
+export const TESTED_LANGUAGES = ['en', 'ar'];
 export const releasedCodes = (setting, all = ALL_LANGUAGES) => {
   const wanted = String(setting || '').split(',').map((c) => c.trim().toLowerCase()).filter(Boolean);
-  if (!wanted.length) return all.map((l) => l.code);
+  if (wanted.includes('all')) return all.map((l) => l.code);
+  if (!wanted.length) return all.map((l) => l.code).filter((code) => TESTED_LANGUAGES.includes(code));
   return all.map((l) => l.code).filter((code) => code === 'en' || wanted.includes(code));
 };

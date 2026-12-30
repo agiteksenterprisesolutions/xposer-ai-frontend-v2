@@ -12,13 +12,13 @@
   "home": {
     "seo": {
       "title": "Xposer AI | Secure Whistleblowing & Anonymous Reporting",
-      "description": "Xposer AI is an autonomous, voice-first whistleblowing platform. From incident to audit-ready insight in under 60 seconds — 24/7, 100+ languages."
+      "description": "Xposer AI is an autonomous, voice-first whistleblowing platform. From incident to audit-ready insight in under 60 seconds — 24/7, in {{languages}}."
     },
     "hero": {
       "line1": "Instant AI Triage.",
       "line2": "Human Decisions.",
       "line3": "Audit-Ready Whistleblowing Platform.",
-      "lead": "XPOSER.AI is an AI-Powered, voice-first whistleblowing platform. From incident to audit-ready insight in under 60 seconds — 24/7, 100+ languages, zero human bottleneck."
+      "lead": "XPOSER.AI is an AI-Powered, voice-first whistleblowing platform. From incident to audit-ready insight in under 60 seconds — 24/7, in {{languages}}, zero human bottleneck."
     },
     "cta": {
       "submit": "Submit Anonymous Report",
