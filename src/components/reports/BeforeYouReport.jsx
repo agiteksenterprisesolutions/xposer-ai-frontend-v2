@@ -44,11 +44,11 @@ import {
 } from 'lucide-react';
 import { reportsAPI } from '../../api/reports';
 import { useReportAckStore } from '../../store/reportAckStore';
-import { currentPortalPath } from '../../store/portalStore';
+import { currentPortalPath, usePortalStore } from '../../store/portalStore';
 import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
 import { contentLang } from '../../utils/contentLang';
-import { localizeBeforeYouReport } from '../../utils/beforeYouReport';
+import { effectiveAi, localizeBeforeYouReport } from '../../utils/beforeYouReport';
 
 const ICONS = {
   clarify_concern: ClipboardCheck,
@@ -99,7 +99,10 @@ const BeforeYouReport = ({ slug, onContinue, onBack, notice = null, compact = fa
   // Text as sent keeps its own language; translated text inherits the page's.
   const mark = (text) => (translated ? {} : { dir: 'auto', lang: contentLang(text) });
 
-  const ai = page?.ai && typeof page.ai === 'object' ? page.ai : null;
+  // The portal's own AI switches win over the page's facts (XPAI-142): with
+  // the assistant and triage both off, there is no AI to describe or offer.
+  const portalAi = usePortalStore((s) => (s.tenant && (!slug || s.tenant === slug) ? s.ai : null));
+  const ai = effectiveAi(page?.ai, portalAi);
   const offerPlainForm = Boolean(ai?.plain_form_available);
 
   const handleContinue = (aiOptOut = false) => {

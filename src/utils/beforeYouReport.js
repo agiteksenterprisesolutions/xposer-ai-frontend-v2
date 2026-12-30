@@ -49,3 +49,24 @@ export const localizeBeforeYouReport = (page, source, own) => {
     },
   };
 };
+
+/**
+ * The page's `ai` facts, narrowed by the AI switches of the portal the
+ * reporter came in through (XPAI-142). The page's facts can be the
+ * organization's, while an entity's portal may have switched features off;
+ * the portal's `false` wins, so the page never offers or describes AI that
+ * the portal has off. Returns null when no AI is left to describe or offer.
+ *
+ *   effectiveAi(page.ai, { intake_assistant: false, triage: true })
+ *     → features without 'intake_assistant'
+ */
+export const effectiveAi = (ai, portalAi) => {
+  if (!ai || typeof ai !== 'object') return null;
+  if (!portalAi || typeof portalAi !== 'object') return ai;
+  const listed = Array.isArray(ai.features) ? ai.features : [];
+  const features = listed.filter((feature) => portalAi[feature] !== false);
+  const known = Object.keys(portalAi);
+  const allOff = known.length > 0 && known.every((key) => portalAi[key] === false);
+  if (allOff || (listed.length > 0 && features.length === 0)) return null;
+  return { ...ai, features };
+};
