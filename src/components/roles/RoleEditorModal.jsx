@@ -189,7 +189,7 @@ const ViewableRolesField = ({ roles, selfCode, value, onChange, fixedText, readO
  *   onClose  – dismiss without saving
  *   onSaved  – called with the saved role
  */
-const RoleEditorModal = ({ role = null, catalog, readOnly: viewOnly = false, onClose, onSaved }) => {
+const RoleEditorModal = ({ role = null, catalog, readOnly: viewOnly = false, focusField = null, onClose, onSaved }) => {
   const { t } = useTranslation('people');
   const isCreate = !role;
   const isFixed = Boolean(role?.is_fixed);
@@ -211,6 +211,21 @@ const RoleEditorModal = ({ role = null, catalog, readOnly: viewOnly = false, onC
   const [viewable, setViewable] = useState(() => new Set(role?.viewable_roles || []));
   const { allRoles } = useOrgRoles({ activeOnly: false });
   const [levels, setLevels] = useState(null); // null while loading
+  // Opened from a "Give that role a level" link (XPAI-52): once the ladder has
+  // loaded, put the cursor on the Level picker. A timeout lets the dialog's own
+  // first focus happen before this one.
+  const levelFocused = useRef(false);
+  useEffect(() => {
+    if (focusField !== 'level' || levels === null || levelFocused.current) return undefined;
+    levelFocused.current = true;
+    const timer = setTimeout(() => {
+      const field = document.getElementById('role-level');
+      if (!field) return;
+      field.scrollIntoView({ block: 'center' });
+      field.focus();
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [focusField, levels]);
   // A level move, waiting for the admin to confirm: { from, to, holders }.
   const [confirmingMove, setConfirmingMove] = useState(null);
   // 409 level_move_inverts_chain: the people the move would put at or above their manager.

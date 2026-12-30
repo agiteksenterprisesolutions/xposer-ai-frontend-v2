@@ -553,7 +553,7 @@ const Roles = () => {
   const [editing, setEditing] = useState(null); // { role } — role null means create
   const [deleting, setDeleting] = useState(null);
   // ?role=officer (from a level's role chips) opens on that role.
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCode, setSelectedCode] = useState(() => searchParams.get('role'));
   const [drafts, setDrafts] = useState({}); // code → Set of permissions, for roles changed in the grid
   const [validations, setValidations] = useState({}); // code → { key, result }
@@ -721,6 +721,21 @@ const Roles = () => {
   const changedCodes = Object.keys(drafts).filter((code) => savedSets[code] && !sameSet(drafts[code], savedSets[code]));
 
   const selected = roles.find((r) => r.code === selectedCode) || roles.find((r) => !r.is_fixed) || roles[0] || null;
+
+  // ?role=<code>&focus=level, from "Give that role a level" on Add person
+  // (XPAI-52): open that role's edit form at the Level field, once. The param
+  // is then dropped so closing the form doesn't reopen it.
+  const focusParam = searchParams.get('focus');
+  useEffect(() => {
+    if (focusParam !== 'level' || loading || !catalog) return;
+    const target = roles.find((r) => r.code === searchParams.get('role'));
+    if (target) setEditing({ role: target, focus: 'level' });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('focus');
+      return next;
+    }, { replace: true });
+  }, [focusParam, loading, catalog, roles, searchParams, setSearchParams]);
 
   // ─── Editing in the grid ─────────────────────────────────────────────
   const toggle = (code, permission) => {
@@ -1248,6 +1263,7 @@ const Roles = () => {
       {editing && catalog && (
         <RoleEditorModal
           role={editing.role}
+          focusField={editing.focus}
           readOnly={!canManage}
           catalog={catalog}
           onClose={() => setEditing(null)}

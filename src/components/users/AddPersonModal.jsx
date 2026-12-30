@@ -352,7 +352,7 @@ const AddPersonModal = ({ isOpen, onClose, member = null, onAdded }) => {
             )}
             {roleWithoutLevel && (
               <Link
-                to={`${staffPath(orgSlug, 'roles')}?role=${encodeURIComponent(roleWithoutLevel)}`}
+                to={`${staffPath(orgSlug, 'roles')}?role=${encodeURIComponent(roleWithoutLevel)}&focus=level`}
                 className="mt-2 inline-block font-semibold underline underline-offset-2"
               >
                 {t('addPerson.giveRoleLevel')}
