@@ -207,6 +207,8 @@ const CaseDetail = () => {
   // Bumped by changes that add a history item without touching the case
   // itself (linking cases, XPAI-167), so the timeline is read again.
   const [historyBump, setHistoryBump] = useState(0);
+  // Bumped when something outside Linked cases adds a link (a retaliation flag with an earlier case).
+  const [linksBump, setLinksBump] = useState(0);
   const [transferring, setTransferring] = useState(false); // XPAI-160
   const [requestingInfo, setRequestingInfo] = useState(false); // XPAI-211
   const [users, setUsers] = useState([]);
@@ -1021,6 +1023,7 @@ const CaseDetail = () => {
             canChange={can(PERM.reportManage)}
             onChanged={() => {
               setHistoryBump((n) => n + 1);
+              setLinksBump((n) => n + 1);
               fetchReport();
             }}
             onLeft={() => navigate(staffPath(report?.organization_slug || orgSlug, 'reports'), { replace: true })}
@@ -1033,6 +1036,7 @@ const CaseDetail = () => {
               orgSlug={report?.organization_slug || orgSlug}
               canManage={can(PERM.reportManage)}
               onChanged={() => setHistoryBump((n) => n + 1)}
+              refreshKey={linksBump}
             />
           )}
 

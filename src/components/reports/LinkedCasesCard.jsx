@@ -41,7 +41,9 @@ const linkLabel = (t, link) => {
   return link?.label || link?.type || '';
 };
 
-const LinkedCasesCard = ({ report, orgSlug, canManage, onChanged }) => {
+// `refreshKey`: change it to reload the links, e.g. after flagging a retaliation
+// concern with an earlier case, which adds a link from outside this card (XPAI-129).
+const LinkedCasesCard = ({ report, orgSlug, canManage, onChanged, refreshKey }) => {
   const { t } = useTranslation('cases');
   const [links, setLinks] = useState(null);
   const [loadError, setLoadError] = useState(null);
@@ -59,7 +61,7 @@ const LinkedCasesCard = ({ report, orgSlug, canManage, onChanged }) => {
       .then(setLinks)
       .catch((err) => setLoadError(describeError(err).summary));
   }, [report.id]);
-  useEffect(load, [load]);
+  useEffect(load, [load, refreshKey]);
 
   const closeForm = () => {
     setAdding(false);
