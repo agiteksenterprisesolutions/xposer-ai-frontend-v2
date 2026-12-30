@@ -15,7 +15,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { SITE_NAME } from '../../utils/seo';
-import { createFocusRequest } from '../../utils/focusRequest';
+import { createFocusRequest, routeFocus } from '../../utils/focusRequest';
 
 const pageName = () => {
   const title = document.title || '';
@@ -26,7 +26,6 @@ const pageName = () => {
 const RouteAnnouncer = () => {
   const { pathname } = useLocation();
   const ownRef = useRef(null);
-  const first = useRef(true);
   const [name, setName] = useState('');
   const [needsOwn, setNeedsOwn] = useState(false);
   const [focusOwn, setFocusOwn] = useState(0);
@@ -37,15 +36,16 @@ const RouteAnnouncer = () => {
   const [ownFocus] = useState(createFocusRequest);
 
   useEffect(() => {
-    const isFirst = first.current;
-    first.current = false;
+    // Shared across remounts: a layout that showed a loading screen mounts a
+    // new RouteAnnouncer, which must still move focus for the navigation.
+    routeFocus.arrive(pathname);
     // Let the page render and set its title first.
     const timer = setTimeout(() => {
       const main = document.getElementById('main-content');
       const pageH1 = main && [...main.querySelectorAll('h1')].find((h) => h !== ownRef.current);
       setNeedsOwn(!pageH1);
       setName(pageName());
-      if (isFirst) return;
+      if (!routeFocus.settle()) return; // first load, or already done
       // A dialog that opened on arrival keeps focus.
       if (document.activeElement?.closest('[role="dialog"]')) return;
       if (pageH1) {
