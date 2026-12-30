@@ -390,7 +390,8 @@
     "state": {
       "met": "Met",
       "breached": "Breached",
-      "open": "Open"
+      "open": "Open",
+      "not_set": "No deadline"
     },
     "uncategorised": "Uncategorised",
     "tenant": "Tenant",

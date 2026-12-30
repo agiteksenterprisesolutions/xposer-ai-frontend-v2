@@ -20,17 +20,22 @@ import { slaHistoryAPI } from '../../api/slaHistory';
 import { localized } from '../../api/jurisdiction';
 import { useCan } from '../../hooks/useCan';
 import { PERM } from '../../utils/permissions';
-import { recentQuarters } from '../../utils/quarters';
+import { dayToDate, periodDays, recentQuarters } from '../../utils/quarters';
 import { formatDate, formatDateTime } from '../../utils/formatters';
 import { describeError } from '../../utils/errors';
 import useSEO from '../../hooks/useSEO';
 
 const CUSTOM = 'custom';
-const STATES = ['met', 'breached', 'open'];
+// Every case falls in one of these per step, so they add up to Received.
+const STATES = ['met', 'breached', 'open', 'not_set'];
 const codeOf = (err) => err?.response?.data?.detail?.code || err?.response?.data?.code;
 const messageOf = (err) => err?.response?.data?.detail?.message || describeError(err).summary;
-// The end is exclusive: show the last day included.
-const lastDay = (iso) => (iso ? new Date(new Date(iso).getTime() - 1).toISOString() : null);
+// "Dec 01, 2026 to Dec 20, 2026": the days the period covers, never moved by
+// the browser's timezone (the end is exclusive; XPAI-176).
+const rangeLabel = (t, period) => {
+  const { first, last } = periodDays(period);
+  return t('slaHistory.range', { from: formatDate(dayToDate(first)), to: formatDate(dayToDate(last)) });
+};
 
 const SlaHistory = () => {
   const { t } = useTranslation('dashboards');
@@ -84,7 +89,7 @@ const SlaHistory = () => {
   };
 
   const periodLabel = data
-    ? data.quarter || t('slaHistory.range', { from: formatDate(data.start), to: formatDate(lastDay(data.end)) })
+    ? data.quarter || rangeLabel(t, data)
     : period.quarter || '';
   const ended = data?.end ? new Date(data.end) <= new Date() : false;
 
@@ -216,15 +221,15 @@ const SlaHistory = () => {
             </div>
           ) : data ? (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[56rem] text-sm text-ink-secondary">
+              <table className="w-full min-w-[64rem] text-sm text-ink-secondary">
                 <caption className="sr-only">{t('slaHistory.caption', { period: periodLabel })}</caption>
                 <thead>
                   <tr className="text-xs text-ink-muted">
                     <th scope="col" rowSpan={2} className="px-3 py-2 text-start font-medium">{t('slaHistory.col.category')}</th>
                     <th scope="col" rowSpan={2} className="px-3 py-2 text-start font-medium">{t('slaHistory.col.entity')}</th>
                     <th scope="col" rowSpan={2} className="px-3 py-2 text-end font-medium">{t('slaHistory.col.received')}</th>
-                    <th scope="colgroup" colSpan={3} className="border-s border-line-subtle px-3 pt-2 text-center font-semibold text-ink">{t('slaHistory.col.acknowledge')}</th>
-                    <th scope="colgroup" colSpan={3} className="border-s border-line-subtle px-3 pt-2 text-center font-semibold text-ink">{t('slaHistory.col.triage')}</th>
+                    <th scope="colgroup" colSpan={STATES.length} className="border-s border-line-subtle px-3 pt-2 text-center font-semibold text-ink">{t('slaHistory.col.acknowledge')}</th>
+                    <th scope="colgroup" colSpan={STATES.length} className="border-s border-line-subtle px-3 pt-2 text-center font-semibold text-ink">{t('slaHistory.col.triage')}</th>
                     <th scope="col" rowSpan={2} className="border-s border-line-subtle px-3 py-2 text-end font-medium">{t('slaHistory.col.escalated')}</th>
                   </tr>
                   <tr className="border-b border-line text-xs text-ink-muted">
@@ -274,7 +279,7 @@ const SlaHistory = () => {
           <Card.Content>
             <ul className="divide-y divide-line-subtle">
               {frozenList.map((f) => {
-                const label = f.quarter || t('slaHistory.range', { from: formatDate(f.start), to: formatDate(lastDay(f.end)) });
+                const label = f.quarter || rangeLabel(t, f);
                 return (
                   <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span className="text-sm text-ink">
@@ -291,8 +296,7 @@ const SlaHistory = () => {
                           setChoice(f.quarter);
                           setPeriod({ quarter: f.quarter });
                         } else {
-                          const start = f.start.slice(0, 10);
-                          const end = lastDay(f.end).slice(0, 10);
+                          const { first: start, last: end } = periodDays(f);
                           setChoice(CUSTOM);
                           setDates({ start, end });
                           setPeriod({ start, end });
