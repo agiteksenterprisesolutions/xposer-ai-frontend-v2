@@ -371,6 +371,8 @@
     "valid": "The file is valid",
     "ready": "Ready to import.",
     "fix": "Fix these in the file and upload it again — nothing was imported.",
+    "nothingImported_one": "Nothing was imported: {{count}} problem found",
+    "nothingImported_other": "Nothing was imported: {{count}} problems found",
     "openRoles": "Open Roles & Permissions →"
   },
   "setPassword": {

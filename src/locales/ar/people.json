@@ -403,6 +403,12 @@
     "valid": "الملف صالح",
     "ready": "جاهز للاستيراد.",
     "fix": "صحّح هذه في الملف وارفعه مرة أخرى — لم يُستورد أي شيء.",
+    "nothingImported_zero": "لم يُستورد أي شيء: لا توجد مشكلات",
+    "nothingImported_one": "لم يُستورد أي شيء: وُجدت مشكلة واحدة",
+    "nothingImported_two": "لم يُستورد أي شيء: وُجدت مشكلتان",
+    "nothingImported_few": "لم يُستورد أي شيء: وُجدت {{count}} مشكلات",
+    "nothingImported_many": "لم يُستورد أي شيء: وُجدت {{count}} مشكلة",
+    "nothingImported_other": "لم يُستورد أي شيء: وُجدت {{count}} مشكلة",
     "openRoles": "فتح الأدوار والصلاحيات ←"
   },
   "setPassword": {

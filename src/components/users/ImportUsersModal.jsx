@@ -26,6 +26,7 @@ import { describeError, errorSummary } from '../../utils/errors';
 import UndeliveredCredentials from './UndeliveredCredentials';
 import { useAuthStore } from '../../store/authStore';
 import { staffPath } from '../../utils/navigation';
+import { sortProblems } from '../../utils/importProblems';
 
 // English hints, by problem code; the translations live under
 // people:importUsers.hints.<code> and fall back to these.
@@ -65,6 +66,51 @@ const countsText = (t, result) =>
     .map(([key, value]) => `${t(`importUsers.counts.${key}`, { defaultValue: humanize(key) })}: ${value}`)
     .join(' · ');
 
+/**
+ * A problem's text. The server writes its message in English; in another
+ * language the translated hint for its code leads and the English message
+ * follows as a smaller note, set left-to-right so its punctuation stays put
+ * (XPAI-254). A code without a hint keeps the English message.
+ */
+const ProblemText = ({ problem, withValue = false }) => {
+  const { t, i18n } = useTranslation('people');
+  const hint = hintFor(t, problem.code);
+  const english = (i18n.resolvedLanguage || 'en').startsWith('en');
+  const value =
+    withValue && problem.value != null && problem.value !== '' ? (
+      <span className="ms-1 font-mono text-ink-muted" dir="auto">“{String(problem.value)}”</span>
+    ) : null;
+  if (english) {
+    return (
+      <>
+        {problem.message}
+        {value}
+        {hint && <span className="block text-ink-subtle">{hint}</span>}
+      </>
+    );
+  }
+  // The server's English text on its own left-to-right line, so its
+  // punctuation and the quoted value stay in place on a right-to-left page.
+  const rtl = i18n.dir(i18n.resolvedLanguage) === 'rtl';
+  const englishLine = problem.message || value ? (
+    <span
+      lang="en"
+      dir="ltr"
+      className={`block ${hint ? 'text-xs text-ink-muted' : ''}`}
+      style={{ textAlign: rtl ? 'right' : 'left' }}
+    >
+      {problem.message}
+      {value}
+    </span>
+  ) : null;
+  return (
+    <>
+      {hint && <span className="block">{hint}</span>}
+      {englishLine}
+    </>
+  );
+};
+
 /** Problems or warnings pinned to sheet, row and column. Also used by the report type import. */
 export const ProblemTable = ({ problems, tone = 'error' }) => {
   const { t } = useTranslation('people');
@@ -78,7 +124,7 @@ export const ProblemTable = ({ problems, tone = 'error' }) => {
         </tr>
       </thead>
       <tbody className="divide-y divide-line-subtle">
-        {problems.map((problem, index) => (
+        {sortProblems(problems).map((problem, index) => (
           <tr key={index} className={`align-top ${tone === 'warning' ? 'bg-warning-soft/40' : ''}`}>
             <td className="whitespace-nowrap px-3 py-2 text-ink-muted">
               {/* The sheet name is the file's own text, so it isn't translated. */}
@@ -87,11 +133,7 @@ export const ProblemTable = ({ problems, tone = 'error' }) => {
               {problem.column && <span className="block text-ink-subtle">{problem.column}</span>}
             </td>
             <td className="px-3 py-2 text-ink">
-              {problem.message}
-              {problem.value != null && problem.value !== '' && (
-                <span className="ms-1 font-mono text-ink-muted" dir="auto">“{String(problem.value)}”</span>
-              )}
-              {hintFor(t, problem.code) && <span className="block text-ink-subtle">{hintFor(t, problem.code)}</span>}
+              <ProblemText problem={problem} withValue />
               {/* The backend's code, for anyone reporting the problem (XPAI-22 AC3). */}
               {problem.code && <code className="mt-0.5 block font-mono text-[11px] text-ink-subtle" dir="ltr">{problem.code}</code>}
             </td>
@@ -275,17 +317,18 @@ const ImportUsersModal = ({ onClose, onImported }) => {
 
             {check && !check.ok && (
               <div className="space-y-3">
-                <Alert variant="error" title={check.error.summary}>
+                {/* Our own words when there are problems: the server's summary is English only (XPAI-254). */}
+                <Alert
+                  variant="error"
+                  title={check.error.problems?.length ? t('importUsers.nothingImported', { count: check.error.problems.length }) : check.error.summary}
+                >
                   {t('importUsers.fix')}
                 </Alert>
                 {fileProblems.length > 0 && (
                   <ul className="list-disc space-y-1 ps-5 text-sm text-danger-fg">
                     {fileProblems.map((problem, index) => (
                       <li key={index}>
-                        {problem.message}
-                        {hintFor(t, problem.code) && (
-                          <span className="block text-xs text-ink-muted">{hintFor(t, problem.code)}</span>
-                        )}
+                        <ProblemText problem={problem} />
                         {problem.code && <code className="block font-mono text-[11px] text-ink-subtle" dir="ltr">{problem.code}</code>}
                       </li>
                     ))}
