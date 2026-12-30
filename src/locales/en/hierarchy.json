@@ -747,12 +747,12 @@
     "previewReadsOnly": "Preview reads from your HR system and writes nothing.",
     "saveOnly": "Save only",
     "syncNowDirty": "Save and preview your changes first",
-    "syncNowHint": "Pull from HR into the live directory",
+    "syncNowHint": "Pull from HR. New people wait in Approvals",
     "syncNow": "Sync now",
     "savePreview": "Save & preview",
     "complete": "Sync complete",
     "previewAdvice": "Preview before every first sync or mapping change — a wrong mapping otherwise looks like a successful sync of nobody.",
     "confirmTitle": "Sync from HR now?",
-    "confirmMessage": "This pulls every employee from your HR system into the live directory. People who were synced before but are missing from this pull will be deactivated. People added by hand, and corrections to level and manager, are kept."
+    "confirmMessage": "This pulls every employee from your HR system. New people go to Approvals first, and join the directory only when an admin approves them. People who were synced before but are missing from this pull will be deactivated. People added by hand, and corrections to level and manager, are kept."
   }
 }
