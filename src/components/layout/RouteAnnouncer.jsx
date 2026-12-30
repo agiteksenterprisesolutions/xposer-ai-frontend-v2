@@ -15,6 +15,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { SITE_NAME } from '../../utils/seo';
+import { createFocusRequest } from '../../utils/focusRequest';
 
 const pageName = () => {
   const title = document.title || '';
@@ -29,6 +30,11 @@ const RouteAnnouncer = () => {
   const [name, setName] = useState('');
   const [needsOwn, setNeedsOwn] = useState(false);
   const [focusOwn, setFocusOwn] = useState(0);
+  // One navigation asks for focus once. Without this, the hidden heading took
+  // focus again every time it reappeared later on the same page, e.g. when
+  // the report form moves on to its attachments step and its own <h1> goes
+  // away, beating the step's visible heading (XPAI-111, XPAI-229).
+  const [ownFocus] = useState(createFocusRequest);
 
   useEffect(() => {
     const isFirst = first.current;
@@ -50,15 +56,19 @@ const RouteAnnouncer = () => {
         // scroll-padding keeps it below the bar.
         pageH1.focus({ preventScroll: false });
       } else {
+        ownFocus.request();
         setFocusOwn((n) => n + 1); // focused once it has rendered, below
       }
     }, 400);
-    return () => clearTimeout(timer);
-  }, [pathname]);
+    return () => {
+      clearTimeout(timer);
+      ownFocus.cancel(); // a newer navigation decides afresh
+    };
+  }, [pathname, ownFocus]);
 
   useEffect(() => {
-    if (focusOwn) ownRef.current?.focus({ preventScroll: true });
-  }, [focusOwn, needsOwn]);
+    if (ownFocus.take(Boolean(ownRef.current))) ownRef.current.focus({ preventScroll: true });
+  }, [ownFocus, focusOwn, needsOwn, name]);
 
   // A page can show its own <h1> later without a route change (a step that
   // comes after "Before you report", data that loads late), or drop it. Keep
