@@ -47,7 +47,7 @@ import { useReportAckStore } from '../../store/reportAckStore';
 import { currentPortalPath } from '../../store/portalStore';
 import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
-import { contentLang, isolate } from '../../utils/contentLang';
+import { contentLang } from '../../utils/contentLang';
 import { localizeBeforeYouReport } from '../../utils/beforeYouReport';
 
 const ICONS = {
@@ -234,16 +234,36 @@ const packNoticeText = (notice, lang) => {
   return null;
 };
 
+/** Stands in for the location while the sentence around it is translated. */
+const SLOT = '\u2063';
+
+/**
+ * "AI processing takes place in UAE and KSA." The location comes from the API
+ * as written: in Arabic when the pack gives `processing_location_ar`, else in
+ * English, marked as such inside a sentence in another language (XPAI-229,
+ * WCAG 3.1.2) and isolated so its direction holds.
+ */
+const LocationLine = ({ t, location }) => {
+  const [before, after = ''] = t('beforeYouReport.ai.location', { location: SLOT }).split(SLOT);
+  return (
+    <>
+      {before}
+      <bdi lang={contentLang(location)}>{location}</bdi>
+      {after}
+    </>
+  );
+};
+
 /** The AI notice, from the page's facts; a null fact is left out. */
 const AiNotice = ({ ai, compact }) => {
   const { t, i18n } = useTranslation('submit');
-  const packNotice = packNoticeText(ai.pack_notice, i18n.resolvedLanguage || i18n.language);
+  const lang = i18n.resolvedLanguage || i18n.language;
+  const packNotice = packNoticeText(ai.pack_notice, lang);
   const features = Array.isArray(ai.features) ? ai.features : [];
+  const location = (lang === 'ar' && ai.processing_location_ar) || ai.processing_location;
   const lines = [
     ...features.map((f) => t(`beforeYouReport.ai.feature.${f}`, { defaultValue: '' })).filter(Boolean),
-    // The location comes from the API as written ("UAE and KSA"): isolated, so it
-    // keeps its own direction inside an Arabic or Urdu sentence.
-    ai.processing_location ? t('beforeYouReport.ai.location', { location: isolate(ai.processing_location) }) : null,
+    location ? <LocationLine key="location" t={t} location={location} /> : null,
     ai.trains_on_your_data === false ? t('beforeYouReport.ai.noTraining') : null,
     ai.trains_on_your_data === true ? t('beforeYouReport.ai.training') : null,
     ai.plain_form_available ? t('beforeYouReport.ai.plainForm') : null,
@@ -262,7 +282,7 @@ const AiNotice = ({ ai, compact }) => {
         {lines.length > 0 && (
           <ul className="mt-2 flex list-disc flex-col gap-1.5 ps-5 text-sm text-ink-secondary leading-relaxed marker:text-ink-subtle">
             {lines.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={typeof line === 'string' ? line : line.key}>{line}</li>
             ))}
           </ul>
         )}
