@@ -725,7 +725,9 @@
     "autoReason": {
       "subject": "The report is about them",
       "possible_subject": "The report may be about them",
-      "direct_report": "Reports to someone the case is about"
+      "direct_report": "Reports to someone the case is about",
+      "bypassed_owner": "Usual owner, kept off because of the reporter's answer",
+      "retaliation_chain": "In the management chain, kept off because of a retaliation concern"
     },
     "exclude": "Exclude",
     "excludeName": "Exclude {{name}}",

@@ -53,7 +53,9 @@ const detailsText = (item) => {
   if (d == null) return '';
   if (typeof d !== 'object') return String(d);
   if (item.event === 'access_blocked_excluded') {
-    const reasons = Array.isArray(d.reasons) ? d.reasons.join(', ') : null;
+    const reasons = Array.isArray(d.reasons)
+      ? d.reasons.map((r) => i18n.t(r === 'manual' ? 'exclusions.manual' : `exclusions.autoReason.${r}`, { ns: 'cases', defaultValue: r })).join(', ')
+      : null;
     return [[d.method, d.path].filter(Boolean).join(' '), d.via, reasons].filter(Boolean).join(' · ');
   }
   if (item.event === 'shared_section_published') {
@@ -84,6 +86,8 @@ const useSettled = (value, delay = 400) => {
 
 const AuditLogs = () => {
   const { t } = useTranslation('admin');
+  // Loads the case texts that detailsText() reads for blocked-access reasons.
+  useTranslation('cases');
   const { orgSlug } = useParams();
   useSEO({ title: t('audit.title'), description: t('audit.seoDescription'), noIndex: true });
 

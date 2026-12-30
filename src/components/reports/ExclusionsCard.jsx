@@ -32,6 +32,8 @@ import { formatWhen } from './CaseGovernance';
 
 const REASON_MIN = 3;
 const REASON_MAX = 500;
+// Automatic reasons that change by confirming or dismissing a subject.
+const SUBJECT_REASONS = ['subject', 'possible_subject', 'direct_report'];
 const KNOWN_ERRORS = ['user_not_found', 'exclude_reporter', 'already_excluded', 'not_excluded', 'people_only'];
 const PICK_LIMIT = 50;
 
@@ -234,7 +236,12 @@ const ExclusionsCard = ({ report, currentUserId, onChanged, onLeft }) => {
                     </li>
                   ))}
                 </ul>
-                <p className="text-xs text-ink-muted">{t('exclusions.automaticHint')}</p>
+                {/* Only subject routing is changed through the subjects; the
+                    bypassed owner and a retaliation chain come from the
+                    reporter's answers and the escalation policy. */}
+                {automatic.some((p) => SUBJECT_REASONS.includes(p.reason)) && (
+                  <p className="text-xs text-ink-muted">{t('exclusions.automaticHint')}</p>
+                )}
               </section>
             )}
 

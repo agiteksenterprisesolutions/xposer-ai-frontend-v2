@@ -805,7 +805,9 @@
     "autoReason": {
       "subject": "البلاغ يتناوله",
       "possible_subject": "قد يتناوله البلاغ",
-      "direct_report": "يتبع شخصًا تتناوله الحالة"
+      "direct_report": "يتبع شخصًا تتناوله الحالة",
+      "bypassed_owner": "المسؤول المعتاد، أُبعد بسبب إجابة المُبلِّغ",
+      "retaliation_chain": "ضمن التسلسل الإداري، أُبعد بسبب مخاوف من الانتقام"
     },
     "exclude": "استبعاد",
     "excludeName": "استبعاد {{name}}",
