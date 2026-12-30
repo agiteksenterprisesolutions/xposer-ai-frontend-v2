@@ -16,6 +16,7 @@
 // sync); setting answers and admitting people are separate steps, so a batch
 // can be checked before anyone is let in. Approval is per person — a 200 can
 // carry both `approved` and `problems`, and both are shown.
+import { bulkPendingKey } from '../../utils/pendingBulk';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { Trans, useTranslation } from 'react-i18next';
@@ -107,7 +108,10 @@ const PendingRow = ({ person, levels, roles, nameFor, canManage, canApprove, dis
   const preset = presetRole(person);
 
   return (
-    <li className="flex flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-start">
+    // Side by side only when the list itself is wide enough (a container
+    // query, not the window: the sidebar takes part of it). Narrower, the
+    // person's details stack above the pickers (XPAI-255).
+    <li className="flex flex-col gap-4 px-4 py-4 sm:px-5 @5xl:flex-row @5xl:items-start">
       <div className="flex min-w-0 flex-1 gap-3">
         {editable && (
           <span className="pt-0.5">
@@ -118,7 +122,7 @@ const PendingRow = ({ person, levels, roles, nameFor, canManage, canApprove, dis
           <p id={`pending-${person.id}`} className="text-sm font-semibold text-ink" dir="auto">
             {person.full_name || <span className="italic text-ink-muted">{t('pending.noName')}</span>}
           </p>
-          <p className="text-xs text-ink-muted">
+          <p className="text-xs text-ink-muted [overflow-wrap:anywhere]">
             {[person.email, person.designation, person.department].filter(Boolean).join(' · ') || t('pending.noDetails')}
           </p>
           {person.manager_external_id && (
@@ -141,7 +145,7 @@ const PendingRow = ({ person, levels, roles, nameFor, canManage, canApprove, dis
       </div>
 
       {!dismissed && (
-        <div className="grid w-full gap-2.5 sm:grid-cols-3 lg:w-[34rem] lg:shrink-0">
+        <div className="grid w-full gap-2.5 @xl:grid-cols-3 @5xl:w-[34rem] @5xl:shrink-0">
           <div className="space-y-1">
             <label htmlFor={`pl-role-${person.id}`} className="text-[11px] font-semibold uppercase tracking-[0.05em] text-ink-muted">
               {t('member.role')}
@@ -227,7 +231,7 @@ const PendingRow = ({ person, levels, roles, nameFor, canManage, canApprove, dis
       )}
 
       {canManage && (
-        <div className="flex shrink-0 gap-2 lg:pt-5">
+        <div className="flex shrink-0 gap-2 @5xl:pt-5">
           {dismissed ? (
             <Button variant="secondary" size="small" startIcon={RotateCcw} onClick={() => onRestage(person)} disabled={busy}>
               {t('pending.restage')}
@@ -415,11 +419,18 @@ const PendingPanel = ({ levels, canManage, onChanged, onCount }) => {
     }
   };
 
+  /** One answer for the selected people; the toast says what changed and for how many. */
+  const bulkSelected = (decision) => {
+    const ids = selectedRows.map((r) => r.id);
+    bulk({ ids, decision }, t(bulkPendingKey(decision), { count: ids.length }));
+  };
+
   const bulk = async (body, label) => {
     setBusy(true);
     try {
-      const res = await orgHierarchyAPI.bulkPending(body);
-      toast.success(res?.message || label);
+      await orgHierarchyAPI.bulkPending(body);
+      // Our words, never the backend's `message` (it names raw fields, XPAI-255).
+      toast.success(label);
       setSelected(new Set());
       await load();
     } catch (err) {
@@ -524,7 +535,7 @@ const PendingPanel = ({ levels, canManage, onChanged, onCount }) => {
             />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div role="tablist" aria-label={t('pending.queue')} className="inline-flex rounded-lg bg-active p-1">
+            <div role="tablist" aria-label={t('pending.queue')} className="inline-flex max-w-full flex-wrap rounded-lg bg-active p-1">
               {VIEWS.map((v) => (
                 <button
                   key={v.value}
@@ -558,17 +569,17 @@ const PendingPanel = ({ levels, canManage, onChanged, onCount }) => {
                 {selectedRows.length > 0 ? (
                   <>
                     <span className="text-sm text-ink-muted">{t('pending.selected', { count: selectedRows.length })}</span>
-                    <Button variant="secondary" size="small" disabled={busy} onClick={() => bulk({ ids: selectedRows.map((r) => r.id), decision: { create_login: true } }, t('pending.toast.loginSet'))}>
+                    <Button variant="secondary" size="small" disabled={busy} onClick={() => bulkSelected({ create_login: true })}>
                       {t('pending.login')}
                     </Button>
-                    <Button variant="secondary" size="small" disabled={busy} onClick={() => bulk({ ids: selectedRows.map((r) => r.id), decision: { create_login: false } }, t('pending.toast.directorySet'))}>
+                    <Button variant="secondary" size="small" disabled={busy} onClick={() => bulkSelected({ create_login: false })}>
                       {t('pending.directoryOnly')}
                     </Button>
                     <select
                       aria-label={t('pending.bulk.roleLabel')}
                       disabled={busy}
                       value=""
-                      onChange={(e) => e.target.value && bulk({ ids: selectedRows.map((r) => r.id), decision: { role: e.target.value } }, t('pending.toast.roleSet'))}
+                      onChange={(e) => e.target.value && bulkSelected({ role: e.target.value })}
                       className="h-8 rounded-lg border border-line bg-surface px-2 text-xs text-ink"
                     >
                       <option value="">{t('pending.bulk.setRole')}</option>
@@ -583,11 +594,7 @@ const PendingPanel = ({ levels, canManage, onChanged, onCount }) => {
                       disabled={busy}
                       value=""
                       onChange={(e) =>
-                        e.target.value &&
-                        bulk(
-                          { ids: selectedRows.map((r) => r.id), decision: { create_login: true, auth_provider: e.target.value } },
-                          t('pending.toast.methodSet'),
-                        )
+                        e.target.value && bulkSelected({ create_login: true, auth_provider: e.target.value })
                       }
                       className="h-8 rounded-lg border border-line bg-surface px-2 text-xs text-ink"
                     >
@@ -669,7 +676,7 @@ const PendingPanel = ({ levels, canManage, onChanged, onCount }) => {
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-line-subtle">
+          <ul className="@container divide-y divide-line-subtle">
             {rows.map((person) => (
               <PendingRow
                 key={person.id}
