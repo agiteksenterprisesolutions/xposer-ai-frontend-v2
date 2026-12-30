@@ -154,6 +154,19 @@ const buildSortColumns = (typeNameFor, nameFor, t) => ({
   status: { label: t('list.col.status'), defaultOrder: 'asc', value: byRank('status', STATUS_RANK) },
 });
 
+// Open cases with nobody assigned, read 100 at a time (the API's largest
+// page). Stops at WAITING_MAX_PAGES so a huge backlog can't run on for ever.
+const WAITING_MAX_PAGES = 10;
+const fetchWaiting = async (params) => {
+  const waiting = [];
+  for (let page = 1; page <= WAITING_MAX_PAGES; page += 1) {
+    const { items, totalPages } = normalizeListResponse(await reportsAPI.getAllReports({ ...params, page, page_size: 100 }));
+    waiting.push(...items.filter((report) => !report.assigned_to));
+    if (page >= totalPages || !items.length) break;
+  }
+  return waiting;
+};
+
 const AllReports = () => {
   const { t, i18n } = useTranslation('cases');
   useSEO({
@@ -188,6 +201,10 @@ const AllReports = () => {
   // One person's cases, from the Users page after a role change strands them.
   const assigneeParam = searchParams.get('assigned_to') || '';
   const assigneeName = searchParams.get('assignee') || '';
+  // Open cases nobody holds, from the Users page after a role change leaves
+  // some waiting in the queue (XPAI-151). The API has no filter for this, so
+  // the open cases are read in full pages and the unassigned ones kept here.
+  const waitingParam = searchParams.get('waiting') === 'true';
   // From the operational dashboard (XPAI-175): open cases by tier, entity,
   // channel, deadline risk, age or filing date. Sent to the API as they are.
   const opsParams = useMemo(
@@ -316,6 +333,14 @@ const AllReports = () => {
         sort_by: sortBy === 'sla' ? undefined : sortBy,
         order: sortOrder,
       };
+      if (waitingParam) {
+        const waiting = await fetchWaiting({ ...params, open: true, assigned_to: undefined });
+        const pages = Math.max(1, Math.ceil(waiting.length / DEFAULT_PAGE_SIZE));
+        setReports(waiting.slice((currentPage - 1) * DEFAULT_PAGE_SIZE, currentPage * DEFAULT_PAGE_SIZE));
+        setTotalPages(pages);
+        setTotalReports(waiting.length);
+        return;
+      }
       const response = await reportsAPI.getAllReports(params);
       const { items, total, totalPages: pages } = normalizeListResponse(response);
       setReports(items);
@@ -326,7 +351,7 @@ const AllReports = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, searchQuery, activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, regulatoryParam, assigneeParam, opsParams, sortBy, sortOrder]);
+  }, [currentPage, searchQuery, activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, regulatoryParam, assigneeParam, waitingParam, opsParams, sortBy, sortOrder]);
 
   useEffect(() => {
     fetchReports();
@@ -375,7 +400,7 @@ const AllReports = () => {
   // rarely a valid page of the new one.
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, regulatoryParam, assigneeParam, opsKey, sortBy, sortOrder]);
+  }, [activeStatus, resolvedTypeId, priorityParam, filedBy, slaParam, flagParam, testParam, regulatoryParam, assigneeParam, waitingParam, opsKey, sortBy, sortOrder]);
 
   const statusTabs = ['all', 'pending', 'in_progress', 'resolved', 'closed'].map((id) => ({
     id,
@@ -404,6 +429,9 @@ const AllReports = () => {
         label: t('list.chip.assignee', { value: assigneeName || t('list.chip.onePerson') }),
         clear: () => updateFilters({ assigned_to: '', assignee: '' }),
       });
+    }
+    if (waitingParam) {
+      chips.push({ key: 'waiting', label: t('list.chip.waiting'), clear: () => updateFilters({ waiting: '' }) });
     }
     if (flagParam) {
       const known = flagOptions.find((f) => f.code === flagParam);
@@ -461,7 +489,7 @@ const AllReports = () => {
       });
     }
     return chips;
-  }, [activeTypeName, priorityParam, assigneeParam, assigneeName, filedBy, testParam, regulatoryParam, flagParam, flagOptions, opsParams, entityName, updateFilters, t, i18n.resolvedLanguage]);
+  }, [activeTypeName, priorityParam, assigneeParam, assigneeName, waitingParam, filedBy, testParam, regulatoryParam, flagParam, flagOptions, opsParams, entityName, updateFilters, t, i18n.resolvedLanguage]);
 
   const tourSteps = useMemo(() => {
     const steps = [];

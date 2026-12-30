@@ -496,7 +496,7 @@
     },
     "stranded": {
       "title": "Saved — {{name}} has cases to hand over",
-      "seeCases": "See their cases"
+      "seeCases": "See the cases waiting in the queue"
     },
     "readOnlyNotice": "You see your own account and the people whose roles your role is allowed to see. Only an admin can add, change or deactivate accounts.",
     "searchPlaceholder": "Search by name, email, or username…",

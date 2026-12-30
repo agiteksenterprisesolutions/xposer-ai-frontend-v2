@@ -348,6 +348,7 @@
       "priority": "الأولوية: {{value}}",
       "assignee": "مُسنَدة إلى: {{value}}",
       "onePerson": "شخص واحد",
+      "waiting": "قضايا مفتوحة غير مسندة إلى أحد",
       "flag": "العلامة: {{value}}"
     },
     "filedBy": {

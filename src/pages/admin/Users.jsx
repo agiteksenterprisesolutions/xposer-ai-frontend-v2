@@ -612,12 +612,9 @@ const Users = () => {
               <li key={i}>{warning.message}</li>
             ))}
           </ul>
-          {can(ACCESS.caseReports) && (
+          {can(ACCESS.caseReports) && (stranded.reassigned?.unassigned > 0 || stranded.warnings.length > 0) && (
             <Link
-              to={`${staffPath(orgSlug, 'reports')}?${new URLSearchParams({
-                assigned_to: stranded.user.id,
-                assignee: stranded.user.full_name || stranded.user.username || '',
-              })}`}
+              to={`${staffPath(orgSlug, 'reports')}?waiting=true`}
               className="mt-2 inline-block font-semibold underline underline-offset-2"
             >
               {t('users.stranded.seeCases')}

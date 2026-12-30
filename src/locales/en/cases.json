@@ -312,6 +312,7 @@
       "priority": "Priority: {{value}}",
       "assignee": "Assigned to: {{value}}",
       "onePerson": "one person",
+      "waiting": "Open cases nobody holds",
       "flag": "Flag: {{value}}"
     },
     "filedBy": {
