@@ -43,6 +43,10 @@ const Home = () => {
   const portalState = usePortal(orgSlug, entitySlug);
   // Whether reporters can sign in with their company account (SSO.md §2.1).
   const { sso } = useOrgPublic(orgSlug);
+  // The AI triage panel says AI reads reports, so a portal shows it only when
+  // its triage switch is on (XPAI-142); while the portal loads it stays hidden.
+  // The bare home page (no organization) has no switch and keeps it.
+  const showTriage = orgSlug ? portalState.portal?.ai?.triage === true : true;
   const tourRef = useRef(null);
   const isDesktop = useIsDesktop();
 
@@ -118,7 +122,7 @@ const Home = () => {
             }}
           />
 
-          <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div className={`relative z-10 max-w-6xl mx-auto grid grid-cols-1 gap-16 items-center ${showTriage ? 'lg:grid-cols-2' : ''}`}>
 
             {/* Left: headline */}
             <div data-tour="tour-hero">
@@ -173,7 +177,8 @@ const Home = () => {
               </div>
             </div>
 
-            {/* Right: AI triage panel mockup */}
+            {/* Right: AI triage panel mockup, only where AI triage is on */}
+            {showTriage && (
             <div className="relative">
               <div className="absolute -top-6 -inset-e-4 sm:inset-e-2 bg-subtle border border-line-subtle rounded-xl px-5 py-3 shadow-2xl z-10">
                 <div className="text-accent-fg font-bold text-2xl leading-none">0.8s</div>
@@ -217,6 +222,7 @@ const Home = () => {
                 </div>
               </div>
             </div>
+            )}
           </div>
         </section>
 
