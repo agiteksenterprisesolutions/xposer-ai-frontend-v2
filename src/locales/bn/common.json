@@ -186,7 +186,8 @@
     "sla-history": "SLA ইতিহাস",
     "interview-templates": "সাক্ষাৎকারের টেমপ্লেট",
     "log-report": "রিপোর্ট নথিভুক্ত করুন",
-    "board-pack": "বোর্ড প্যাক"
+    "board-pack": "বোর্ড প্যাক",
+    "audit": "অডিট লগ"
   },
   "tags": {
     "placeholder": "লিখে Enter চাপুন",

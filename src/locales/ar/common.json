@@ -190,7 +190,8 @@
     "sla-history": "سجل مستوى الخدمة",
     "interview-templates": "قوالب المقابلات",
     "log-report": "تسجيل بلاغ",
-    "board-pack": "حزمة مجلس الإدارة"
+    "board-pack": "حزمة مجلس الإدارة",
+    "audit": "سجل التدقيق"
   },
   "tags": {
     "placeholder": "اكتب ثم اضغط Enter",

@@ -186,7 +186,8 @@
     "sla-history": "Kasaysayan ng SLA",
     "interview-templates": "Mga template ng interview",
     "log-report": "Mag-log ng report",
-    "board-pack": "Board pack"
+    "board-pack": "Board pack",
+    "audit": "Audit log"
   },
   "tags": {
     "placeholder": "Mag-type at pindutin ang Enter",

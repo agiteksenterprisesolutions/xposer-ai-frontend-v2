@@ -285,7 +285,8 @@ export const ACCESS = {
   orgOverview: { all: [PERM.systemStats, PERM.reportReadAll] },
   messagesInternal: { all: [PERM.messageReadInternal] },
   analytics: { all: [PERM.systemStats] },
-  auditLogs: { all: [PERM.systemStats] },
+  // The audit log (XPAI-152): the tenant admin only.
+  auditLogs: { all: [PERM.tenantManage] },
   // Any staff account. The list is filtered server-side to the caller plus the
   // roles in their role's `viewable_roles` (admins see everyone); creating,
   // editing and resetting are admin-only and gated on the screen itself.

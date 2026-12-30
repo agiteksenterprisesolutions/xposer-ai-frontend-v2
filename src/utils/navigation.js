@@ -32,6 +32,7 @@ import {
   ListChecks,
   AudioLines,
   ScrollText,
+  FileClock,
   GitBranch,
   Network,
   UserRound,
@@ -103,6 +104,8 @@ export const STAFF_NAV = [
   { section: 'Organization', name: 'Roles & Permissions', icon: ShieldCheck, path: 'roles', access: ACCESS.roles },
   { section: 'Organization', name: 'Reporting Hierarchy', icon: Network, path: 'hierarchy', access: ACCESS.hierarchy },
   { section: 'Organization', name: 'Change Requests', icon: ClipboardCheck, path: 'change-requests', access: ACCESS.changeRequestsMenu },
+  // Who did what, and when (XPAI-152): the tenant admin only.
+  { section: 'Organization', name: 'Audit Log', icon: FileClock, path: 'audit', access: ACCESS.auditLogs },
   { section: 'Organization', name: 'Organization Defaults', icon: SlidersHorizontal, path: 'tenant-settings', access: ACCESS.tenantSettings },
   // Messages to reporters (XPAI-211).
   { section: 'Organization', name: 'Reporter Messages', icon: MessageSquareText, path: 'message-templates', access: ACCESS.messageTemplates },

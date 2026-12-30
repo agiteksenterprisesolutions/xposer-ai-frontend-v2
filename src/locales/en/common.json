@@ -186,7 +186,8 @@
     "sla-history": "SLA history",
     "interview-templates": "Interview templates",
     "log-report": "Log a report",
-    "board-pack": "Board pack"
+    "board-pack": "Board pack",
+    "audit": "Audit log"
   },
   "tags": {
     "placeholder": "Type and press Enter",
